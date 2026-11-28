@@ -571,3 +571,27 @@ for cycle in range(40):
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_release_config_accepts_only_a_well_formed_sentry_dsn(tmp_path):
+    # #263: the bundled file may carry an optional Sentry DSN, never arbitrary values.
+    import json
+    from pathlib import Path
+
+    import pytest
+    from frontend.scripts.release.build_desktop import deployment_config
+
+    root = Path(__file__).resolve().parents[2]
+    base = json.loads((root / "infra/staging/public-config.json").read_text())
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(base))
+    assert deployment_config(good)["BUDDY_SENTRY_DSN"].startswith("https://")
+    for bad_value in ("http://key@o1.ingest.sentry.io/1", "https://evil.example/1"):
+        bad = tmp_path / "bad.json"
+        bad.write_text(json.dumps({**base, "BUDDY_SENTRY_DSN": bad_value}))
+        with pytest.raises(ValueError):
+            deployment_config(bad)
+    extra = tmp_path / "extra.json"
+    extra.write_text(json.dumps({**base, "BUDDY_SECRET": "nope"}))
+    with pytest.raises(ValueError):
+        deployment_config(extra)

@@ -25,7 +25,7 @@ def deployment_config(source: Path | None, *, production: bool = False) -> dict[
     value = json.loads((source or ROOT / "infra/staging/public-config.json").read_text())
     if (
         not isinstance(value, dict)
-        or set(value) - {"BUDDY_COGNITO_CALLBACK_URL"}
+        or set(value) - {"BUDDY_COGNITO_CALLBACK_URL", "BUDDY_SENTRY_DSN"}
         != {
             "BUDDY_API_URL",
             "BUDDY_AWS_REGION",
@@ -38,6 +38,11 @@ def deployment_config(source: Path | None, *, production: bool = False) -> dict[
         raise ValueError("Deployment configuration must contain only public API/identity settings.")
     if not validate_api_url(value["BUDDY_API_URL"]).startswith("https://"):
         raise ValueError("Packaged deployments require HTTPS.")
+    # Optional error reporting (#263): a Sentry DSN only permits sending scrubbed events.
+    if "BUDDY_SENTRY_DSN" in value and not re.fullmatch(
+        r"https://[0-9a-f]+@[a-z0-9.-]+[.]sentry[.]io/[0-9]+", value["BUDDY_SENTRY_DSN"]
+    ):
+        raise ValueError("BUDDY_SENTRY_DSN must be an https Sentry DSN.")
     try:
         identity = IdentityConfig.from_environment(value)
     except IdentityError:
