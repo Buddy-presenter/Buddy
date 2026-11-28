@@ -190,6 +190,53 @@ def test_retry_budget_and_stop_cancel_reconnect(controller):
     controller.stop()
 
 
+def test_auth_refresh_uses_current_token_and_waits_for_matching_ack(controller):
+    class Socket:
+        def __init__(self):
+            self.messages = []
+
+        def sendTextMessage(self, message):
+            self.messages.append(json.loads(message))
+            return len(message)
+
+        def abort(self):
+            pass
+
+        def deleteLater(self):
+            pass
+
+    socket = Socket()
+    controller.socket = socket
+    controller._access = lambda: "current-token"
+    controller._refresh_authorization()
+    request = socket.messages[0]
+    assert request["type"] == "auth_refresh"
+    assert request["version"] == 1
+    assert request["access_token"] == "current-token"
+    assert controller._auth_refresh_deadline.isActive()
+    controller._message(
+        json.dumps(
+            {
+                "type": "auth_refreshed",
+                "version": 1,
+                "request_id": str(uuid4()),
+            }
+        )
+    )
+    assert controller._active and controller._auth_refresh_deadline.isActive()
+    controller._message(
+        json.dumps(
+            {
+                "type": "auth_refreshed",
+                "version": 1,
+                "request_id": request["request_id"],
+            }
+        )
+    )
+    assert controller._active and not controller._auth_refresh_deadline.isActive()
+    assert controller._auth_refresh.isActive()
+
+
 def test_nonretryable_configuration_error_does_not_loop(controller):
     controller._message(
         json.dumps({"type": "error", "code": "speech_unconfigured", "retryable": False})

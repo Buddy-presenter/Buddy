@@ -40,10 +40,13 @@ requires an explicit restart. Unsupported languages/configurations fail explicit
 
 Mute, pause, stop, leaving Present, changing decks, signing out, session end, device loss,
 and application shutdown close recognition and discard queued audio and displayed text.
-Unmuting/resuming starts a fresh stream. Backend ownership/lifecycle/revocation checks
-run before a provider connection and every five seconds afterward, with a ten-second
-verification timeout. A remote lifecycle or access change can therefore take up to
-15 seconds to terminate an existing stream; local stops terminate transmission immediately.
+Unmuting/resuming starts a fresh stream. Access tokens are renewed over the existing speech
+WebSocket every two minutes; successful renewal preserves the microphone, audio timeline,
+and provider stream. A renewal that cannot be completed within ten seconds uses the bounded
+reconnect policy. Backend ownership/lifecycle/revocation checks run before a provider
+connection and every five seconds afterward, with a ten-second verification timeout. A
+remote lifecycle or access change can therefore take up to 15 seconds to terminate an
+existing stream; local stops terminate transmission immediately.
 
 Transient connection failures, timeouts, provider rate limits, buffer overflow, and slow
 connections allow at most three reconnect attempts, after 1, 2, and 4 seconds. Each
@@ -135,6 +138,14 @@ The first text message, within five seconds after authentication, is:
 ```json
 {"version":1,"language":"en-US","sample_rate":16000}
 ```
+
+After `ready`, a client may renew authorization on the same connection with
+`{"type":"auth_refresh","version":1,"request_id":"<uuid>","access_token":"<bearer>"}`.
+The server checks the token and active session using the normal authentication and
+ownership rules, then acknowledges with `auth_refreshed`, version 1, and the matching
+request ID. The token is accepted only in this control message, never in the URL or logs.
+Malformed, oversized, or unauthorized renewal ends the stream. Binary audio and transcript
+messages continue on the same connection during successful renewals.
 
 An error response contains `type: error`, a bounded `code`, `retryable`, and a random
 UUID `diagnostic_id`. The desktop may display that ID as a support reference; clients
