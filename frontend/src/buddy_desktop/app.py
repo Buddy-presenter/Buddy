@@ -92,6 +92,9 @@ def run_application(
     if environment_override is None:
         environment_override = "BUDDY_API_URL" in os.environ
     _configure_logging()
+    from buddy_desktop.error_reporting import init_error_reporting
+
+    init_error_reporting("desktop")  # Optional; scrubbed, errors only (#263).
     if QApplication.instance() is not None:
         print("Buddy already has a Qt application instance.", file=sys.stderr)
         return 1

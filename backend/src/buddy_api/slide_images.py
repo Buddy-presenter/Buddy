@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException
 
 from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
+from buddy_api.observability import emit_live_metric
 
 MAX_BYTES = 1_500_000
 # TypeSafe accepts 280-1568 px per side and 78,400-2,458,624 pixels per image.
@@ -120,6 +121,7 @@ def slide_image_router() -> APIRouter:
         try:
             kind = await asyncio.to_thread(checked_image, bytes(body))
         except (ValueError, OSError, Image.DecompressionBombError):
+            emit_live_metric(feature="slide_image", outcome="rejected")
             raise HTTPException(422, "Send a PNG or JPEG between 280 and 1568 pixels.") from None
         database = request.app.state.database
         if database is None:
@@ -127,10 +129,12 @@ def slide_image_router() -> APIRouter:
         async with database.sessions() as db:
             session = await owned_session(db, principal, identifier)
             if session.status != "active":
+                emit_live_metric(feature="slide_image", outcome="session_ended")
                 raise HTTPException(409, "The session ended.")
         request.app.state.slide_images.put(
             identifier, SlideImage(principal.id, slide_id, kind, bytes(body), time.monotonic())
         )
+        emit_live_metric(feature="slide_image", outcome="stored")
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     return router

@@ -1,0 +1,287 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Buddy live presenting path monitoring (#263): decisions, speech, web search, slide images,
+  API health and cost, with alarms. Separate from the upload/analysis stack (#39).
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Address that receives live-path alarm emails (confirm the SNS subscription).
+    AllowedPattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [staging, production]
+  LoadBalancer:
+    Type: String
+    Description: ALB dimension value, e.g. app/buddy-staging/1fd69a775c545ae9
+  TargetGroup:
+    Type: String
+    Description: Target group dimension value, e.g. targetgroup/buddy-staging/b6adde12f956e374
+  Cluster:
+    Type: String
+    Default: buddy-staging
+  ApiLogGroup:
+    Type: String
+    Default: /buddy/staging/api
+
+Resources:
+  LiveTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub buddy-${Environment}-live-alerts
+
+  LiveTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref LiveTopic]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudWatchAlarms
+            Effect: Allow
+            Principal: { Service: cloudwatch.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref LiveTopic
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+              ArnLike:
+                "aws:SourceArn": !Sub arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-*
+
+  LiveEmail:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref LiveTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  LiveDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub buddy-${Environment}-live
+      DashboardBody: !Sub |
+        {
+          "start": "-PT6H",
+          "periodOverride": "inherit",
+          "widgets": [
+            {"type": "text", "x": 0, "y": 0, "width": 24, "height": 4, "properties": {"markdown":
+              "## Buddy live presenting (${Environment})\n**Read top to bottom.** Row 1: is Buddy deciding, and how fast? Row 2: where decision time goes. Row 3: speech, web search and slide images. Row 4: server health and cost. Row 5: the most recent problems (content-free). **Red alarm boxes** at the top-right mean an alert email was sent. Outcomes: *action* = Buddy moved/zoomed, *stay* = decided to do nothing, *paced* = refused by Buddy's rate limit, *provider_unavailable / deadline / rate_limited* = Jev or a provider failed, *candidates_unavailable* = no usable saved analysis. Errors with stack traces are in **Sentry**; a single decision's details are in **Langfuse**."}},
+            {"type": "alarm", "x": 0, "y": 4, "width": 24, "height": 2, "properties": {"title": "Live alarms", "alarms": [
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-decision-failures",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-decision-paced",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-decision-latency",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-speech-failures",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-search-failures",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-api-5xx"]}},
+            {"type": "metric", "x": 0, "y": 6, "width": 12, "height": 6, "properties": {"title": "Decisions by outcome (per 5 min)", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
+              ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "decision", "Outcome", "action", {"label": "action"}],
+              ["...", "stay", {"label": "stay"}],
+              ["...", "navigation", {"label": "navigation"}],
+              ["...", "search", {"label": "web search"}],
+              ["...", "panel", {"label": "panel close/scroll"}],
+              ["...", "uncertain", {"label": "uncertain"}],
+              ["...", "paced", {"label": "paced (rate limit)"}],
+              ["...", "provider_unavailable", {"label": "provider unavailable"}],
+              ["...", "deadline", {"label": "deadline"}],
+              ["...", "rate_limited", {"label": "provider rate limited"}],
+              ["...", "candidates_unavailable", {"label": "no usable analysis"}],
+              ["...", "stale", {"label": "stale"}]]}},
+            {"type": "metric", "x": 12, "y": 6, "width": 12, "height": 6, "properties": {"title": "Decision time on the server (ms)", "view": "timeSeries", "region": "${AWS::Region}", "period": 300, "metrics": [
+              ["Buddy/Live", "DurationMs", "Environment", "${Environment}", "Feature", "decision", {"stat": "p50", "label": "p50"}],
+              ["...", {"stat": "p90", "label": "p90"}],
+              ["...", {"stat": "Maximum", "label": "max"}]]}},
+            {"type": "metric", "x": 0, "y": 12, "width": 24, "height": 6, "properties": {"title": "Where decision time goes: average ms per phase (selection = Jev)", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Average", "period": 300, "metrics": [
+              ["Buddy/Live", "Phase_session_Ms", "Environment", "${Environment}", "Feature", "decision", {"label": "read session + analysis"}],
+              [".", "Phase_quota_reservation_Ms", ".", ".", ".", ".", {"label": "rate-limit bookkeeping"}],
+              [".", "Phase_selection_Ms", ".", ".", ".", ".", {"label": "Jev"}],
+              [".", "Phase_validation_Ms", ".", ".", ".", ".", {"label": "recheck"}]]}},
+            {"type": "metric", "x": 0, "y": 18, "width": 8, "height": 6, "properties": {"title": "Speech streams by outcome", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
+              ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "speech", "Outcome", "closed", {"label": "ended normally"}],
+              ["...", "connection_lost", {"label": "connection lost"}],
+              ["...", "provider_unavailable", {"label": "Deepgram unavailable"}],
+              ["...", "provider_rate_limited", {"label": "Deepgram rate limited"}],
+              ["...", "speech_unavailable", {"label": "speech error"}],
+              ["...", "stream_busy", {"label": "already streaming"}],
+              ["...", "session_error", {"label": "session/auth error"}]]}},
+            {"type": "metric", "x": 8, "y": 18, "width": 8, "height": 6, "properties": {"title": "Web search by outcome", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
+              ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "search", "Outcome", "success", {"label": "success"}],
+              ["...", "no_results", {"label": "no results"}],
+              ["...", "search_unavailable", {"label": "DuckDuckGo failed"}],
+              ["...", "answer_unavailable", {"label": "answer failed (Cohere)"}],
+              ["...", "rate_limited", {"label": "rate limited"}],
+              ["...", "budget_exhausted", {"label": "budget exhausted"}]]}},
+            {"type": "metric", "x": 16, "y": 18, "width": 8, "height": 6, "properties": {"title": "Slide images for Jev", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
+              ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "slide_image", "Outcome", "stored", {"label": "stored"}],
+              ["...", "rejected", {"label": "rejected"}],
+              ["...", "session_ended", {"label": "session ended"}]]}},
+            {"type": "metric", "x": 0, "y": 24, "width": 8, "height": 6, "properties": {"title": "API requests and errors", "view": "timeSeries", "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
+              ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", "${LoadBalancer}", {"label": "requests"}],
+              [".", "HTTPCode_Target_5XX_Count", ".", ".", {"label": "server errors (5xx)"}],
+              [".", "HTTPCode_Target_4XX_Count", ".", ".", {"label": "client errors (4xx)"}]]}},
+            {"type": "metric", "x": 8, "y": 24, "width": 8, "height": 6, "properties": {"title": "API and worker containers", "view": "timeSeries", "region": "${AWS::Region}", "period": 300, "metrics": [
+              ["AWS/ECS", "CPUUtilization", "ClusterName", "${Cluster}", "ServiceName", "api", {"stat": "Average", "label": "API CPU %"}],
+              [".", "MemoryUtilization", ".", ".", ".", ".", {"stat": "Average", "label": "API memory %"}],
+              [".", "CPUUtilization", ".", ".", ".", "worker", {"stat": "Average", "label": "worker CPU %"}],
+              ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", "${TargetGroup}", "LoadBalancer", "${LoadBalancer}", {"stat": "Minimum", "label": "healthy API tasks"}]]}},
+            {"type": "metric", "x": 16, "y": 24, "width": 8, "height": 6, "properties": {"title": "Estimated AWS charges this month (USD, lags ~1 day)", "view": "singleValue", "region": "us-east-1", "stat": "Maximum", "period": 21600, "metrics": [
+              ["AWS/Billing", "EstimatedCharges", "Currency", "USD", {"label": "month to date"}]]}},
+            {"type": "metric", "x": 0, "y": 30, "width": 24, "height": 5, "properties": {"title": "Nightly quality canary: accuracy % per sentence set (real Jev, fixed labelled sentences)", "view": "timeSeries", "region": "${AWS::Region}", "stat": "Average", "period": 86400, "yAxis": {"left": {"min": 50, "max": 100}}, "metrics": [
+              ["Buddy/Live", "QualityAccuracy", "Environment", "${Environment}", "Feature", "quality", "Set", "northwind", {"label": "slide decisions"}],
+              ["...", "search", {"label": "web search"}],
+              ["...", "panel", {"label": "search panel"}],
+              ["...", "regressions", {"label": "fixed bugs (must stay 100%)"}]]}},
+            {"type": "log", "x": 0, "y": 35, "width": 24, "height": 6, "properties": {"title": "Latest decision problems (content-free)", "region": "${AWS::Region}", "view": "table",
+              "query": "SOURCE '${ApiLogGroup}' | filter event = 'presentation_agent_decision' and reason not in ['stay', 'topic', 'explicit', 'uncertain', 'correction'] | fields @timestamp, reason, tool, phase, elapsed_ms, failure_detail | sort @timestamp desc | limit 25"}}
+          ]
+        }
+
+  DecisionFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-decision-failures
+      AlarmDescription: >-
+        Over 20% of live decisions failed in 10 minutes (at least 10 decisions). Check the
+        dashboard's "Latest decision problems" table: provider_unavailable/deadline point to
+        Jev, candidates_unavailable to saved analyses, rate_limited to the provider plan.
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 20
+      EvaluationPeriods: 1
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+      Metrics:
+        - Id: rate
+          Expression: IF(total >= 10, 100 * failed / total, 0)
+          Label: Failed decisions (%)
+          ReturnData: true
+        - Id: total
+          Expression: SUM([ok1, ok2, ok3, ok4, ok5, f1, f2, f3, f4, f5])
+          ReturnData: false
+        - Id: failed
+          Expression: SUM([f1, f2, f3, f4, f5])
+          ReturnData: false
+        - { Id: ok1, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: action }] } } }
+        - { Id: ok2, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: stay }] } } }
+        - { Id: ok3, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: navigation }] } } }
+        - { Id: ok4, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: uncertain }] } } }
+        - { Id: ok5, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: search }] } } }
+        - { Id: f1, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: provider_unavailable }] } } }
+        - { Id: f2, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: deadline }] } } }
+        - { Id: f3, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: rate_limited }] } } }
+        - { Id: f4, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: candidates_unavailable }] } } }
+        - { Id: f5, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: decision }, { Name: Outcome, Value: invalid_output }] } } }
+
+  DecisionPacedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-decision-paced
+      AlarmDescription: >-
+        Ten or more decisions were refused by Buddy's own rate limit in 5 minutes
+        (BUDDY_AGENT_REQUESTS_PER_MINUTE, shared by all presenters). Raise the limit if usage grew.
+      Namespace: Buddy/Live
+      MetricName: Count
+      Dimensions:
+        - { Name: Environment, Value: !Ref Environment }
+        - { Name: Feature, Value: decision }
+        - { Name: Outcome, Value: paced }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  DecisionLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-decision-latency
+      AlarmDescription: >-
+        Server decision time p90 above 1.5 s for 15 minutes. Check the "Where decision time
+        goes" panel: Jev (selection) or database phases (session, recheck).
+      Namespace: Buddy/Live
+      MetricName: DurationMs
+      Dimensions:
+        - { Name: Environment, Value: !Ref Environment }
+        - { Name: Feature, Value: decision }
+      ExtendedStatistic: p90
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 1500
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  SpeechFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-speech-failures
+      AlarmDescription: >-
+        Three or more speech streams failed in 10 minutes (Deepgram unavailable or rate
+        limited, lost connections or speech errors). Check the Deepgram key and status.
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 3
+      EvaluationPeriods: 1
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+      Metrics:
+        - Id: failed
+          Expression: SUM([s1, s2, s3, s4])
+          Label: Failed speech streams
+          ReturnData: true
+        - { Id: s1, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: speech }, { Name: Outcome, Value: provider_unavailable }] } } }
+        - { Id: s2, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: speech }, { Name: Outcome, Value: provider_rate_limited }] } } }
+        - { Id: s3, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: speech }, { Name: Outcome, Value: connection_lost }] } } }
+        - { Id: s4, ReturnData: false, MetricStat: { Stat: Sum, Period: 600, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: speech }, { Name: Outcome, Value: speech_unavailable }] } } }
+
+  SearchFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-search-failures
+      AlarmDescription: >-
+        Three or more web searches failed in 15 minutes. search_unavailable means DuckDuckGo;
+        answer_unavailable or rate_limited usually means the Cohere key or its plan limits.
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 3
+      EvaluationPeriods: 1
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+      Metrics:
+        - Id: failed
+          Expression: SUM([w1, w2, w3, w4])
+          Label: Failed web searches
+          ReturnData: true
+        - { Id: w1, ReturnData: false, MetricStat: { Stat: Sum, Period: 900, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: search }, { Name: Outcome, Value: search_unavailable }] } } }
+        - { Id: w2, ReturnData: false, MetricStat: { Stat: Sum, Period: 900, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: search }, { Name: Outcome, Value: answer_unavailable }] } } }
+        - { Id: w3, ReturnData: false, MetricStat: { Stat: Sum, Period: 900, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: search }, { Name: Outcome, Value: rate_limited }] } } }
+        - { Id: w4, ReturnData: false, MetricStat: { Stat: Sum, Period: 900, Metric: { Namespace: Buddy/Live, MetricName: Count, Dimensions: [{ Name: Environment, Value: !Ref Environment }, { Name: Feature, Value: search }, { Name: Outcome, Value: budget_exhausted }] } } }
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-api-5xx
+      AlarmDescription: >-
+        Five or more server errors (HTTP 5xx) from the API in 5 minutes. Check Sentry for the
+        stack trace and the API log group for the request ids.
+      Namespace: AWS/ApplicationELB
+      MetricName: HTTPCode_Target_5XX_Count
+      Dimensions:
+        - { Name: LoadBalancer, Value: !Ref LoadBalancer }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+Outputs:
+  DashboardUrl:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/buddy-${Environment}-live
+  TopicArn:
+    Value: !Ref LiveTopic

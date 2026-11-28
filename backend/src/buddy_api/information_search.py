@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
@@ -15,6 +16,7 @@ from starlette.exceptions import HTTPException
 from buddy_api.agent_provider import MODEL, AgentFailure, AgentSettings
 from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
+from buddy_api.observability import emit_live_metric
 
 MAX_SOURCES = 4
 # Small, bounded image sets: an image search fills a grid; a web answer adds a few.
@@ -376,6 +378,7 @@ def information_search_router() -> APIRouter:
         service: InformationSearchService | None = request.app.state.information_search
         if service is None:
             raise HTTPException(503)
+        started = time.monotonic()
         try:
             query = values.query
             if values.spoken:
@@ -388,8 +391,18 @@ def information_search_router() -> APIRouter:
                 result = await service.answer(query)
             if values.spoken:
                 result = result.model_copy(update={"query": query})
+            emit_live_metric(
+                feature="search",
+                outcome="success",
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             return result
         except InformationSearchFailure as exc:
+            emit_live_metric(
+                feature="search",
+                outcome="rate_limited" if exc.code == "rate_limited" else exc.code,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             code = {
                 "search_unavailable": "web_search_unavailable",
                 "no_results": "web_search_no_results",

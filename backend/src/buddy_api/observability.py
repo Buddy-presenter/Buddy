@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -110,3 +111,129 @@ def emit_metric(
     except OSError:
         # Telemetry must never fail an upload or consume a worker attempt.
         return
+
+
+# Live presenting path (#263): decisions, web search, speech and slide images. A separate
+# namespace keeps upload/analysis dashboards (#39) unchanged. Dimensions are bounded
+# allowlists; no speech, slide text, identifiers or provider messages ever reach a metric.
+_LIVE_FEATURES = {"decision", "search", "speech", "slide_image"}
+_LIVE_OUTCOMES = {
+    # decisions
+    "action",
+    "stay",
+    "navigation",
+    "search",
+    "panel",
+    "uncertain",
+    "explicit",
+    "topic",
+    "correction",
+    "disabled",
+    "paced",
+    "busy",
+    "budget",
+    "deadline",
+    "rate_limited",
+    "provider_unavailable",
+    "invalid_output",
+    "candidates_unavailable",
+    "stale",
+    # search
+    "success",
+    "no_results",
+    "search_unavailable",
+    "answer_unavailable",
+    "budget_exhausted",
+    # speech
+    "closed",
+    "stream_busy",
+    "speech_unconfigured",
+    "invalid_configuration",
+    "unsupported_language",
+    "provider_rate_limited",
+    "provider_configuration",
+    "connection_lost",
+    "speech_unavailable",
+    "session_error",
+    # slide images
+    "stored",
+    "rejected",
+    "session_ended",
+    # fallback for anything new
+    "other",
+}
+_LIVE_PHASES = {
+    "session",
+    "admission",
+    "quota_reservation",
+    "retrieval",
+    "navigation",
+    "topic_navigation",
+    "selection",
+    "validation",
+}
+
+
+def live_outcome(value: str) -> str:
+    """Map a code to a bounded outcome label; unknown codes become "other"."""
+    if value.startswith("session_"):
+        return "session_error"
+    return value if value in _LIVE_OUTCOMES else "other"
+
+
+def emit_live_metric(
+    *,
+    feature: str,
+    outcome: str,
+    duration_ms: float | None = None,
+    phases: Mapping[str, int | float] | None = None,
+) -> None:
+    """One EMF event: a count, an optional duration, and optional per-phase durations."""
+    environment = os.environ.get("BUDDY_ENVIRONMENT", "development")
+    if environment not in _ENVIRONMENTS or feature not in _LIVE_FEATURES:
+        return
+    outcome = live_outcome(outcome)
+    metrics: list[dict[str, str]] = [{"Name": "Count", "Unit": "Count"}]
+    document: dict[str, object] = {
+        "Environment": environment,
+        "Feature": feature,
+        "Outcome": outcome,
+        "Count": 1,
+    }
+    if (
+        duration_ms is not None
+        and not isinstance(duration_ms, bool)
+        and math.isfinite(duration_ms)
+        and duration_ms >= 0
+    ):
+        metrics.append({"Name": "DurationMs", "Unit": "Milliseconds"})
+        document["DurationMs"] = round(float(duration_ms), 1)
+    for phase, value in (phases or {}).items():
+        if (
+            phase in _LIVE_PHASES
+            and not isinstance(value, bool)
+            and isinstance(value, (int, float))
+            and math.isfinite(value)
+            and value >= 0
+        ):
+            name = "Phase_" + phase + "_Ms"
+            metrics.append({"Name": name, "Unit": "Milliseconds"})
+            document[name] = round(float(value), 1)
+    document["_aws"] = {
+        "Timestamp": time.time_ns() // 1_000_000,
+        "CloudWatchMetrics": [
+            {
+                "Namespace": "Buddy/Live",
+                "Dimensions": [
+                    ["Environment", "Feature", "Outcome"],
+                    ["Environment", "Feature"],
+                ],
+                "Metrics": metrics,
+            }
+        ],
+    }
+    try:
+        sys.stdout.write(json.dumps(document, separators=(",", ":"), allow_nan=False) + "\n")
+        sys.stdout.flush()
+    except OSError:
+        return  # Telemetry never fails a live request.

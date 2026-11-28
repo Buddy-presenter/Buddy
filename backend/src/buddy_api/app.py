@@ -36,6 +36,7 @@ from buddy_api.contracts import (
     VersionData,
     VersionResponse,
 )
+from buddy_api.decision_tracing import DecisionTracer
 from buddy_api.embeddings import CohereEmbeddings, EmbeddingFailure
 from buddy_api.handoff import HandoffLimitMiddleware, handoff_router
 from buddy_api.information_search import InformationSearchService, information_search_router
@@ -231,6 +232,8 @@ def create_app(
                 await semantic_provider.aclose()
             if _app.state.presentation_agent is not None:
                 await _app.state.presentation_agent.aclose()
+            if _app.state.decision_tracer is not None:
+                await _app.state.decision_tracer.aclose()
             if database is not None:
                 await database.close()
 
@@ -264,6 +267,8 @@ def create_app(
     )
     app.state.uploads = uploads
     app.state.slide_images = SlideImages()
+    # Optional Langfuse traces of live decisions, content-free (#263).
+    app.state.decision_tracer = DecisionTracer.from_environment()
     app.state.presentation_agent = (
         AgentRuntime(config.agent, *decision_providers(config.agent, app.state.semantic_candidates))
         if config.agent
