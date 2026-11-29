@@ -18,6 +18,7 @@ from starlette.requests import ClientDisconnect, Request
 
 from buddy_api.persistence.database import Database
 from buddy_api.persistence.models import (
+    ActionApproval,
     ActionCheck,
     ActionValidation,
     AnalysisCorrection,
@@ -433,6 +434,7 @@ class UploadService:
             analysis_ids = select(AnalysisVersion.id).where(AnalysisVersion.deck_id == identifier)
             for model, condition in (
                 (PresentationSession, PresentationSession.deck_id == identifier),
+                (ActionApproval, ActionApproval.deck_id == identifier),
                 (ActionValidation, ActionValidation.deck_id == identifier),
                 (SlideAction, SlideAction.deck_id == identifier),
                 (AnalysisSlide, AnalysisSlide.deck_id == identifier),

@@ -116,6 +116,7 @@ class PowerPointActionResult(Model):
     action: PowerPointContentAction
     state: ValidationState
     usable: bool
+    manual_approved: bool = False
     validation: ValidationInput | None
 
 

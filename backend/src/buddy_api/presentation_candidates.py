@@ -30,7 +30,13 @@ from buddy_api.analysis.store import Analyses
 from buddy_api.auth import Principal, authenticated
 from buddy_api.embeddings import EmbeddingFailure
 from buddy_api.persistence.errors import PersistenceError
-from buddy_api.persistence.models import ActionValidation, AnalysisVersion, Deck, DeckExtraction
+from buddy_api.persistence.models import (
+    ActionApproval,
+    ActionValidation,
+    AnalysisVersion,
+    Deck,
+    DeckExtraction,
+)
 from buddy_api.presentation_sessions import current_ready_analysis, owned_session, runtime_matches
 from buddy_api.semantic_candidates import SemanticCandidates
 
@@ -145,10 +151,14 @@ async def with_powerpoint_shape_text(
 
 
 def candidate_action_eligible(action: ActionResult | PowerPointActionResult) -> bool:
-    """Require independent semantic evidence, not only successful Office execution."""
-    if not action.usable or action.state != "validated":
+    """Use automated visual verification or an explicit owner approval."""
+    if not action.usable:
         return False
     if action.action.type not in {"zoom_region", "highlight_region"}:
+        return False
+    if getattr(action, "manual_approved", False):
+        return True
+    if action.state != "validated":
         return False
     if hasattr(action, "semantic_verified"):
         return bool(action.semantic_verified)
@@ -221,8 +231,8 @@ class CandidateAnalyses:
 
     @staticmethod
     async def revision(db: AsyncSession, record: AnalysisVersion, owner: UUID) -> int:
-        """Validation history is append-only: its count identifies one eligibility snapshot."""
-        return int(
+        """Append-only decision histories identify one eligibility snapshot."""
+        validations = int(
             await db.scalar(
                 select(func.count())
                 .select_from(ActionValidation)
@@ -233,6 +243,18 @@ class CandidateAnalyses:
             )
             or 0
         )
+        approvals = int(
+            await db.scalar(
+                select(func.count())
+                .select_from(ActionApproval)
+                .where(
+                    ActionApproval.analysis_id == record.id,
+                    ActionApproval.owner_id == owner,
+                )
+            )
+            or 0
+        )
+        return validations + approvals
 
     async def read(
         self,
@@ -274,8 +296,11 @@ class CandidateAnalyses:
                         update={
                             "actions": tuple(
                                 action
-                                if action.validation
-                                and runtime_matches(action.validation, runtime_context)
+                                if action.manual_approved
+                                or (
+                                    action.validation
+                                    and runtime_matches(action.validation, runtime_context)
+                                )
                                 else action.model_copy(update={"usable": False})
                                 for action in slide.actions
                             )

@@ -34,6 +34,10 @@ jobs:
         run: echo "QT_QPA_PLATFORM=offscreen" >> "$GITHUB_ENV"
       # Windows intentionally uses its native platform to catch window/shortcut races.
       - name: Install the shared identity, desktop, and API development projects
+        env:
+          # lxml 6.2.1 currently has no CPython 3.14 Windows wheel. Build its
+          # bundled dependencies statically rather than requiring system headers.
+          STATIC_DEPS: ${{ runner.os == 'Windows' && matrix.python == '3.14' && 'true' || '' }}
         run: |
           python -m pip install -e ./shared
           python -m pip install -e "./frontend[dev]"

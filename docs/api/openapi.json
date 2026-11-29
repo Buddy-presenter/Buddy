@@ -48,6 +48,90 @@
         "title": "AccountResponse",
         "type": "object"
       },
+      "ActionApprovalOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "action_instance_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Action Instance Id",
+            "type": "string"
+          },
+          "analysis_id": {
+            "format": "uuid",
+            "title": "Analysis Id",
+            "type": "string"
+          },
+          "manual_approved": {
+            "title": "Manual Approved",
+            "type": "boolean"
+          },
+          "operation": {
+            "enum": [
+              "approve",
+              "revoke"
+            ],
+            "title": "Operation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "analysis_id",
+          "action_instance_id",
+          "operation",
+          "manual_approved"
+        ],
+        "title": "ActionApprovalOutcome",
+        "type": "object"
+      },
+      "ActionApprovalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_action_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Action Sha256",
+            "type": "string"
+          },
+          "expected_analysis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Analysis Sha256",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "approve",
+              "revoke"
+            ],
+            "title": "Operation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_analysis_sha256",
+          "expected_action_sha256",
+          "operation"
+        ],
+        "title": "ActionApprovalRequest",
+        "type": "object"
+      },
+      "ActionApprovalResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ActionApprovalOutcome"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "title": "ActionApprovalResponse",
+        "type": "object"
+      },
       "ActionCorrectionOutcome": {
         "additionalProperties": false,
         "properties": {
@@ -204,6 +288,11 @@
         "properties": {
           "action": {
             "$ref": "#/components/schemas/ContentAction"
+          },
+          "manual_approved": {
+            "default": false,
+            "title": "Manual Approved",
+            "type": "boolean"
           },
           "semantic_verified": {
             "default": false,
@@ -2401,6 +2490,11 @@
           "action": {
             "$ref": "#/components/schemas/PowerPointContentAction"
           },
+          "manual_approved": {
+            "default": false,
+            "title": "Manual Approved",
+            "type": "boolean"
+          },
           "state": {
             "$ref": "#/components/schemas/ValidationState"
           },
@@ -2433,6 +2527,11 @@
         "properties": {
           "action": {
             "$ref": "#/components/schemas/PowerPointContentActionV2"
+          },
+          "manual_approved": {
+            "default": false,
+            "title": "Manual Approved",
+            "type": "boolean"
           },
           "state": {
             "$ref": "#/components/schemas/ValidationState"
@@ -11317,6 +11416,135 @@
           }
         },
         "summary": "Powerpoint For Deck V2",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/v2/analyses/{identifier}/actions/{instance_id}/manual-approval": {
+      "post": {
+        "description": "Manually approve or revoke an action without changing its validation result.",
+        "operationId": "manual_approval_api_v2_analyses__identifier__actions__instance_id__manual_approval_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance_id",
+            "required": true,
+            "schema": {
+              "title": "Instance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionApprovalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request validation failed."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Manual Approval",
         "tags": [
           "analysis"
         ]

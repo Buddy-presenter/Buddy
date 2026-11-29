@@ -67,6 +67,32 @@ def verified_deck(ready_session_api):
             document = await prepare(
                 repos, owner_id=owner_id, deck_id=ids["decks"], job_id=ids["jobs"], actions=True
             )
+            first_slide = document.slides[0]
+            existing = first_slide.actions[0]
+            manual_action = existing.model_copy(
+                update={
+                    "instance_id": "manual-approval-highlight",
+                    "purpose": "Highlight the quarterly revenue figure.",
+                    "type": "highlight_region",
+                    "params": existing.params.model_copy(
+                        update={
+                            "region": existing.params.region.model_copy(
+                                update={"x": 200, "y": 300, "width": 100, "height": 40}
+                            )
+                        }
+                    ),
+                }
+            )
+            document = document.model_copy(
+                update={
+                    "slides": (
+                        first_slide.model_copy(
+                            update={"actions": (*first_slide.actions, manual_action)}
+                        ),
+                        *document.slides[1:],
+                    )
+                }
+            )
             saved = await repos.analyses.create(
                 owner_id=owner_id, deck_id=ids["decks"], version=2, document=document
             )
@@ -224,3 +250,69 @@ def test_unverified_or_mismatched_saved_actions_never_pass_the_server_check(veri
             },
         )
         assert check.status_code in {409, 422}, (target, check.text)
+
+
+def test_owner_can_manually_approve_and_revoke_a_saved_action(verified_deck):
+    client, session, analysis, slide_id, _, unverified, provider = verified_deck
+    action = unverified[0]
+    session_path = f"/api/v1/sessions/{session['id']}"
+    approval_path = f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/manual-approval"
+    body = {
+        "expected_analysis_sha256": analysis.analysis_sha256,
+        "expected_action_sha256": digest(action),
+        "operation": "approve",
+    }
+    headers = {**HEADERS, "Idempotency-Key": str(uuid4())}
+    approved = client.post(approval_path, headers=headers, json=body)
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["data"]["manual_approved"] is True
+
+    read = client.get(f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS)
+    assert read.status_code == 200, read.text
+    saved = next(
+        item
+        for slide in read.json()["data"]["slides"]
+        for item in slide["actions"]
+        if item["action"]["instance_id"] == action.instance_id
+    )
+    assert saved["usable"] is True and saved["manual_approved"] is True
+    assert saved["state"] == "candidate" and saved["semantic_verified"] is False
+    assert saved["validation"] is None
+
+    provider.tool = action.type
+    reply = client.post(
+        session_path + "/agent",
+        headers=HEADERS,
+        json=speech(f"show the target {action.purpose.lower()}", session["state_version"]),
+    )
+    assert reply.status_code == 200, reply.text
+    target = reply.json()["target"]
+    assert target["action_id"] == action.instance_id
+    check = client.post(
+        session_path + "/transition-check",
+        headers=HEADERS,
+        json={
+            "expected_state_version": session["state_version"],
+            "analysis_id": str(analysis.id),
+            "active_slide_id": slide_id,
+            "target": target,
+        },
+    )
+    assert check.status_code == 200, check.text
+
+    revoked = client.post(
+        approval_path,
+        headers={**HEADERS, "Idempotency-Key": str(uuid4())},
+        json={**body, "operation": "revoke"},
+    )
+    assert revoked.status_code == 200, revoked.text
+    assert revoked.json()["data"]["manual_approved"] is False
+    read = client.get(f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS)
+    saved = next(
+        item
+        for slide in read.json()["data"]["slides"]
+        for item in slide["actions"]
+        if item["action"]["instance_id"] == action.instance_id
+    )
+    assert saved["usable"] is False and saved["manual_approved"] is False
+    assert saved["state"] == "candidate" and saved["validation"] is None

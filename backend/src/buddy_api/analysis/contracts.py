@@ -499,6 +499,7 @@ class ActionResult(Model):
     action: ContentAction
     state: ValidationState
     usable: bool
+    manual_approved: bool = False
     semantic_verified: bool = False
     validation: ValidationInput | None
 
@@ -529,6 +530,7 @@ class PowerPointActionResultV2(Model):
     action: PowerPointContentActionV2
     state: ValidationState
     usable: bool
+    manual_approved: bool = False
     validation: ValidationInput | None
 
 

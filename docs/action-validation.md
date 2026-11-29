@@ -85,8 +85,16 @@ Migration `0007_action_checks` adds owner/deck-scoped `action_checks` with a uni
 owner/retry key, request digest, bounded storage reservation, durable phase, result and
 private artifact metadata. The issue #12 analysis worker invokes this same validator for
 each executable candidate action, then records the versioned evidence and validation state against the
-matching stored action using issue #11's contract. Only a validated action is marked usable;
-rejected and needs-review outcomes remain visible with their reasons.
+matching stored action using issue #11's contract. Only an automatically validated action
+with independent semantic verification is marked usable by the validator; rejected and
+needs-review outcomes remain visible with their original reasons. In Review, the owner can
+separately choose **Validate** to approve one saved action for presentation use. This appends
+an auditable owner decision and makes that exact action usable without changing its automatic
+state, evidence, or rejection reasons. Approval is bound to the action hash and immutable
+analysis revision; a corrected action or new analysis does not inherit it. **Remove approval**
+appends a revocation. Manual approvals can enter a presentation session and contextual
+candidate list, while automatic validation results remain accurately reported in Review. The
+owner is responsible for checking an action before approving it.
 
 Issue #133 marks zoom crops inside flattened PDF objects as visual-QA-pending candidates.
 The analysis worker deliberately does not send these actions to this executor: a successful

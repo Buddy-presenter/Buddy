@@ -62,6 +62,7 @@ class ReviewAction:
     # Slide text the action shows: PDF grounding quote or PowerPoint target/shape text.
     # Used only to match spoken commands on the device (#239); never logged.
     shown_text: str | None = None
+    manual_approved: bool = False
 
 
 @dataclass(frozen=True)
@@ -395,7 +396,12 @@ def parse_analysis(payload: object, expected_deck: UUID) -> ReviewAnalysis:
                 raise ValueError
             # A PowerPoint action can be execution validated today and may later
             # receive independent visual proof. Keep those two claims distinct.
-            usable = result["state"] == "validated" and result_semantic_verified
+            manual_approved = result.get("manual_approved", False)
+            if type(manual_approved) is not bool:
+                raise ValueError
+            usable = manual_approved or (
+                result["state"] == "validated" and result_semantic_verified
+            )
             legacy_execution = (
                 "semantic_verified" not in result
                 and isinstance(validation, dict)
@@ -407,6 +413,7 @@ def parse_analysis(payload: object, expected_deck: UUID) -> ReviewAnalysis:
             if (
                 powerpoint
                 and result["usable"]
+                and not manual_approved
                 and validation_kind != "visual"
                 and (
                     validation is None
@@ -460,6 +467,7 @@ def parse_analysis(payload: object, expected_deck: UUID) -> ReviewAnalysis:
                         ),
                         None,
                     ),
+                    manual_approved,
                 )
             )
         slides.append(
@@ -666,6 +674,72 @@ class ReviewService:
             raise ServiceError("Cannot reach saved Review. Retry the correction.") from None
         except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
             raise ServiceError("The backend returned an invalid correction result.") from None
+
+    def set_manual_approval(
+        self, analysis: ReviewAnalysis, action: ReviewAction, *, approve: bool
+    ) -> ReviewAnalysis:
+        """Change explicit owner approval, then read the persisted action state."""
+        if action.raw is None or not action.action_sha256 or not analysis.analysis_sha256:
+            raise ServiceError("This action cannot be manually approved. Refresh Review.")
+        body = {
+            "expected_analysis_sha256": analysis.analysis_sha256,
+            "expected_action_sha256": action.action_sha256,
+            "operation": "approve" if approve else "revoke",
+        }
+        path = f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/manual-approval"
+        request = Request(
+            self.config.api_url + path,
+            data=json.dumps(body, separators=(",", ":"), allow_nan=False).encode(),
+            headers={
+                "Authorization": "Bearer " + self.access,
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "Idempotency-Key": str(uuid4()),
+            },
+            method="POST",
+        )
+        try:
+            with build_opener(NoRedirects()).open(
+                request, timeout=self.config.request_timeout
+            ) as response:
+                content = response.read(65537)
+                if (
+                    len(content) > 65536
+                    or response.headers.get_content_type() != "application/json"
+                ):
+                    raise ValueError
+            data = _dict(_dict(json.loads(content)).get("data"))
+            if (
+                data.get("analysis_id") != str(analysis.id)
+                or data.get("action_instance_id") != action.instance_id
+                or data.get("operation") != body["operation"]
+                or data.get("manual_approved") is not approve
+            ):
+                raise ValueError
+            updated = self.analysis(analysis.deck_id, analysis.source_format)
+            if updated.id != analysis.id or updated.version != analysis.version:
+                raise ValueError
+            return updated
+        except HTTPError as exc:
+            status = exc.code
+            message = "Action approval could not be saved. Refresh Review and try again."
+            try:
+                body_data = json.loads(exc.read(65536))
+                detail = body_data.get("detail") if isinstance(body_data, dict) else None
+                if isinstance(detail, str) and detail:
+                    message = detail[:500]
+            except (ValueError, OSError):
+                pass
+            exc.close()
+            if status in {401, 403}:
+                raise LibraryAccessExpired("Sign in again to edit this saved review.") from None
+            if status in {404, 409, 422}:
+                raise ServiceError(message) from None
+            raise ServiceError("Action approval could not be saved. Check the backend.") from None
+        except (URLError, OSError, http.client.HTTPException):
+            raise ServiceError("Cannot reach saved Review. Retry the action approval.") from None
+        except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+            raise ServiceError("The backend returned an invalid approval result.") from None
 
     def visual_qa(self, analysis: ReviewAnalysis, action: ReviewAction) -> ReviewAnalysis:
         """Ask the backend to execute, inspect and persist a visual verdict."""

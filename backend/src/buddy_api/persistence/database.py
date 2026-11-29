@@ -11,6 +11,7 @@ from buddy_api.persistence.engine import create_engine
 from buddy_api.persistence.errors import PersistenceConflict, PersistenceUnavailable
 from buddy_api.persistence.migration_config import migration_heads
 from buddy_api.persistence.models import (
+    ActionApproval,
     ActionCheck,
     ActionValidation,
     AgentQuota,
@@ -78,6 +79,7 @@ class Database:
                     AnalysisSlide.id,
                     SlideAction.id,
                     ActionValidation.id,
+                    ActionApproval.id,
                     ActionValidation.evidence_source_validation_id,
                     AnalysisCorrection.id,
                     LegacyAnalysisPayload.analysis_id,

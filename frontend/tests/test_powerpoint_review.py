@@ -1,6 +1,7 @@
 import hashlib
 import json
 import time
+from dataclasses import replace
 from datetime import UTC, datetime
 from threading import Event
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from uuid import uuid4
 import pytest
 from frontend.tests.test_review import analysis_payload
 from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QPushButton
 
 import buddy_desktop.review_widget as widgets
 from buddy_desktop.auth import Tokens
@@ -341,6 +343,25 @@ def test_pdf_saved_actions_still_require_semantic_verification():
     result["validation"] = None
     action = parse_analysis(payload, deck).slides[0].actions[0]
     assert not saved_action_eligible("pdf", action)
+
+
+@pytest.mark.parametrize("state", ["candidate", "rejected", "needs-review"])
+def test_manual_approval_makes_supported_action_ready_without_changing_validation(state):
+    deck, payload = analysis_payload()
+    action = parse_analysis(payload, deck).slides[0].actions[0]
+    approved = replace(
+        action,
+        state=state,
+        usable=True,
+        semantic_verified=False,
+        validation_kind="execution",
+        manual_approved=True,
+        reasons=(),
+    )
+    assert saved_action_eligible("pdf", approved)
+
+    stale = replace(approved, state="stale", reasons=("stale_source",))
+    assert not saved_action_eligible("pdf", stale)
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -771,11 +792,18 @@ def test_action_details_are_opt_in_and_evidence_png_opens(desktop_window, monkey
     window.navigation.setCurrentRow(2)
     qtbot.waitUntil(lambda: not review.runner.busy)
     assert review.details_panel.isHidden()
-    button = review.action_table.cellWidget(0, 3)
+    controls = review.action_table.cellWidget(0, 3)
+    button = next(
+        button for button in controls.findChildren(QPushButton) if button.text() == "Details"
+    )
     qtbot.mouseClick(button, widgets.Qt.MouseButton.LeftButton)
     assert not review.details_panel.isHidden()
     assert "Validation record" in review.action_detail.toPlainText()
-    review.action_table.cellWidget(1, 3).click()
+    second_controls = review.action_table.cellWidget(1, 3)
+    second_details = next(
+        button for button in second_controls.findChildren(QPushButton) if button.text() == "Details"
+    )
+    second_details.click()
     assert not review.details_panel.isHidden()
     assert review.evidence_choice.count() == 1
     assert review.evidence_choice.currentData() == second.evidence[0]
