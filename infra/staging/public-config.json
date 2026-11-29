@@ -4,5 +4,6 @@
   "BUDDY_COGNITO_CLIENT_ID": "s2k550ofnk3hipm63nteqte0",
   "BUDDY_COGNITO_DOMAIN": "https://buddy-staging-549327541867.auth.eu-central-1.amazoncognito.com",
   "BUDDY_COGNITO_POOL_ID": "eu-central-1_P2n1xJkqp",
-  "BUDDY_COGNITO_CALLBACK_URL": "https://d3n3ijrboj39jr.cloudfront.net/auth/desktop/callback"
+  "BUDDY_COGNITO_CALLBACK_URL": "https://d3n3ijrboj39jr.cloudfront.net/auth/desktop/callback",
+  "BUDDY_SENTRY_DSN": "https://65010e1cd6c66073c275579ba2254f49@o4512512041287680.ingest.de.sentry.io/4512512060031056"
 }

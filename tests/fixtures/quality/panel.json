@@ -1,0 +1,640 @@
+[
+ {
+  "current": "q4",
+  "segments": [
+   "Okay, cool, that answers it."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Perfect, so back to our numbers."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Alright, I think we've seen enough of that."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Great, let's continue with the presentation."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Nice, you can take that down now."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Thanks Buddy, that's all I needed."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Okay, let's put that away."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Good, now where were we?"
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Close that, please."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Alright, enough googling, let's get back on track."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Cool. Okay, returning to the roadmap."
+  ],
+  "accept": [
+   "panel:close",
+   "next_slide@product",
+   "go_to_slide@product"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Got it, hide the results."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "So that's what EBITDA means. Okay, back to the slides."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Interesting. Anyway, let's keep going."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Okay, get rid of that."
+  ],
+  "accept": [
+   "panel:close"
+  ],
+  "expected": "panel:close",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Can you show a bit more?"
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "What's further down?"
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's read the rest of that."
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "More, please."
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Go lower so we can see the other sources."
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Let me see the remaining images."
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Keep scrolling."
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "What else is there?"
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Next part, please."
+  ],
+  "accept": [
+   "panel:scroll_down",
+   "next_slide@q4"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Can we see the bottom of that?"
+  ],
+  "accept": [
+   "panel:scroll_down"
+  ],
+  "expected": "panel:scroll_down",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Go back up to the answer."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Back to the top, please."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Wait, show me the first part again."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Up a little."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Let's go back to the summary at the top."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Scroll back."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "I missed the beginning, can we go up?"
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Show the start again."
+  ],
+  "accept": [
+   "panel:scroll_up"
+  ],
+  "expected": "panel:scroll_up",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "So as you can see, the average churn is about four percent."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Our retention is way above that."
+  ],
+  "accept": [
+   "c0",
+   "retention"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "This is why we watch our cloud costs closely."
+  ],
+  "accept": [
+   "c0",
+   "cost-table"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Interesting, right? It's bigger than I thought."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let me read this out for you."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "That matches what our engineers told us."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Keep that number in mind for later."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Wow, that's a lot higher than I expected."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "According to this source, margins usually sit around thirty percent."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Does anyone have a question about this?"
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "As this says, the Middle East market is growing fast."
+  ],
+  "accept": [
+   "c0",
+   "region-map"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "I'll send you these links after the talk."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Hmm, let me think about that for a second."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "So basically, we're doing well compared to the market."
+  ],
+  "accept": [
+   "c0"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Look at the second source here."
+  ],
+  "accept": [
+   "c0",
+   "panel:scroll_down"
+  ],
+  "expected": "c0",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Now let's also check what Salesforce's churn is."
+  ],
+  "accept": [
+   "search:web"
+  ],
+  "expected": "search:web",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "And how big is the Asian SaaS market? Let's find out."
+  ],
+  "accept": [
+   "search:web"
+  ],
+  "expected": "search:web",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let me look up the average salary in Singapore too."
+  ],
+  "accept": [
+   "search:web"
+  ],
+  "expected": "search:web",
+  "panel_open": true
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let's also see pictures of a smart beacon."
+  ],
+  "accept": [
+   "search:images"
+  ],
+  "expected": "search:images",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's move on to our customers."
+  ],
+  "accept": [
+   "next_slide@customers",
+   "panel:close"
+  ],
+  "expected": "next_slide@customers",
+  "panel_open": true
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Now let's go to the Q4 results."
+  ],
+  "accept": [
+   "next_slide@q4",
+   "panel:close"
+  ],
+  "expected": "next_slide@q4",
+  "panel_open": true
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Next slide, please."
+  ],
+  "accept": [
+   "next_slide@goals",
+   "panel:close"
+  ],
+  "expected": "next_slide@goals",
+  "panel_open": true
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let's look at the product roadmap now."
+  ],
+  "accept": [
+   "next_slide@product",
+   "panel:close"
+  ],
+  "expected": "next_slide@product",
+  "panel_open": true
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Zoom into the revenue chart."
+  ],
+  "accept": [
+   "revenue-chart"
+  ],
+  "expected": "revenue-chart",
+  "panel_open": true
+ }
+]

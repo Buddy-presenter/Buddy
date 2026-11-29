@@ -24,6 +24,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 from buddy_api.auth import Principal, authenticated
+from buddy_api.observability import emit_live_metric
 from buddy_api.presentation_sessions import owned_session
 from buddy_api.session_events import SpeechEvent, publish_live_speech_event
 
@@ -492,6 +493,12 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
                     exception_type or "none",
                     provider_close_code if provider_close_code is not None else "none",
                 )
+            # One content-free datapoint per speech stream (#263).
+            emit_live_metric(
+                feature="speech",
+                outcome=outcome,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             with suppress(RuntimeError, WebSocketDisconnect):
                 await socket.close(code=1000)
 

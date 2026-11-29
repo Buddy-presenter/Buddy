@@ -32,6 +32,7 @@ from buddy_api.agent_provider import (
 from buddy_api.analysis.contracts import AnalysisResult, Model, PowerPointAnalysisResult, Region
 from buddy_api.auth import Principal, authenticated
 from buddy_api.embeddings import EmbeddingFailure
+from buddy_api.observability import emit_live_metric
 from buddy_api.persistence.database import Database
 from buddy_api.persistence.errors import PersistenceError
 from buddy_api.persistence.models import AgentQuota, Deck
@@ -1230,6 +1231,43 @@ def agent_router() -> APIRouter:
             sys.stdout.flush()
         except OSError:
             pass  # Telemetry cannot fail a presentation request.
+        emit_live_metric(
+            feature="decision",
+            outcome="search"
+            if proposal.search
+            else "panel"
+            if proposal.panel
+            else "action"
+            if proposal.target.tool != "no_action"
+            else proposal.reason,
+            duration_ms=proposal.elapsed_ms,
+            phases=phase_timings_ms,
+        )
+        tracer = getattr(request.app.state, "decision_tracer", None)
+        if tracer is not None:
+            tracer.record(
+                {
+                    "decision_id": proposal.decision_id,
+                    "session_id": identifier,
+                    "outcome": "search"
+                    if proposal.search
+                    else "panel"
+                    if proposal.panel
+                    else "action"
+                    if proposal.target.tool != "no_action"
+                    else proposal.reason,
+                    "tool": proposal.target.tool,
+                    "reason": proposal.reason,
+                    "decision_source": proposal.decision_source,
+                    "model": trace["model"],
+                    "confidence": proposal.confidence,
+                    "elapsed_ms": proposal.elapsed_ms,
+                    "phase_timings_ms": phase_timings_ms,
+                    "search": proposal.search,
+                    "panel": proposal.panel,
+                    "failure_detail": failure_detail,
+                }
+            )
         if decision_diagnostics is not None:
             decision_diagnostics["phase"] = phase
             decision_diagnostics["phase_timings_ms"] = phase_timings_ms

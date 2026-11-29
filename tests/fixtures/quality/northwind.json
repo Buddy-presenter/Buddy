@@ -1,0 +1,2544 @@
+{
+ "slides": [
+  {
+   "id": "title",
+   "summary": "Northwind Q4 2026 Business Review, presented by the leadership team.",
+   "actions": []
+  },
+  {
+   "id": "agenda",
+   "summary": "Agenda: team update, Q4 revenue and retention, customers, product roadmap, costs and margin, goals for next year.",
+   "actions": []
+  },
+  {
+   "id": "team",
+   "summary": "Team Update. The team grew this quarter and everyone is settling in well. A box lists new hires by office: Beirut 4, London 5, Dubai 3, Singapore 2; total 14 new people.",
+   "actions": [
+    {
+     "id": "hires-box",
+     "type": "zoom_region",
+     "purpose": "Show the new hires by office breakdown",
+     "text": "New hires by office Beirut 4 London 5 Dubai 3 Singapore 2"
+    },
+    {
+     "id": "hires-total",
+     "type": "highlight_region",
+     "purpose": "Emphasize the total number of new hires",
+     "text": "Total: 14 new people"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "summary": "Q4 results: revenue reached $48 million, up from $41 million last year; customer retention held at 92%.",
+   "actions": [
+    {
+     "id": "revenue-chart",
+     "type": "zoom_region",
+     "purpose": "Show the quarterly revenue chart",
+     "text": "Revenue $48M (2025: $41M)"
+    },
+    {
+     "id": "retention",
+     "type": "highlight_region",
+     "purpose": "Emphasize the customer retention rate",
+     "text": "Retention 92%"
+    }
+   ]
+  },
+  {
+   "id": "customers",
+   "summary": "Customers: a world map shows customers by region (Europe 40%, Middle East 35%, Asia 25%). Net promoter score is 61.",
+   "actions": [
+    {
+     "id": "region-map",
+     "type": "zoom_region",
+     "purpose": "Show the customers by region map",
+     "text": "Customers by region Europe 40% Middle East 35% Asia 25%"
+    },
+    {
+     "id": "nps",
+     "type": "highlight_region",
+     "purpose": "Emphasize the net promoter score",
+     "text": "NPS 61"
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "summary": "Product roadmap: a timeline shows Atlas launching in March 2027 and Beacon in June 2027; a callout notes 3 enterprise pilots.",
+   "actions": [
+    {
+     "id": "roadmap",
+     "type": "zoom_region",
+     "purpose": "Show the product roadmap timeline",
+     "text": "Roadmap Atlas March 2027 Beacon June 2027"
+    },
+    {
+     "id": "pilots",
+     "type": "highlight_region",
+     "purpose": "Emphasize the enterprise pilots callout",
+     "text": "3 enterprise pilots"
+    }
+   ]
+  },
+  {
+   "id": "costs",
+   "summary": "Costs and margin: a table lists operating costs of $31 million split into people, cloud and marketing; gross margin improved to 64%.",
+   "actions": [
+    {
+     "id": "cost-table",
+     "type": "zoom_region",
+     "purpose": "Show the operating costs table",
+     "text": "Operating costs $31M People $18M Cloud $8M Marketing $5M"
+    },
+    {
+     "id": "margin",
+     "type": "highlight_region",
+     "purpose": "Emphasize the gross margin",
+     "text": "Gross margin 64%"
+    }
+   ]
+  },
+  {
+   "id": "goals",
+   "summary": "Goals for 2027: hire 20 people, reach $60 million revenue, raise retention to 95%. Thank you and questions.",
+   "actions": [
+    {
+     "id": "goals-list",
+     "type": "zoom_region",
+     "purpose": "Show the 2027 goals list",
+     "text": "Goals 2027 Hire 20 Revenue $60M Retention 95%"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "current": "team",
+   "segments": [
+    "Zoom into the new hires box, please."
+   ],
+   "expected": "hires-box",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Can you highlight the total number of new hires?"
+   ],
+   "expected": "hires-total",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let's zoom in on the breakdown by office."
+   ],
+   "expected": "hires-box",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Highlight the total for me."
+   ],
+   "expected": "hires-total",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Buddy, blow up the hires by office section."
+   ],
+   "expected": "hires-box",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Zoom into the revenue chart."
+   ],
+   "expected": "revenue-chart",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Highlight the retention rate, please."
+   ],
+   "expected": "retention",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Okay, let's zoom in on the revenue numbers."
+   ],
+   "expected": "revenue-chart",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Can we highlight retention?"
+   ],
+   "expected": "retention",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Um, zoom on the chart for a second."
+   ],
+   "expected": "revenue-chart",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Zoom into the map."
+   ],
+   "expected": "region-map",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Highlight the net promoter score."
+   ],
+   "expected": "nps",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's zoom in on customers by region."
+   ],
+   "expected": "region-map",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Please highlight the NPS."
+   ],
+   "expected": "nps",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Could you enlarge the world map so the back row can see it?"
+   ],
+   "expected": "region-map",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Zoom into the roadmap timeline."
+   ],
+   "expected": "roadmap",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Highlight the pilots callout."
+   ],
+   "expected": "pilots",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's zoom in on the timeline."
+   ],
+   "expected": "roadmap",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Highlight the enterprise pilots, please."
+   ],
+   "expected": "pilots",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Buddy, zoom on the roadmap."
+   ],
+   "expected": "roadmap",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Zoom into the costs table."
+   ],
+   "expected": "cost-table",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Highlight the margin."
+   ],
+   "expected": "margin",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Let's zoom in on the operating cost breakdown."
+   ],
+   "expected": "cost-table",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Can you highlight gross margin for everyone?"
+   ],
+   "expected": "margin",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Zoom in on the table so we can read the line items."
+   ],
+   "expected": "cost-table",
+   "category": "explicit_command"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Zoom into the goals list."
+   ],
+   "expected": "goals-list",
+   "category": "explicit_command"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Let's zoom in on our 2027 goals."
+   ],
+   "expected": "goals-list",
+   "category": "explicit_command"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Can you make the goals bigger?"
+   ],
+   "expected": "goals-list",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "So, uh, zoom in on the office numbers."
+   ],
+   "expected": "hires-box",
+   "category": "explicit_command"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Put a highlight on the retention figure."
+   ],
+   "expected": "retention",
+   "category": "explicit_command"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Zoom on the regional split."
+   ],
+   "expected": "region-map",
+   "category": "explicit_command"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Make the pilots callout stand out."
+   ],
+   "expected": "pilots",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Bring up the cost table."
+   ],
+   "expected": "cost-table",
+   "category": "explicit_command"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Make the margin pop, please."
+   ],
+   "expected": "margin",
+   "category": "explicit_command"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Zoom in on the targets for next year."
+   ],
+   "expected": "goals-list",
+   "category": "explicit_command"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "We brought on fourteen new people this quarter."
+   ],
+   "expected": "hires-total",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "In total that's 14 hires."
+   ],
+   "expected": "hires-total",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Beirut added four people."
+   ],
+   "expected": "hires-box",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "London was our biggest office for hiring, with five new joiners."
+   ],
+   "expected": "hires-box",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Dubai welcomed three new colleagues."
+   ],
+   "expected": "hires-box",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "And Singapore, two new hires."
+   ],
+   "expected": "hires-box",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Altogether, fourteen new faces across the company."
+   ],
+   "expected": "hires-total",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Revenue came in at forty-eight million dollars."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "We closed the quarter at $48 million."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Last year at this point we were at forty-one million."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Retention held at ninety-two percent."
+   ],
+   "expected": "retention",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "We kept 92% of our customers."
+   ],
+   "expected": "retention",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "So that's 48 million, up from 41."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Ninety-two percent of customers stayed with us, which is great."
+   ],
+   "expected": "retention",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Top line was forty eight million."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Europe is forty percent of our customer base."
+   ],
+   "expected": "region-map",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "The Middle East accounts for 35 percent."
+   ],
+   "expected": "region-map",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Asia makes up the remaining twenty-five percent."
+   ],
+   "expected": "region-map",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Our NPS came in at sixty-one."
+   ],
+   "expected": "nps",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "A net promoter score of 61 is, honestly, excellent for our sector."
+   ],
+   "expected": "nps",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "So forty percent Europe, thirty-five Middle East."
+   ],
+   "expected": "region-map",
+   "category": "stated_value"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "We scored sixty one on promoter score."
+   ],
+   "expected": "nps",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Atlas launches in March 2027."
+   ],
+   "expected": "roadmap",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Beacon is coming in June of twenty twenty-seven."
+   ],
+   "expected": "roadmap",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "We're running three enterprise pilots right now."
+   ],
+   "expected": "pilots",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "We have 3 pilots with large enterprise clients."
+   ],
+   "expected": "pilots",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Atlas ships in March, and then Beacon follows in June."
+   ],
+   "expected": "roadmap",
+   "category": "stated_value"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Three big companies are piloting with us."
+   ],
+   "expected": "pilots",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Operating costs totalled thirty-one million."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "People costs were eighteen million dollars."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Cloud spend was $8 million."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Marketing came to five million."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Gross margin improved to sixty-four percent."
+   ],
+   "expected": "margin",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "We're now at a 64% gross margin."
+   ],
+   "expected": "margin",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Of the 31 million, the bulk is people."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Margin is up to sixty four."
+   ],
+   "expected": "margin",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "We want to hire twenty people in 2027."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Our target is sixty million dollars in revenue."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "We're aiming to lift retention to ninety-five percent."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "$60M is the number we're going after."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Twenty new hires next year is the plan."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Fourteen. That's how many people joined us."
+   ],
+   "expected": "hires-total",
+   "category": "stated_value"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "We grew from 41 to 48 million year over year."
+   ],
+   "expected": "revenue-chart",
+   "category": "stated_value"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Eighteen million of that goes to people."
+   ],
+   "expected": "cost-table",
+   "category": "stated_value"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "And 95 percent retention is the stretch goal."
+   ],
+   "expected": "goals-list",
+   "category": "stated_value"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Here you can see where our new hires are based."
+   ],
+   "expected": "hires-box",
+   "category": "named_item"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "This box breaks down the new joiners by office."
+   ],
+   "expected": "hires-box",
+   "category": "named_item"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "And this is the total headcount we added."
+   ],
+   "expected": "hires-total",
+   "category": "named_item"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let me walk you through which offices we hired into."
+   ],
+   "expected": "hires-box",
+   "category": "named_item"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "The overall number of new hires is the key thing on this slide."
+   ],
+   "expected": "hires-total",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Let's look at how revenue moved this quarter."
+   ],
+   "expected": "revenue-chart",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "This chart shows our revenue compared to last year."
+   ],
+   "expected": "revenue-chart",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Now, customer retention, which is the metric I'm proudest of."
+   ],
+   "expected": "retention",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Here's our retention rate."
+   ],
+   "expected": "retention",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Let me start with the revenue picture."
+   ],
+   "expected": "revenue-chart",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "The thing I want you to notice is how many customers stayed with us."
+   ],
+   "expected": "retention",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Here you can see where our customers are."
+   ],
+   "expected": "region-map",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "This map shows our customers by region."
+   ],
+   "expected": "region-map",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's talk about how much our customers would recommend us."
+   ],
+   "expected": "nps",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "This is our net promoter score."
+   ],
+   "expected": "nps",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let me show you the geographic spread of our customer base."
+   ],
+   "expected": "region-map",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Customer satisfaction, measured by NPS, is the next thing."
+   ],
+   "expected": "nps",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Look at the distribution across Europe, the Middle East and Asia."
+   ],
+   "expected": "region-map",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Here's the timeline for our upcoming launches."
+   ],
+   "expected": "roadmap",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let me walk you through the roadmap."
+   ],
+   "expected": "roadmap",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Now, the enterprise pilots we've started."
+   ],
+   "expected": "pilots",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "This callout is about the large companies trialling our product."
+   ],
+   "expected": "pilots",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Atlas and Beacon are the two launches on this timeline."
+   ],
+   "expected": "roadmap",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "When will each product be released? That's what this timeline shows."
+   ],
+   "expected": "roadmap",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Here's where our money goes."
+   ],
+   "expected": "cost-table",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "This table breaks down our operating costs."
+   ],
+   "expected": "cost-table",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Now look at gross margin."
+   ],
+   "expected": "margin",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "The big improvement this quarter was in our margin."
+   ],
+   "expected": "margin",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Let me go line by line through people, cloud and marketing."
+   ],
+   "expected": "cost-table",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Our profitability per dollar of revenue, the gross margin, is here."
+   ],
+   "expected": "margin",
+   "category": "named_item"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Here are our goals for next year."
+   ],
+   "expected": "goals-list",
+   "category": "named_item"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Let me run through what we're aiming for in 2027."
+   ],
+   "expected": "goals-list",
+   "category": "named_item"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "These are the three targets we've committed to."
+   ],
+   "expected": "goals-list",
+   "category": "named_item"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "This section lists each office and how many people it added."
+   ],
+   "expected": "hires-box",
+   "category": "named_item"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Let's dig into the revenue chart."
+   ],
+   "expected": "revenue-chart",
+   "category": "named_item"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "So, the regional breakdown of our customers."
+   ],
+   "expected": "region-map",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's look at the product launch dates."
+   ],
+   "expected": "roadmap",
+   "category": "named_item"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "I want to talk about our pilots with enterprise customers."
+   ],
+   "expected": "pilots",
+   "category": "named_item"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "First, the cost breakdown."
+   ],
+   "expected": "cost-table",
+   "category": "named_item"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "So what are we committing to for next year? Here's the list."
+   ],
+   "expected": "goals-list",
+   "category": "named_item"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Next slide, please."
+   ],
+   "expected": "slide@agenda",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Let's move on."
+   ],
+   "expected": "slide@team",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Next slide."
+   ],
+   "expected": "slide@q4",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Go back one slide."
+   ],
+   "expected": "slide@team",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Next, please."
+   ],
+   "expected": "slide@customers",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's go to the next slide."
+   ],
+   "expected": "slide@product",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Can we go back to the Q4 slide?"
+   ],
+   "expected": "slide@q4",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Back to the previous slide, please."
+   ],
+   "expected": "slide@customers",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Moving on."
+   ],
+   "expected": "slide@costs",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Next slide, if you would."
+   ],
+   "expected": "slide@goals",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Go back a slide."
+   ],
+   "expected": "slide@product",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Go back to the costs slide."
+   ],
+   "expected": "slide@costs",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Jump back to the agenda."
+   ],
+   "expected": "slide@agenda",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Take me back to the title slide."
+   ],
+   "expected": "slide@title",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Skip ahead to the goals slide."
+   ],
+   "expected": "slide@goals",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Go to the costs slide."
+   ],
+   "expected": "slide@costs",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Jump to the customers slide."
+   ],
+   "expected": "slide@customers",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Back to the title, please."
+   ],
+   "expected": "slide@title",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Go to the product roadmap slide."
+   ],
+   "expected": "slide@product",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's jump to the team slide."
+   ],
+   "expected": "slide@team",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Go back to the agenda."
+   ],
+   "expected": "slide@agenda",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Take me to the Q4 results slide."
+   ],
+   "expected": "slide@q4",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Back to the title slide, please."
+   ],
+   "expected": "slide@title",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Go back to the agenda for a second."
+   ],
+   "expected": "slide@agenda",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Go to the first slide."
+   ],
+   "expected": "slide@title",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Skip to the goals."
+   ],
+   "expected": "slide@goals",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Let's flip back to the agenda."
+   ],
+   "expected": "slide@agenda",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Okay, next."
+   ],
+   "expected": "slide@product",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Let's jump straight to the customers slide."
+   ],
+   "expected": "slide@customers",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Go back to the team slide."
+   ],
+   "expected": "slide@team",
+   "category": "explicit_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "So let's start with the agenda for today."
+   ],
+   "expected": "slide@agenda",
+   "category": "topic_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "First up, let's talk about the team."
+   ],
+   "expected": "slide@team",
+   "category": "topic_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Now let's look at our Q4 results."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Now let's talk about our customers."
+   ],
+   "expected": "slide@customers",
+   "category": "topic_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's turn to the product roadmap."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Now, costs and margin."
+   ],
+   "expected": "slide@costs",
+   "category": "topic_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Finally, let's talk about our goals for 2027."
+   ],
+   "expected": "slide@goals",
+   "category": "topic_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Let's dive right into the Q4 numbers."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Let's begin with our customers this time."
+   ],
+   "expected": "slide@customers",
+   "category": "topic_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let's switch to what's coming in the product roadmap."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Moving to costs and margin now."
+   ],
+   "expected": "slide@costs",
+   "category": "topic_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's step back to the team update for a moment."
+   ],
+   "expected": "slide@team",
+   "category": "topic_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's revisit the Q4 revenue results now."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Let's go back to talking about customers."
+   ],
+   "expected": "slide@customers",
+   "category": "topic_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Let's return to the costs discussion."
+   ],
+   "expected": "slide@costs",
+   "category": "topic_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let me take you to our customers now."
+   ],
+   "expected": "slide@customers",
+   "category": "topic_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Okay, so on to the product side of things."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's wrap up with our goals for next year."
+   ],
+   "expected": "slide@goals",
+   "category": "topic_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Let me go back and talk about the product roadmap."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's go back over the Q4 results once more."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Let me introduce the team first."
+   ],
+   "expected": "slide@team",
+   "category": "topic_nav"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Let's go straight to costs and margin."
+   ],
+   "expected": "slide@costs",
+   "category": "topic_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Let's revisit the team update."
+   ],
+   "expected": "slide@team",
+   "category": "topic_nav"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Let's turn back to the team update."
+   ],
+   "expected": "slide@team",
+   "category": "topic_nav"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Alright, turning to our results for the fourth quarter."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's talk about where the product is heading."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's talk money: where we spent it and our margin."
+   ],
+   "expected": "slide@costs",
+   "category": "topic_nav"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "So what does next year look like? Let's go through our 2027 goals."
+   ],
+   "expected": "slide@goals",
+   "category": "topic_nav"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Let's go back over the product roadmap for a minute."
+   ],
+   "expected": "slide@product",
+   "category": "topic_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Okay, let's get into the Q4 results."
+   ],
+   "expected": "slide@q4",
+   "category": "topic_nav"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Good morning everyone, thanks for joining."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "I'm really glad to see so many of you here today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "This is our business review for the fourth quarter."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Here's what we'll cover today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "We have a lot to get through, so I'll keep it brisk."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "These are the six areas we'll go through this morning."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "The team has really come together this quarter."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Everyone is settling in well, which is great to see."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "It's been a busy period for the people side of the business."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Um, yeah, so, the team."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "This was a strong quarter overall."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "I'm pleased with how the business performed."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "So these are the headline results for Q4."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Okay, uh, let me just get my notes here."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Our customers are at the heart of everything we do."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "This slide is all about our customers."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "We've had a lot of great conversations with clients this year."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Right, okay."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "The product team has been working incredibly hard."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Exciting times on the product side."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "There's a lot happening here, so bear with me."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "I always say engineers are like cats, they come when they want."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "This is the slide everyone in finance has been waiting for."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "We've been disciplined about spending this year."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "So, money. Everyone's favourite topic."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Can everyone at the back hear me okay?"
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Next year is going to be a big one for us."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Thank you all so much for your attention."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "We'll take questions now."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "I want to thank the whole team for their hard work."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Feel free to grab a coffee, we'll start properly in a sec."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let me take a sip of water."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Bear with me, the clicker's a bit slow today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "We'll have a short break after this section."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "I think the team deserves a round of applause."
+   ],
+   "expected": "c0",
+   "category": "stay_narration"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "I won't go through every office in detail."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "How many new hires do you think we made?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "As I said earlier, we hired fourteen people."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "If we had hired more in London, things might look different."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Someone asked how many people joined Dubai; good question."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "I'm not going to zoom into the revenue chart right now."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Did anyone guess what our revenue would be?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "As I mentioned at the start, retention matters a lot."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Imagine if revenue had hit fifty million."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "We'll get to customers later."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "The question was, what's driving retention?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "I won't dwell on the map."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "What do you think our NPS is?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "As we saw on the last slide, retention was strong."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "If Asia were half our base, we'd need a new office."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "We'll come back to product in a minute."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Our analyst called it, quote, a best-in-class NPS, unquote."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let's not zoom into the roadmap yet."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "When do you think Atlas will launch?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "As I said a minute ago, the team grew a lot."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "If the pilots go well, we might add more."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Costs will be covered on the next slide, so hold that thought."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Somebody asked whether Beacon could slip."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "I'm not going to go through the whole cost table."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Is our margin where it should be? Some would say no."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Remember the revenue figure I mentioned earlier."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Hypothetically, if cloud doubled, margin would suffer."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "We'll talk about next year's goals at the end."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "The question from the floor was about marketing spend."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "I won't zoom into the goals; you've seen them already."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Can we really hit sixty million? Good question."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "As I showed you on the costs slide, margin improved."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "If we miss the hiring target, we'll adapt."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "We'll get to the Q4 results in a moment."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Later on I'll talk about costs and margin."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "Anyone want to guess our revenue before we see it?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "By the end we'll have covered our goals for 2027."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "Some of you asked about customers, we'll get there."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Don't highlight the total just yet."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Remember last year when revenue was a struggle?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Don't zoom in on the map, I'll just talk to it."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Was it three pilots or four? Someone asked me that yesterday."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Like I mentioned on the team slide, we hired fourteen people."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "What would hitting 95% retention even mean for us?"
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "The Q4 numbers are coming up next, but first a few words on people."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_question_recall"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "This box shows the hires by office.",
+    "Let's zoom into it."
+   ],
+   "expected": "hires-box",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Let me highlight the office breakdown.",
+    "Sorry, I mean the total."
+   ],
+   "expected": "hires-total",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Our retention held up nicely.",
+    "Can you highlight that?"
+   ],
+   "expected": "retention",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Zoom into the retention.",
+    "Sorry, I meant the revenue chart."
+   ],
+   "expected": "revenue-chart",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Revenue was strong.",
+    "We'll get to retention.",
+    "Zoom into it, the revenue chart I mean."
+   ],
+   "expected": "revenue-chart",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Let's look at the NPS.",
+    "Actually no, the map first."
+   ],
+   "expected": "region-map",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "The map is pretty interesting.",
+    "Zoom in on that."
+   ],
+   "expected": "region-map",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Net promoter score is something we track closely.",
+    "Highlight it please."
+   ],
+   "expected": "nps",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "The pilots are a big deal for us.",
+    "Let's highlight them."
+   ],
+   "expected": "pilots",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Highlight the pilots.",
+    "No wait, zoom into the timeline instead."
+   ],
+   "expected": "roadmap",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Atlas is our first launch.",
+    "When is it? Let me show you."
+   ],
+   "expected": "roadmap",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Highlight the cost table.",
+    "Sorry, I mean the margin."
+   ],
+   "expected": "margin",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "The cost table is busy.",
+    "Let's zoom in on it."
+   ],
+   "expected": "cost-table",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Gross margin is my favourite number.",
+    "Make it stand out."
+   ],
+   "expected": "margin",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "These are our goals.",
+    "Zoom in on them."
+   ],
+   "expected": "goals-list",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Zoom into the hires box.",
+    "Actually, never mind, I'll just talk to it."
+   ],
+   "expected": "c0",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Highlight retention.",
+    "Hmm, let's not, I'll come back to it."
+   ],
+   "expected": "c0",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Zoom into the map.",
+    "Wait, don't, let's move to the next slide."
+   ],
+   "expected": "slide@product",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "We'll talk about costs.",
+    "But first, back to the product roadmap."
+   ],
+   "expected": "slide@product",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "I won't go through the pilots in detail.",
+    "But the timeline, let's zoom into that."
+   ],
+   "expected": "roadmap",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "London had the most hires.",
+    "That's five people, by the way."
+   ],
+   "expected": "hires-box",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Revenue is one thing.",
+    "What I really care about is retention, and it held at ninety-two."
+   ],
+   "expected": "retention",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "We'll come back to the map.",
+    "But first, our net promoter score of sixty-one."
+   ],
+   "expected": "nps",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "That's the agenda.",
+    "Okay, next slide then."
+   ],
+   "expected": "slide@team",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "Thanks everyone.",
+    "Actually, go back to costs, someone has a question."
+   ],
+   "expected": "slide@costs",
+   "category": "context_multi_segment"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Zoom in."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Highlight the numbers."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Can you zoom in on that?"
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "Let me highlight a couple of things here."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Zoom into the numbers on this slide."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "q4",
+   "segments": [
+    "Everything on this slide is good news, revenue and retention alike."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Both the map and the NPS tell a great story."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "product",
+   "segments": [
+    "The timeline and the pilots are both on track."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Costs and margin both moved in the right direction."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "team",
+   "segments": [
+    "Did anyone see the football last night?"
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "title",
+   "segments": [
+    "My kids told me this deck was boring."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "goals",
+   "segments": [
+    "The parking validation is at the front desk."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "agenda",
+   "segments": [
+    "The wifi password is on the card in front of you."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "costs",
+   "segments": [
+    "Is that my phone? Sorry about that."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  },
+  {
+   "current": "customers",
+   "segments": [
+    "Show it."
+   ],
+   "expected": "c0",
+   "category": "ambiguous_or_offtopic"
+  }
+ ]
+}

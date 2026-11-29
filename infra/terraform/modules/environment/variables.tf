@@ -91,6 +91,15 @@ variable "service_egress_mode" {
     error_message = "Use private_nat, or staging-only public_ip. Production retains private task addresses."
   }
 }
+variable "sentry_dsn" {
+  description = "Optional Sentry DSN for scrubbed API/worker error reports (#263). A DSN only permits sending events; empty disables reporting."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.sentry_dsn == "" || can(regex("^https://[0-9a-f]+@[a-z0-9.-]+[.]sentry[.]io/[0-9]+$", var.sentry_dsn))
+    error_message = "Sentry DSN must be empty or an https://<key>@<host>.sentry.io/<project> URL."
+  }
+}
 variable "enable_terraform_monitoring" {
   description = "Manage CloudWatch/SNS monitoring with Terraform. Set false when another reviewed IaC stack owns the monitoring resources."
   type        = bool

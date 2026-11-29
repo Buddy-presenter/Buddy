@@ -169,3 +169,75 @@ EMF log ingestion, custom metric storage, dashboards, alarms and SNS delivery in
 charges. EMF emits a small number of metrics for each bounded dimension set; identifiers
 are excluded to prevent per-request metric creation. Review CloudWatch billing after the
 staging test window and before increasing retention or adding new metric dimensions.
+
+## Live presenting monitoring (#263)
+
+The sections above cover uploads and analysis. This section covers the live presenting
+path: decisions, speech, web search and slide images.
+
+### Where to look
+
+| What | Where | Needs |
+|---|---|---|
+| **Everything on one page** | Grafana dashboard "Buddy — home" (import `infra/grafana/buddy-home.json`) | A Grafana Cloud (free) or Amazon Managed Grafana workspace, with CloudWatch, Sentry and Infinity (Langfuse) data sources |
+| Live metrics, alarms and recent problems | CloudWatch dashboard **`buddy-staging-live`** (AWS console → CloudWatch → Dashboards) | AWS console access |
+| Alarm emails | SNS topic `buddy-staging-live-alerts` | The recipient must confirm the subscription email |
+| Errors with stack traces (API, worker, desktop) | Sentry | `BUDDY_SENTRY_DSN` on the API/worker tasks and in the desktop deployment file |
+| One decision in detail (outcome, confidence, phase timings, model) | Langfuse | `BUDDY_LANGFUSE_PUBLIC_KEY` / `BUDDY_LANGFUSE_SECRET_KEY` (optional `BUDDY_LANGFUSE_HOST`) on the API |
+| Nightly AI quality | GitHub Actions → "Quality canary", plus the dashboard's canary panel | Repository secret `TYPESAFE_API_KEY`; optional variable `BUDDY_CANARY_ROLE_ARN` (an AWS role allowed `cloudwatch:PutMetricData`) to publish scores |
+
+### What is measured
+
+- **Metrics:** the API writes content-free CloudWatch EMF metrics to the namespace
+  `Buddy/Live`, with dimensions `Environment`, `Feature` and `Outcome`.
+  - **Decisions:** one count per decision, labelled with an outcome: `action`, `stay`,
+    `search`, `panel`, or a failure reason (`paced`, `deadline`, `provider_unavailable`,
+    `rate_limited`, `candidates_unavailable`, …). Also the server time and time per phase:
+    `Phase_session_Ms`, `Phase_quota_reservation_Ms`, `Phase_selection_Ms` (Jev) and
+    `Phase_validation_Ms`.
+  - **Speech:** one count per stream with its final status (`closed`, `connection_lost`,
+    `provider_unavailable`, …) and its duration.
+  - **Web search:** each search's outcome and duration.
+  - **Slide images:** `stored`, `rejected` or `session_ended`.
+  - **Quality canary:** `QualityAccuracy`, `QualityFalseActionRate` and `QualityErrors` for
+    each sentence set.
+- **Labels:** outcome labels are a fixed allowlist, and unknown codes become `other`. No
+  speech, slide text, identifiers or provider messages appear in metrics, Sentry events or
+  Langfuse traces.
+
+### Alarms (email via `buddy-staging-live-alerts`)
+
+| Alarm | Fires when | First check |
+|---|---|---|
+| `live-decision-failures` | Over 20% of at least 10 decisions failed in 10 minutes | Dashboard table "Latest decision problems": `provider_unavailable`/`deadline` point to Jev, `candidates_unavailable` to saved analyses |
+| `live-decision-paced` | 10 or more decisions were refused by Buddy's rate limit in 5 minutes | Raise `BUDDY_AGENT_REQUESTS_PER_MINUTE` if usage grew |
+| `live-decision-latency` | Server decision time p90 stays above 1.5 s for 15 minutes | The "Where decision time goes" panel |
+| `live-speech-failures` | 3 or more failed speech streams in 10 minutes | The Deepgram key and Deepgram's status |
+| `live-search-failures` | 3 or more failed web searches in 15 minutes | `search_unavailable` is DuckDuckGo; `answer_unavailable`/`rate_limited` is the Cohere key or plan |
+| `live-api-5xx` | 5 or more server errors in 5 minutes | Sentry for the stack trace |
+
+### Deploying the stack
+
+The stack is `infra/cloudformation/staging-live-monitoring.yaml`, deployed as its own
+CloudFormation stack, `buddy-staging-live-monitoring`. It is separate from the
+upload/analysis stack, and deleting it removes only live monitoring.
+
+```powershell
+aws cloudformation deploy --stack-name buddy-staging-live-monitoring `
+  --template-file infra/cloudformation/staging-live-monitoring.yaml `
+  --parameter-overrides AlertEmail=<address> LoadBalancer=app/buddy-staging/<id> `
+    TargetGroup=targetgroup/buddy-staging/<id> `
+  --profile buddy-staging-tools --region eu-central-1
+```
+
+### Grafana setup (one-time)
+
+1. Create a free Grafana Cloud stack, or an Amazon Managed Grafana workspace.
+2. Add three data sources:
+   - **CloudWatch:** a read-only AWS identity in eu-central-1, with us-east-1 for billing.
+   - **Sentry:** the "Sentry" plugin, with an internal integration token that has read
+     access to issues.
+   - **Infinity:** for Langfuse, with base URL `https://cloud.langfuse.com` and basic
+     authentication using the Langfuse public key and secret key.
+3. Dashboards → Import → upload `infra/grafana/buddy-home.json`, choose the three data
+   sources, and fill in the Sentry and Langfuse project URLs.
