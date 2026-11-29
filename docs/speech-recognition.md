@@ -42,7 +42,7 @@ Mute, pause, stop, leaving Present, changing decks, signing out, session end, de
 and application shutdown close recognition and discard queued audio and displayed text.
 Unmuting/resuming starts a fresh stream. Access tokens are renewed over the existing speech
 WebSocket every two minutes; successful renewal preserves the microphone, audio timeline,
-and provider stream. A renewal that cannot be completed within twenty seconds uses the bounded
+and provider stream. A renewal that cannot be completed within thirty seconds uses the bounded
 reconnect policy. Backend ownership/lifecycle/revocation checks run before a provider
 connection and every five seconds afterward, with a ten-second verification timeout. A
 remote lifecycle or access change can therefore take up to 15 seconds to terminate an

@@ -222,6 +222,7 @@ def test_auth_refresh_uses_current_token_and_waits_for_matching_ack(controller):
     assert request["version"] == 1
     assert request["access_token"] == "current-token"
     assert controller._auth_refresh_deadline.isActive()
+    assert controller._auth_refresh_deadline.interval() == 30_000
     controller._message(
         json.dumps(
             {
