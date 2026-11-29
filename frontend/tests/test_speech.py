@@ -370,10 +370,11 @@ def test_malformed_server_diagnostic_reference_is_omitted(controller):
 
 
 def test_every_connection_uses_a_current_token(qapp, monkeypatch):
+    from PySide6.QtCore import QEventLoop, QTimer
+
     # #230: speech reconnects can happen long after the microphone started.
     from buddy_desktop import speech
     from buddy_desktop.config import AppConfig
-    from PySide6.QtCore import QEventLoop, QTimer
 
     opened = []
     pulses = [0]
@@ -417,10 +418,11 @@ def test_every_connection_uses_a_current_token(qapp, monkeypatch):
 
 
 def test_expired_sign_in_stops_speech_without_retrying(qapp, monkeypatch):
+    from PySide6.QtCore import QEventLoop, QTimer
+
     from buddy_desktop import speech
     from buddy_desktop.config import AppConfig
     from buddy_desktop.library_service import LibraryAccessExpired
-    from PySide6.QtCore import QEventLoop, QTimer
 
     opened = []
     monkeypatch.setattr(speech.QWebSocket, "open", lambda self, request: opened.append(request))
