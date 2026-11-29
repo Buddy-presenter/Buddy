@@ -146,7 +146,7 @@ def saved_action_unavailable(source_format: str, action: ReviewAction) -> str | 
     # An owner approval is the explicit override for automatic validation. The
     # analysis parser has already bound it to this action; retain the source,
     # action type and stale checks above, but don't require the automatic state.
-    if action.manual_approved:
+    if getattr(action, "manual_approved", False):
         return None
     if action.state == "rejected":
         return "Unavailable — the action did not pass its checks"
