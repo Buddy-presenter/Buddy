@@ -503,7 +503,7 @@
   {
    "type": "timeseries",
    "title": "Langfuse: decision traces per day",
-   "description": "Each trace is one live decision (outcome, confidence, phase timings, model). Open Langfuse to inspect any single decision.",
+   "description": "Decisions traced per day, from Langfuse's v2 metrics API (the v1 daily metrics and v3 ingestion APIs were retired in Nov 2026). Open Langfuse to inspect any single decision.",
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
     "uid": "${DS_LANGFUSE}"
@@ -519,25 +519,25 @@
      "source": "url",
      "parser": "backend",
      "format": "table",
-     "url": "/api/public/metrics/daily",
+     "url": "/api/public/v2/metrics",
      "url_options": {
       "method": "GET",
       "params": [
        {
-        "key": "traceName",
-        "value": "live-decision"
+        "key": "query",
+        "value": "{\"view\":\"observations\",\"metrics\":[{\"measure\":\"count\",\"aggregation\":\"count\"}],\"dimensions\":[],\"filters\":[{\"column\":\"name\",\"operator\":\"=\",\"value\":\"live-decision\",\"type\":\"string\"}],\"timeDimension\":{\"granularity\":\"day\"},\"fromTimestamp\":\"${__from:date:iso}\",\"toTimestamp\":\"${__to:date:iso}\"}"
        }
       ]
      },
      "root_selector": "data",
      "columns": [
       {
-       "selector": "date",
+       "selector": "time_dimension",
        "text": "Day",
        "type": "timestamp"
       },
       {
-       "selector": "countTraces",
+       "selector": "count_count",
        "text": "Decisions traced",
        "type": "number"
       }

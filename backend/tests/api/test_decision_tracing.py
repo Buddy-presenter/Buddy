@@ -25,7 +25,7 @@ def test_a_decision_becomes_one_content_free_trace(monkeypatch):
 
     def handler(request):
         seen.append((request.url, request.headers["authorization"], json.loads(request.content)))
-        return httpx.Response(207, json={"successes": [], "errors": []})
+        return httpx.Response(200, json={"name": "otel-ingestion-job"})
 
     async def scenario():
         tracer = DecisionTracer(
@@ -55,11 +55,17 @@ def test_a_decision_becomes_one_content_free_trace(monkeypatch):
 
     decision_id = asyncio.run(scenario())
     ((url, auth, body),) = seen
-    assert str(url) == "https://langfuse.example/api/public/ingestion"
+    # Langfuse's v3 ingestion stopped accepting traces on 16 Nov 2026: OTLP/JSON instead.
+    assert str(url) == "https://langfuse.example/api/public/otel/v1/traces"
     assert auth.startswith("Basic ")
-    trace = body["batch"][0]["body"]
-    assert body["batch"][0]["type"] == "trace-create" and trace["id"] == str(decision_id)
-    assert trace["metadata"]["model"] == "jev-1.14.0" and trace["environment"] == "staging"
+    resource = body["resourceSpans"][0]
+    span = resource["scopeSpans"][0]["spans"][0]
+    assert span["traceId"] == decision_id.hex and span["name"] == "live-decision"
+    attributes = {a["key"]: a["value"] for a in span["attributes"]}
+    assert attributes["langfuse.observation.metadata.model"]["stringValue"] == '"jev-1.14.0"'
+    assert {"key": "deployment.environment", "value": {"stringValue": "staging"}} in resource[
+        "resource"
+    ]["attributes"]
     assert "Revenue" not in json.dumps(body)
 
 
