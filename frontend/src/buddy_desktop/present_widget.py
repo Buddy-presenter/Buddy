@@ -141,13 +141,20 @@ def saved_action_unavailable(source_format: str, action: ReviewAction) -> str | 
         return "Stale — reload the analysis or reopen the saved presentation"
     if source_format == "pptx" and "powerpoint_runtime_requires_windows_office" in action.reasons:
         return "Needs desktop PowerPoint on Windows"
+    if not action.usable:
+        return "Unavailable — checks do not match this presentation runtime"
+    # An owner approval is the explicit override for automatic validation. The
+    # analysis parser has already bound it to this action; retain the source,
+    # action type and stale checks above, but don't require the automatic state.
+    if action.manual_approved:
+        return None
     if action.state == "rejected":
         return "Unavailable — the action did not pass its checks"
     if action.state == "needs-review":
         return "Unavailable — open Review to inspect or retry its checks"
     if not (action.semantic_verified and action.validation_kind == "visual"):
         return "Unavailable — waiting for visual verification"
-    if not action.usable or action.state != "validated":
+    if action.state != "validated":
         return "Unavailable — checks do not match this presentation runtime"
     return None
 

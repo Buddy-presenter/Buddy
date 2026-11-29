@@ -1,6 +1,7 @@
 import hashlib
 import json
 import time
+from dataclasses import replace
 from datetime import UTC, datetime
 from threading import Event
 from types import SimpleNamespace
@@ -342,6 +343,25 @@ def test_pdf_saved_actions_still_require_semantic_verification():
     result["validation"] = None
     action = parse_analysis(payload, deck).slides[0].actions[0]
     assert not saved_action_eligible("pdf", action)
+
+
+@pytest.mark.parametrize("state", ["candidate", "rejected", "needs-review"])
+def test_manual_approval_makes_supported_action_ready_without_changing_validation(state):
+    deck, payload = analysis_payload()
+    action = parse_analysis(payload, deck).slides[0].actions[0]
+    approved = replace(
+        action,
+        state=state,
+        usable=True,
+        semantic_verified=False,
+        validation_kind="execution",
+        manual_approved=True,
+        reasons=(),
+    )
+    assert saved_action_eligible("pdf", approved)
+
+    stale = replace(approved, state="stale", reasons=("stale_source",))
+    assert not saved_action_eligible("pdf", stale)
 
 
 @pytest.mark.parametrize("kind", KINDS)

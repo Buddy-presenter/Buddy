@@ -41,11 +41,16 @@ class PowerPointPresent:
         if (
             action is None
             or not action.usable
-            or action.state != "validated"
-            or not action.semantic_verified
-            or action.validation_kind != "visual"
+            or (
+                not action.manual_approved
+                and (
+                    action.state != "validated"
+                    or not action.semantic_verified
+                    or action.validation_kind != "visual"
+                )
+            )
             or action.raw is None
-            or not action.runtime_version
+            or (not action.manual_approved and not action.runtime_version)
         ):
             raise PowerPointError("This action is unavailable for the current native slide.")
         digest = hashlib.sha256(
@@ -82,13 +87,11 @@ class PowerPointPresent:
                 raise PowerPointError("Regional actions must target the current slide.")
             saved = self.saved(target.action_id, info)
             if (
-                not saved.semantic_verified
+                (not saved.manual_approved and not saved.semantic_verified)
                 or saved.action_type != target.tool
                 or saved.region != target.region
             ):
-                raise PowerPointError(
-                    "Automatic movement requires independently verified geometry."
-                )
+                raise PowerPointError("The saved action does not match this presentation target.")
             action = self.saved_command(saved.instance_id, info)
         action.validate()
         return action

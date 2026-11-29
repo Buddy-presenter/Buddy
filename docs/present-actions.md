@@ -23,10 +23,13 @@ execute anything. **Apply saved action** re-reads the analysis before dispatchin
 selected typed action. A slide, deck, session, analysis or source change during that read
 prevents execution. Duplicate clicks cannot queue another load or apply while busy.
 
-Only usable, validated and visually verified actions can be applied. Execution-only
-proof does not count. Disabled rows explain pending visual verification, failed checks,
-stale evidence, Windows/Office requirements or unsupported live types. Open Review for
-details and evidence. No action is applied after sign-out or session end during loading.
+Automatically validated actions and actions manually approved in Review can be applied.
+Execution-only proof does not count unless the owner explicitly approves that action.
+Manual approval bypasses the automatic validation state, while stale actions, unsupported
+live types, and native PowerPoint source/runtime safeguards still apply. Disabled rows
+explain pending visual verification, failed checks, stale evidence, Windows/Office
+requirements or unsupported live types. Open Review for details and evidence. No action is
+applied after sign-out or session end during loading.
 
 PowerPoint's saved catalog supports highlight, zoom, rectangle, rounded rectangle, oval,
 underline, arrow, line, diamond, triangle, hexagon, star, filled rectangle/oval, callout and

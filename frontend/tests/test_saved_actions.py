@@ -117,6 +117,42 @@ def test_load_and_apply_rechecks_current_analysis_and_uses_existing_executor(sav
         assert page.surface.highlight is not None
 
 
+def test_manual_approval_is_executable_in_the_real_present_player(saved_player, qtbot):
+    page, responses, _, saves, native = saved_player
+    analysis = responses[0]
+    slide = analysis.slides[0]
+    approved = replace(
+        slide.actions[0],
+        state="rejected",
+        usable=True,
+        semantic_verified=False,
+        validation_kind="execution",
+        manual_approved=True,
+        runtime_version=None,
+        reasons=("low_confidence",),
+    )
+    approved_slide = replace(slide, actions=(approved,))
+    responses[0] = replace(analysis, slides=(approved_slide,))
+
+    load(saved_player, qtbot)
+    assert page.generated_actions.count() == 1
+    assert page.generated_actions.currentData() == approved.instance_id
+    assert page.generated_apply.isEnabled()
+    page.generated_apply.click()
+    qtbot.waitUntil(
+        lambda: (
+            not page.generated_runner.busy
+            and not page.powerpoint_runner.busy
+            and not page.executor.busy
+        )
+    )
+    qtbot.waitUntil(lambda: bool(saves))
+    if responses[0].source_format == "pptx":
+        assert len(native) == 1 and native[0].kind == "highlight_region"
+    else:
+        assert page.surface.highlight is not None
+
+
 @pytest.mark.parametrize("state", ["empty", "unsupported", "execution", "stale", "failed"])
 def test_unavailable_actions_are_clear_and_never_enabled(saved_player, qtbot, state):
     page, responses, *_ = saved_player
