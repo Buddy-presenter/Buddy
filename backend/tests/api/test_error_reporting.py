@@ -37,17 +37,18 @@ def test_scrub_removes_bodies_headers_locals_breadcrumbs_and_users():
     assert "revenue" not in str(cleaned).lower() and "secret" not in str(cleaned)
 
 
-def test_reported_errors_pass_through_the_scrubber(monkeypatch):
-    sent = []
+def test_reporting_starts_errors_only_with_every_event_scrubbed(monkeypatch):
+    # Sentry is not really started here: its web integrations patch Starlette for the whole
+    # process and cannot be undone, which hangs later tests.
+    calls = {}
     monkeypatch.setenv("BUDDY_SENTRY_DSN", "https://public@o0.ingest.sentry.io/0")
-    monkeypatch.setattr(
-        error_reporting, "scrub", lambda event, hint=None: sent.append(scrub(event)) or None
-    )
+    monkeypatch.setattr(sentry_sdk, "init", lambda **kwargs: calls.update(kwargs))
+    monkeypatch.setattr(sentry_sdk, "set_tag", lambda *args: None)
     assert init_error_reporting("api") is True
-    try:
-        raise RuntimeError("boom")
-    except RuntimeError:
-        sentry_sdk.capture_exception()
-    sentry_sdk.flush(2)
-    sentry_sdk.init(dsn=None)  # Turn reporting off again for the rest of the suite.
-    assert sent and sent[0]["exception"]["values"][0]["type"] == "RuntimeError"
+    assert calls["dsn"] == "https://public@o0.ingest.sentry.io/0"
+    assert calls["before_send"] is error_reporting.scrub
+    assert calls["send_default_pii"] is False
+    assert calls["include_local_variables"] is False
+    assert calls["max_request_body_size"] == "never"
+    assert calls["max_breadcrumbs"] == 0
+    assert calls["traces_sample_rate"] == 0.0
