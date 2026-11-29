@@ -67,6 +67,32 @@ def verified_deck(ready_session_api):
             document = await prepare(
                 repos, owner_id=owner_id, deck_id=ids["decks"], job_id=ids["jobs"], actions=True
             )
+            first_slide = document.slides[0]
+            existing = first_slide.actions[0]
+            manual_action = existing.model_copy(
+                update={
+                    "instance_id": "manual-approval-highlight",
+                    "purpose": "Highlight the quarterly revenue figure.",
+                    "type": "highlight_region",
+                    "params": existing.params.model_copy(
+                        update={
+                            "region": existing.params.region.model_copy(
+                                update={"x": 200, "y": 300, "width": 100, "height": 40}
+                            )
+                        }
+                    ),
+                }
+            )
+            document = document.model_copy(
+                update={
+                    "slides": (
+                        first_slide.model_copy(
+                            update={"actions": (*first_slide.actions, manual_action)}
+                        ),
+                        *document.slides[1:],
+                    )
+                }
+            )
             saved = await repos.analyses.create(
                 owner_id=owner_id, deck_id=ids["decks"], version=2, document=document
             )
