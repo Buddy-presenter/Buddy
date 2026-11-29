@@ -329,6 +329,7 @@ def test_stopping_during_token_refresh_never_sends_stale_credentials(controller)
 
 def test_restarting_during_token_refresh_reconnects_with_new_credentials(controller, monkeypatch):
     from PySide6.QtCore import QEventLoop, QTimer
+
     from buddy_desktop import speech
     from buddy_desktop.config import AppConfig
 
