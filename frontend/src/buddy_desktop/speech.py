@@ -8,7 +8,15 @@ import time
 from collections.abc import Callable
 from uuid import UUID, uuid4
 
-from PySide6.QtCore import QByteArray, QObject, QTimer, QUrl, Signal
+from PySide6.QtCore import (
+    QByteArray,
+    QObject,
+    QRunnable,
+    QThreadPool,
+    QTimer,
+    QUrl,
+    Signal,
+)
 from PySide6.QtNetwork import QNetworkRequest
 from PySide6.QtWebSockets import QWebSocket
 
@@ -41,6 +49,33 @@ ERRORS = {
 }
 
 
+class _AccessRefreshSignals(QObject):
+    finished = Signal(int, str, object)
+
+
+class _AccessRefreshWorker(QRunnable):
+    def __init__(self, generation: int, access: AccessProvider):
+        super().__init__()
+        self.generation = generation
+        self.access = access
+        self.signals = _AccessRefreshSignals()
+
+    def run(self) -> None:
+        try:
+            token = self.access()
+        except LibraryAccessExpired:
+            self.signals.finished.emit(self.generation, "expired", None)
+        except ServiceError:
+            self.signals.finished.emit(self.generation, "failed", None)
+        except Exception:
+            self.signals.finished.emit(self.generation, "failed", None)
+        else:
+            if isinstance(token, str) and token:
+                self.signals.finished.emit(self.generation, "ok", token)
+            else:
+                self.signals.finished.emit(self.generation, "failed", None)
+
+
 class SpeechController(QObject):
     status_changed = Signal(str)
     transcript_received = Signal(object)
@@ -64,6 +99,8 @@ class SpeechController(QObject):
         self._final_end = 0.0
         self._final_start = -1.0
         self._auth_refresh_id: str | None = None
+        self._auth_refresh_worker_generation: int | None = None
+        self._auth_refresh_worker: _AccessRefreshWorker | None = None
         self._deadline = QTimer(self)
         self._deadline.setSingleShot(True)
         self._deadline.timeout.connect(lambda: self._fail("Speech connection timed out.", True))
@@ -258,12 +295,34 @@ class SpeechController(QObject):
     def _refresh_authorization(self) -> None:
         if not self._active or not self._ready or self.socket is None or self._access is None:
             return
-        try:
-            token = self._access()
-        except LibraryAccessExpired:
+        if self._auth_refresh_worker_generation is not None:
+            return
+        generation = self._generation
+        worker = _AccessRefreshWorker(generation, self._access)
+        self._auth_refresh_worker_generation = generation
+        self._auth_refresh_worker = worker
+        worker.signals.finished.connect(self._authorization_refreshed)
+        QThreadPool.globalInstance().start(worker)
+
+    def _authorization_refreshed(
+        self, generation: int, outcome: str, token: object
+    ) -> None:
+        if self._auth_refresh_worker_generation == generation:
+            self._auth_refresh_worker_generation = None
+            self._auth_refresh_worker = None
+        if (
+            not self._active
+            or not self._ready
+            or self.socket is None
+            or generation != self._generation
+        ):
+            if self._active and self._ready and not self._auth_refresh.isActive():
+                self._auth_refresh.start(1000)
+            return
+        if outcome == "expired":
             self._fail(ERRORS["session_401"], False)
             return
-        except ServiceError:
+        if outcome != "ok" or not isinstance(token, str) or not token:
             self._fail("Speech sign-in refresh failed.", True)
             return
         request_id = str(uuid4())
