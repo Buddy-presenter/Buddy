@@ -230,9 +230,7 @@ def test_owner_can_manually_approve_and_revoke_a_saved_action(verified_deck):
     client, session, analysis, slide_id, _, unverified, provider = verified_deck
     action = unverified[0]
     session_path = f"/api/v1/sessions/{session['id']}"
-    approval_path = (
-        f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/manual-approval"
-    )
+    approval_path = f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/manual-approval"
     body = {
         "expected_analysis_sha256": analysis.analysis_sha256,
         "expected_action_sha256": digest(action),
@@ -243,9 +241,7 @@ def test_owner_can_manually_approve_and_revoke_a_saved_action(verified_deck):
     assert approved.status_code == 200, approved.text
     assert approved.json()["data"]["manual_approved"] is True
 
-    read = client.get(
-        f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS
-    )
+    read = client.get(f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS)
     assert read.status_code == 200, read.text
     saved = next(
         item
@@ -285,9 +281,7 @@ def test_owner_can_manually_approve_and_revoke_a_saved_action(verified_deck):
     )
     assert revoked.status_code == 200, revoked.text
     assert revoked.json()["data"]["manual_approved"] is False
-    read = client.get(
-        f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS
-    )
+    read = client.get(f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS)
     saved = next(
         item
         for slide in read.json()["data"]["slides"]
