@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 from frontend.tests.test_review import analysis_payload
 from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QPushButton
 
 import buddy_desktop.review_widget as widgets
 from buddy_desktop.auth import Tokens
@@ -771,11 +772,18 @@ def test_action_details_are_opt_in_and_evidence_png_opens(desktop_window, monkey
     window.navigation.setCurrentRow(2)
     qtbot.waitUntil(lambda: not review.runner.busy)
     assert review.details_panel.isHidden()
-    button = review.action_table.cellWidget(0, 3)
+    controls = review.action_table.cellWidget(0, 3)
+    button = next(
+        button for button in controls.findChildren(QPushButton) if button.text() == "Details"
+    )
     qtbot.mouseClick(button, widgets.Qt.MouseButton.LeftButton)
     assert not review.details_panel.isHidden()
     assert "Validation record" in review.action_detail.toPlainText()
-    review.action_table.cellWidget(1, 3).click()
+    second_controls = review.action_table.cellWidget(1, 3)
+    second_details = next(
+        button for button in second_controls.findChildren(QPushButton) if button.text() == "Details"
+    )
+    second_details.click()
     assert not review.details_panel.isHidden()
     assert review.evidence_choice.count() == 1
     assert review.evidence_choice.currentData() == second.evidence[0]
