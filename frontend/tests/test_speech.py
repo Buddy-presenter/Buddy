@@ -373,22 +373,48 @@ def test_every_connection_uses_a_current_token(qapp, monkeypatch):
     # #230: speech reconnects can happen long after the microphone started.
     from buddy_desktop import speech
     from buddy_desktop.config import AppConfig
+    from PySide6.QtCore import QEventLoop, QTimer
 
     opened = []
+    pulses = [0]
+    loop = QEventLoop()
+
+    def opened_socket(_self, request):
+        opened.append((request.rawHeader("Authorization").data().decode(), pulses[0]))
+        loop.quit()
+
     monkeypatch.setattr(
         speech.QWebSocket,
         "open",
-        lambda self, request: opened.append(request.rawHeader("Authorization").data().decode()),
+        opened_socket,
     )
     tokens = iter(["first-token", "refreshed-token"])
+
+    def delayed_token():
+        time.sleep(0.2)
+        return next(tokens)
+
     control = SpeechController()
+    heartbeat = QTimer()
+    heartbeat.setInterval(10)
+    heartbeat.timeout.connect(lambda: pulses.__setitem__(0, pulses[0] + 1))
+    heartbeat.start()
     try:
         control.start(
-            AppConfig("http://127.0.0.1:9"), lambda: next(tokens), str(uuid4()), 16000, "en-US"
+            AppConfig("http://127.0.0.1:9"), delayed_token, str(uuid4()), 16000, "en-US"
         )
+        QTimer.singleShot(2000, loop.quit)
+        loop.exec()
+        assert opened[0][0] == "Bearer first-token"
+        assert opened[0][1] > 0
+        control._detach()
         control._connect()
-        assert opened == ["Bearer first-token", "Bearer refreshed-token"]
+        QTimer.singleShot(2000, loop.quit)
+        loop.exec()
+        assert opened[1][0] == "Bearer refreshed-token"
+        assert opened[1][1] > 0
     finally:
+        heartbeat.stop()
         control.stop()
 
 
@@ -396,6 +422,7 @@ def test_expired_sign_in_stops_speech_without_retrying(qapp, monkeypatch):
     from buddy_desktop import speech
     from buddy_desktop.config import AppConfig
     from buddy_desktop.library_service import LibraryAccessExpired
+    from PySide6.QtCore import QEventLoop, QTimer
 
     opened = []
     monkeypatch.setattr(speech.QWebSocket, "open", lambda self, request: opened.append(request))
@@ -405,8 +432,17 @@ def test_expired_sign_in_stops_speech_without_retrying(qapp, monkeypatch):
 
     control = SpeechController()
     statuses = []
-    control.status_changed.connect(statuses.append)
+    loop = QEventLoop()
+
+    def status_changed(message):
+        statuses.append(message)
+        if "Stop and restart the microphone" in message:
+            loop.quit()
+
+    control.status_changed.connect(status_changed)
     control.start(AppConfig("http://127.0.0.1:9"), expired, str(uuid4()), 16000, "en-US")
+    QTimer.singleShot(2000, loop.quit)
+    loop.exec()
     assert opened == []
     assert not control._active and not control._retry.isActive()
     assert "Sign in again" in statuses[-1]

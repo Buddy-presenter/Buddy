@@ -50,13 +50,14 @@ ERRORS = {
 
 
 class _AccessRefreshSignals(QObject):
-    finished = Signal(int, str, object)
+    finished = Signal(int, str, str, object)
 
 
 class _AccessRefreshWorker(QRunnable):
-    def __init__(self, generation: int, access: AccessProvider):
+    def __init__(self, generation: int, purpose: str, access: AccessProvider):
         super().__init__()
         self.generation = generation
+        self.purpose = purpose
         self.access = access
         self.signals = _AccessRefreshSignals()
 
@@ -64,16 +65,16 @@ class _AccessRefreshWorker(QRunnable):
         try:
             token = self.access()
         except LibraryAccessExpired:
-            self.signals.finished.emit(self.generation, "expired", None)
+            self.signals.finished.emit(self.generation, self.purpose, "expired", None)
         except ServiceError:
-            self.signals.finished.emit(self.generation, "failed", None)
+            self.signals.finished.emit(self.generation, self.purpose, "failed", None)
         except Exception:
-            self.signals.finished.emit(self.generation, "failed", None)
+            self.signals.finished.emit(self.generation, self.purpose, "failed", None)
         else:
             if isinstance(token, str) and token:
-                self.signals.finished.emit(self.generation, "ok", token)
+                self.signals.finished.emit(self.generation, self.purpose, "ok", token)
             else:
-                self.signals.finished.emit(self.generation, "failed", None)
+                self.signals.finished.emit(self.generation, self.purpose, "failed", None)
 
 
 class SpeechController(QObject):
@@ -99,8 +100,8 @@ class SpeechController(QObject):
         self._final_end = 0.0
         self._final_start = -1.0
         self._auth_refresh_id: str | None = None
-        self._auth_refresh_worker_generation: int | None = None
-        self._auth_refresh_worker: _AccessRefreshWorker | None = None
+        self._access_worker_generation: int | None = None
+        self._access_worker: _AccessRefreshWorker | None = None
         self._deadline = QTimer(self)
         self._deadline.setSingleShot(True)
         self._deadline.timeout.connect(lambda: self._fail("Speech connection timed out.", True))
@@ -138,19 +139,19 @@ class SpeechController(QObject):
         self._connect()
 
     def _connect(self) -> None:
-        if not self._active or self._access is None:
-            return
-        try:
-            # Reconnects can happen long after start; use a current token every time.
-            token = self._access()
-        except LibraryAccessExpired:
-            self._fail(ERRORS["session_401"], False)
-            return
-        except ServiceError:
-            self._fail("Speech sign-in refresh failed.", True)
+        if (
+            not self._active
+            or self._access is None
+            or self._access_worker_generation is not None
+        ):
             return
         self._generation += 1
         generation = self._generation
+        self.status_changed.emit("Connecting speech recognition…")
+        self._deadline.start(20000)
+        self._start_access_worker(generation, "connect", self._access)
+
+    def _open_socket(self, token: str, generation: int) -> None:
         socket = QWebSocket(parent=self)
         self.socket = socket
         socket.setMaxAllowedIncomingMessageSize(65536)
@@ -178,8 +179,6 @@ class SpeechController(QObject):
         )
         request = QNetworkRequest(QUrl(self._url))
         request.setRawHeader(QByteArray(b"Authorization"), QByteArray(("Bearer " + token).encode()))
-        self.status_changed.emit("Connecting speech recognition…")
-        self._deadline.start(20000)
         socket.open(request)
 
     def _message(self, raw: str) -> None:
@@ -295,35 +294,56 @@ class SpeechController(QObject):
     def _refresh_authorization(self) -> None:
         if not self._active or not self._ready or self.socket is None or self._access is None:
             return
-        if self._auth_refresh_worker_generation is not None:
+        if self._access_worker_generation is not None:
             return
         generation = self._generation
-        worker = _AccessRefreshWorker(generation, self._access)
-        self._auth_refresh_worker_generation = generation
-        self._auth_refresh_worker = worker
+        self._start_access_worker(generation, "refresh", self._access)
+
+    def _start_access_worker(
+        self, generation: int, purpose: str, access: AccessProvider
+    ) -> None:
+        worker = _AccessRefreshWorker(generation, purpose, access)
+        self._access_worker_generation = generation
+        self._access_worker = worker
         worker.signals.finished.connect(self._authorization_refreshed)
         QThreadPool.globalInstance().start(worker)
 
     def _authorization_refreshed(
-        self, generation: int, outcome: str, token: object
+        self, generation: int, purpose: str, outcome: str, token: object
     ) -> None:
-        if self._auth_refresh_worker_generation == generation:
-            self._auth_refresh_worker_generation = None
-            self._auth_refresh_worker = None
+        if self._access_worker_generation == generation:
+            self._access_worker_generation = None
+            self._access_worker = None
         if (
             not self._active
-            or not self._ready
-            or self.socket is None
             or generation != self._generation
+            or (purpose == "refresh" and (not self._ready or self.socket is None))
         ):
-            if self._active and self._ready and not self._auth_refresh.isActive():
+            if (
+                purpose == "refresh"
+                and self._active
+                and self._ready
+                and not self._auth_refresh.isActive()
+            ):
                 self._auth_refresh.start(1000)
+            elif (
+                purpose == "connect"
+                and self._active
+                and not self._ready
+                and not self._retry.isActive()
+            ):
+                self._retry.start(1000)
             return
         if outcome == "expired":
             self._fail(ERRORS["session_401"], False)
             return
         if outcome != "ok" or not isinstance(token, str) or not token:
             self._fail("Speech sign-in refresh failed.", True)
+            return
+        if purpose == "connect":
+            self._open_socket(token, generation)
+            return
+        if self.socket is None:
             return
         request_id = str(uuid4())
         self._auth_refresh_id = request_id
