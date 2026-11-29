@@ -269,7 +269,7 @@ def test_slow_token_refresh_does_not_block_qt_event_loop(controller):
     pulses = [0]
     socket = Socket(loop, pulses)
     controller.socket = socket
-    controller._access = lambda: (time.sleep(0.2) or "current-token")
+    controller._access = lambda: time.sleep(0.2) or "current-token"
     heartbeat = QTimer()
     heartbeat.setInterval(10)
     heartbeat.timeout.connect(lambda: pulses.__setitem__(0, pulses[0] + 1))
@@ -400,9 +400,7 @@ def test_every_connection_uses_a_current_token(qapp, monkeypatch):
     heartbeat.timeout.connect(lambda: pulses.__setitem__(0, pulses[0] + 1))
     heartbeat.start()
     try:
-        control.start(
-            AppConfig("http://127.0.0.1:9"), delayed_token, str(uuid4()), 16000, "en-US"
-        )
+        control.start(AppConfig("http://127.0.0.1:9"), delayed_token, str(uuid4()), 16000, "en-US")
         QTimer.singleShot(2000, loop.quit)
         loop.exec()
         assert opened[0][0] == "Bearer first-token"

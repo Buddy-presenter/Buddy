@@ -139,11 +139,7 @@ class SpeechController(QObject):
         self._connect()
 
     def _connect(self) -> None:
-        if (
-            not self._active
-            or self._access is None
-            or self._access_worker_generation is not None
-        ):
+        if not self._active or self._access is None or self._access_worker_generation is not None:
             return
         self._generation += 1
         generation = self._generation
@@ -299,9 +295,7 @@ class SpeechController(QObject):
         generation = self._generation
         self._start_access_worker(generation, "refresh", self._access)
 
-    def _start_access_worker(
-        self, generation: int, purpose: str, access: AccessProvider
-    ) -> None:
+    def _start_access_worker(self, generation: int, purpose: str, access: AccessProvider) -> None:
         worker = _AccessRefreshWorker(generation, purpose, access)
         self._access_worker_generation = generation
         self._access_worker = worker
