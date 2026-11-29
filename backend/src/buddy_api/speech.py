@@ -54,6 +54,14 @@ class StartSpeech(BaseModel):
     sample_rate: int = Field(ge=8000, le=96000)
 
 
+class SpeechAuthRefresh(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    type: Literal["auth_refresh"]
+    version: Literal[1]
+    request_id: UUID
+    access_token: str = Field(min_length=1, max_length=16300, repr=False)
+
+
 class TranscriptEvent(BaseModel):
     """Provider-independent v1 contract; partial updates share their segment ID."""
 
@@ -233,8 +241,12 @@ def transcript_event(
         raise SpeechFailure("invalid_provider_result") from None
 
 
-async def verify_session(request: Request, identifier: UUID) -> Principal:
-    principal = await authenticated(request, request.headers.get("authorization"))
+async def verify_session(
+    request: Request, identifier: UUID, authorization: str | None = None
+) -> Principal:
+    if authorization is None:
+        authorization = request.headers.get("authorization")
+    principal = await authenticated(request, authorization)
     database = request.app.state.database
     if database is None:
         raise HTTPException(503)
@@ -284,9 +296,11 @@ async def relay(
     start: StartSpeech,
     stream_id: UUID,
     principal: Principal,
+    authorization: str | None = None,
 ) -> None:
     timeline = AudioTimeline(start.sample_rate)
     audio: asyncio.Queue[tuple[bytes, float]] = asyncio.Queue(maxsize=8)
+    auth_updates: asyncio.Queue[SpeechAuthRefresh] = asyncio.Queue(maxsize=1)
 
     async def receive_audio() -> None:
         # Keep observing disconnects even if the provider stops reading. A
@@ -295,6 +309,19 @@ async def relay(
             message = await asyncio.wait_for(socket.receive(), 10)
             if message["type"] == "websocket.disconnect":
                 return
+            control = message.get("text")
+            if control is not None:
+                try:
+                    if len(control) > 65536:
+                        raise ValueError
+                    update = SpeechAuthRefresh.model_validate_json(control)
+                except ValueError:
+                    raise SpeechFailure("invalid_configuration") from None
+                try:
+                    auth_updates.put_nowait(update)
+                except asyncio.QueueFull:
+                    raise SpeechFailure("auth_refresh_busy", True) from None
+                continue
             packet = message.get("bytes")
             if packet is None:
                 raise SpeechFailure("invalid_audio")
@@ -342,9 +369,27 @@ async def relay(
                 await asyncio.wait_for(socket.send_text(event.model_dump_json()), 5)
 
     async def verify() -> None:
+        nonlocal authorization
         while True:
-            await asyncio.sleep(5)
-            await asyncio.wait_for(verify_session(request, identifier), 10)
+            update: SpeechAuthRefresh | None = None
+            with suppress(TimeoutError):
+                update = await asyncio.wait_for(auth_updates.get(), 5)
+            next_authorization = (
+                "Bearer " + update.access_token if update is not None else authorization
+            )
+            await asyncio.wait_for(verify_session(request, identifier, next_authorization), 10)
+            if update is not None:
+                authorization = next_authorization
+                await asyncio.wait_for(
+                    socket.send_json(
+                        {
+                            "type": "auth_refreshed",
+                            "version": 1,
+                            "request_id": str(update.request_id),
+                        }
+                    ),
+                    5,
+                )
 
     tasks = [
         asyncio.create_task(operation()) for operation in (receive_audio, upload, download, verify)
@@ -421,7 +466,10 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
         diagnostic_id = str(uuid4())
         await socket.accept()
         try:
-            principal = await asyncio.wait_for(verify_session(request, identifier), 10)
+            authorization = socket.headers.get("authorization")
+            principal = await asyncio.wait_for(
+                verify_session(request, identifier, authorization), 10
+            )
             stage = "stream_admission"
             if not budget.acquire(principal.id):
                 raise SpeechFailure("stream_busy", True)
@@ -445,7 +493,16 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
             stream_id = uuid4()
             await socket.send_json({"type": "ready", "version": 1, "stream_id": str(stream_id)})
             stage = "streaming"
-            await relay(socket, provider, request, identifier, start, stream_id, principal)
+            await relay(
+                socket,
+                provider,
+                request,
+                identifier,
+                start,
+                stream_id,
+                principal,
+                authorization,
+            )
         except HTTPException as exc:
             outcome = f"session_{exc.status_code}"
             await error(socket, outcome, diagnostic_id, exc.status_code == 503)

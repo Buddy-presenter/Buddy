@@ -77,8 +77,11 @@ class Provider:
 def speech_client(monkeypatch):
     owner = uuid4()
 
-    async def verify(request, identifier):
-        if request.headers.get("authorization") != "Bearer owner":
+    async def verify(request, identifier, authorization=None):
+        if (authorization or request.headers.get("authorization")) not in {
+            "Bearer owner",
+            "Bearer renewed",
+        }:
             raise HTTPException(401)
         return Principal(owner, "owner@example.test")
 
@@ -117,6 +120,34 @@ def test_stream_normalizes_provider_results_and_releases_connection(speech_clien
         assert final["session_id"] == str(identifier)
         assert final["stream_id"] == ready["stream_id"]
         assert final["capture_end_ns"] > 0
+    assert provider.closed == 1
+    assert provider.audio == [b"\x00" * 3200]
+
+
+def test_stream_refreshes_authorization_without_restarting_provider(speech_client):
+    client, provider = speech_client
+    identifier = uuid4()
+    with client.websocket_connect(
+        f"/api/v1/sessions/{identifier}/speech", headers={"Authorization": "Bearer owner"}
+    ) as socket:
+        start(socket)
+        request_id = str(uuid4())
+        socket.send_json(
+            {
+                "type": "auth_refresh",
+                "version": 1,
+                "request_id": request_id,
+                "access_token": "renewed",
+            }
+        )
+        assert socket.receive_json() == {
+            "type": "auth_refreshed",
+            "version": 1,
+            "request_id": request_id,
+        }
+        socket.send_bytes(packet())
+        assert socket.receive_json()["type"] == "transcript"
+        assert provider.opened == 1
     assert provider.closed == 1
     assert provider.audio == [b"\x00" * 3200]
 
