@@ -16,6 +16,7 @@ from PySide6.QtCore import (
     QTimer,
     QUrl,
     Signal,
+    Slot,
 )
 from PySide6.QtNetwork import QNetworkRequest
 from PySide6.QtWebSockets import QWebSocket
@@ -302,6 +303,7 @@ class SpeechController(QObject):
         worker.signals.finished.connect(self._authorization_refreshed)
         QThreadPool.globalInstance().start(worker)
 
+    @Slot(int, str, str, object)
     def _authorization_refreshed(
         self, generation: int, purpose: str, outcome: str, token: object
     ) -> None:
@@ -313,19 +315,9 @@ class SpeechController(QObject):
             or generation != self._generation
             or (purpose == "refresh" and (not self._ready or self.socket is None))
         ):
-            if (
-                purpose == "refresh"
-                and self._active
-                and self._ready
-                and not self._auth_refresh.isActive()
-            ):
+            if self._active and self._ready and not self._auth_refresh.isActive():
                 self._auth_refresh.start(1000)
-            elif (
-                purpose == "connect"
-                and self._active
-                and not self._ready
-                and not self._retry.isActive()
-            ):
+            elif self._active and not self._ready and not self._retry.isActive():
                 self._retry.start(1000)
             return
         if outcome == "expired":

@@ -245,17 +245,20 @@ def test_auth_refresh_uses_current_token_and_waits_for_matching_ack(controller):
     assert controller._auth_refresh.isActive()
 
 
-def test_slow_token_refresh_does_not_block_qt_event_loop(controller):
-    from PySide6.QtCore import QEventLoop, QTimer
+def test_slow_token_refresh_does_not_block_qt_event_loop(controller, qapp):
+    from PySide6.QtCore import QEventLoop, QThread, QTimer
 
     class Socket:
-        def __init__(self, loop, pulses):
+        def __init__(self, loop, pulses, app_thread):
             self.messages = []
             self.loop = loop
             self.pulses = pulses
+            self.app_thread = app_thread
 
         def sendTextMessage(self, message):
-            self.messages.append((json.loads(message), self.pulses[0]))
+            self.messages.append(
+                (json.loads(message), self.pulses[0], QThread.currentThread() == self.app_thread)
+            )
             self.loop.quit()
             return len(message)
 
@@ -267,7 +270,7 @@ def test_slow_token_refresh_does_not_block_qt_event_loop(controller):
 
     loop = QEventLoop()
     pulses = [0]
-    socket = Socket(loop, pulses)
+    socket = Socket(loop, pulses, qapp.thread())
     controller.socket = socket
     controller._access = lambda: time.sleep(0.2) or "current-token"
     heartbeat = QTimer()
@@ -280,6 +283,7 @@ def test_slow_token_refresh_does_not_block_qt_event_loop(controller):
     heartbeat.stop()
     assert socket.messages[0][0]["access_token"] == "current-token"
     assert socket.messages[0][1] > 0
+    assert socket.messages[0][2]
 
 
 def test_stopping_during_token_refresh_never_sends_stale_credentials(controller):
@@ -321,6 +325,64 @@ def test_stopping_during_token_refresh_never_sends_stale_credentials(controller)
     loop.exec()
     assert socket.messages == []
     assert not controller._active and not controller._retry.isActive()
+
+
+def test_restarting_during_token_refresh_reconnects_with_new_credentials(controller, monkeypatch):
+    from PySide6.QtCore import QEventLoop, QTimer
+    from buddy_desktop import speech
+    from buddy_desktop.config import AppConfig
+
+    entered, release = Event(), Event()
+    loop = QEventLoop()
+    opened = []
+
+    class Socket:
+        def __init__(self):
+            self.messages = []
+
+        def sendTextMessage(self, message):
+            self.messages.append(message)
+            return len(message)
+
+        def abort(self):
+            pass
+
+        def deleteLater(self):
+            pass
+
+    controller.socket = Socket()
+
+    def delayed_access():
+        entered.set()
+        release.wait(2)
+        return "old-token"
+
+    monkeypatch.setattr(
+        speech.QWebSocket,
+        "open",
+        lambda _self, request: (
+            opened.append(request.rawHeader("Authorization").data().decode()),
+            loop.quit(),
+        ),
+    )
+    controller._access = delayed_access
+    controller._refresh_authorization()
+    assert entered.wait(1)
+    controller.stop()
+    try:
+        controller.start(
+            AppConfig("http://127.0.0.1:9"),
+            lambda: "new-token",
+            str(uuid4()),
+            16000,
+            "en-US",
+        )
+    finally:
+        release.set()
+    QTimer.singleShot(3000, loop.quit)
+    loop.exec()
+    assert opened == ["Bearer new-token"]
+    controller.stop()
 
 
 def test_nonretryable_configuration_error_does_not_loop(controller):
