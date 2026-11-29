@@ -1,0 +1,646 @@
+[
+ {
+  "current": "q4",
+  "segments": [
+   "So let's search for what a good retention rate is in SaaS."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's look at what the average SaaS churn is these days."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let me just check how many people live in Singapore."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Actually, I want to know what net promoter score really measures, let's check."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Buddy, how is NPS calculated?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Can we quickly find out when the first iPhone came out?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Let's see what gross margin means exactly."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Hmm, I'm not sure what EBITDA stands for, let's look it up."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Let's google who the CEO of Microsoft is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "title",
+  "segments": [
+   "Before we start, let's find out today's weather in Beirut."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "Quick detour, let me check what the euro to dollar rate is today."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Buddy, what was Apple's revenue last year?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let's see how big the Middle East software market is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "I wonder who invented the internet. Let's find out."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Show me some information about quantum computing."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's pull up the history of Dubai real quick."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Can you tell us how much AWS charges per hour for a GPU?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Let's check how long it takes to hire a senior engineer on average."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Okay so, um, what is the inflation rate in the US right now, let's see."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Buddy, find out the population of London."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "Let's look into what OKRs are before we go on."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let me research what a beacon device actually is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Could we get the definition of operating leverage up there?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's bring up some facts about Singapore's tech scene."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Let's quickly see what the S&P 500 did this year."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "I want to compare with Salesforce, let's check their growth rate."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Buddy, explain what a customer acquisition cost is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "title",
+  "segments": [
+   "Let's start by seeing what Northwind the company is known for online."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let's find out what the tallest building in the world is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Let me look up the corporate tax rate in the UAE."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "So, how far is London from Beirut? Let's see."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Just curious, let's check what Nvidia's market cap is."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "Let's search the meaning of agile methodology."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "What does a 95 percent retention look like for top companies? Let's look that up."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let's see what the time is in Singapore right now."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let's look at the latest news about OpenAI."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Buddy, how much does a cloud engineer earn in London?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's dig up what a typical revenue multiple is for software firms."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's check the definition of onboarding real quick."
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Buddy, when is the next Apple event?"
+  ],
+  "expected": "search:web"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's see some pictures of the London office area, Shoreditch."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Show me what the Burj Khalifa looks like."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Can we see photos of a smart beacon?"
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "title",
+  "segments": [
+   "Let's get some images of the Northern Lights up."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let me show you what a narwhal looks like."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Pull up some pictures of Singapore's Marina Bay."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Let's look at images of a modern data center."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "Buddy, pictures of golden retrievers please."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "I want to see what the Beirut seafront looks like today."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Show us a few photos of Tokyo at night."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let's look at what the new Tesla Cybertruck looks like."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's see images of the Mars rover."
+  ],
+  "expected": "search:images"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "So what does retention really mean? It means customers stay with us."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Why did costs go up? Mostly because of cloud."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Who are our biggest customers? You'll see them on this map."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "How many of you have joined us this year? Raise your hands."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Any questions so far?"
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "What's Atlas? Atlas is our new analytics product."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Is 92 percent good? I'd say it's excellent."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "What are we covering today? Six things."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "How do we lower costs next year? That's the big question for all of us."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Does anyone know where most of our users are?"
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Who here has met the new Dubai team?"
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "Can we reach 60 million? I believe we can."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "When does Beacon launch? In June."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "What drove growth? Our enterprise deals."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "title",
+  "segments": [
+   "How is everyone doing today?"
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "We searched for months to find the right people for London."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Look, the numbers are pretty clear."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Our marketing spend includes search engine ads."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "We looked at many options before choosing this pricing."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Our customers keep checking the app daily."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Beacon helps teams find information faster."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let me just say how proud I am of this team."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "goals",
+  "segments": [
+   "We'll look at the hiring plan in detail next week."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "I googled our company name last night and was pleasantly surprised."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "You can look up these numbers in the report we sent."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "If you want pictures from the offsite, check the shared drive."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Imagine if we could search every document instantly."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Don't worry, I won't search through all the line items."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "title",
+  "segments": [
+   "Thanks everyone for coming, let's get started."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "I'll show you photos from the team dinner at the end."
+  ],
+  "expected": "c0"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's look at our revenue for the quarter."
+  ],
+  "expected": "go_to_slide@q4"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's look at where our customers are."
+  ],
+  "expected": "next_slide@customers"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let's look at the product timeline."
+  ],
+  "expected": "next_slide@product"
+ },
+ {
+  "current": "agenda",
+  "segments": [
+   "Let's see how our costs break down."
+  ],
+  "expected": "go_to_slide@costs"
+ },
+ {
+  "current": "product",
+  "segments": [
+   "Let's check our goals for next year."
+  ],
+  "expected": "go_to_slide@goals"
+ },
+ {
+  "current": "q4",
+  "segments": [
+   "Let's look at the revenue chart."
+  ],
+  "expected": "revenue-chart"
+ },
+ {
+  "current": "customers",
+  "segments": [
+   "Let's look at the customer map by region."
+  ],
+  "expected": "region-map"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Let's check the margin."
+  ],
+  "expected": "margin"
+ },
+ {
+  "current": "team",
+  "segments": [
+   "Let's see the new hires by office."
+  ],
+  "expected": "hires-box"
+ },
+ {
+  "current": "costs",
+  "segments": [
+   "Let's look at the cost table more closely."
+  ],
+  "expected": "cost-table"
+ }
+]

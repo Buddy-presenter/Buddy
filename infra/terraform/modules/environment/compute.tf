@@ -23,7 +23,7 @@ resource "aws_ecs_cluster" "main" {
 locals {
   processing_visibility_timeout_seconds = 900
   processing_max_receive_count          = 3
-  environment = [
+  environment = concat([
     { name = "BUDDY_ENVIRONMENT", value = var.environment },
     { name = "BUDDY_BIND_HOST", value = "0.0.0.0" },
     { name = "BUDDY_ALLOWED_HOSTS", value = "${join(",", distinct(compact([var.api_domain, local.api_host, aws_lb.api.dns_name])))},localhost,127.0.0.1" },
@@ -41,7 +41,7 @@ locals {
     { name = "BUDDY_WORKER_QUEUE_REDRIVE_MAX_RECEIVE_COUNT", value = tostring(local.processing_max_receive_count) },
     { name = "SSL_CERT_FILE", value = "/etc/ssl/certs/ca-certificates.crt" },
     { name = "PGSSLROOTCERT", value = "/etc/ssl/certs/ca-certificates.crt" },
-  ]
+  ], var.sentry_dsn == "" ? [] : [{ name = "BUDDY_SENTRY_DSN", value = var.sentry_dsn }])
   images = merge(var.api_image == null ? {} : { api = var.api_image, migration = var.api_image }, var.worker_image == null ? {} : { worker = var.worker_image })
 }
 resource "aws_ecs_task_definition" "service" {
@@ -65,7 +65,7 @@ resource "aws_ecs_task_definition" "service" {
     volumesFrom            = [],
     systemControls         = [],
     environment            = concat(local.environment, each.key == "api" ? [{ name = "BUDDY_AGENT_ENABLED", value = tostring(var.enable_presentation_agent) }] : [], each.key == "worker" ? [{ name = "BUDDY_WORKER_TEXT_TARGETING", value = var.worker_text_targeting }] : []),
-    secrets                = concat([{ name = "BUDDY_DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.database[each.key].arn}:url::" }], each.key == "api" && var.enable_speech ? [{ name = "BUDDY_DEEPGRAM_API_KEY", valueFrom = aws_secretsmanager_secret.speech[0].arn }] : [], each.key == "api" && var.enable_semantic_candidates ? [{ name = "BUDDY_COHERE_API_KEY", valueFrom = aws_secretsmanager_secret.cohere[0].arn }] : [], each.key == "api" && var.enable_jev_decisions ? [{ name = "BUDDY_JEV_API_KEY", valueFrom = aws_secretsmanager_secret.jev[0].arn }] : []),
+    secrets                = concat([{ name = "BUDDY_DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.database[each.key].arn}:url::" }], each.key == "api" && var.enable_speech ? [{ name = "BUDDY_DEEPGRAM_API_KEY", valueFrom = aws_secretsmanager_secret.speech[0].arn }] : [], each.key == "api" && var.enable_semantic_candidates ? [{ name = "BUDDY_COHERE_API_KEY", valueFrom = aws_secretsmanager_secret.cohere[0].arn }] : [], each.key == "api" && var.enable_jev_decisions ? [{ name = "BUDDY_JEV_API_KEY", valueFrom = aws_secretsmanager_secret.jev[0].arn }] : [], each.key == "api" ? local.langfuse_secrets : []),
     logConfiguration = { logDriver = "awslogs", options = {
       awslogs-group  = aws_cloudwatch_log_group.service[each.key].name,
       awslogs-region = var.region, awslogs-stream-prefix = each.key

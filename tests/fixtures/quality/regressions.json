@@ -1,0 +1,258 @@
+{
+ "slides": [
+  {
+   "id": "intro",
+   "summary": "Q4 Marketing Update. Agenda: results, campaigns, website, next steps.",
+   "actions": []
+  },
+  {
+   "id": "results",
+   "summary": "Q4 results: leads up 30 percent, cost per lead down to 42 dollars.",
+   "actions": [
+    {
+     "id": "leads-chart",
+     "type": "zoom_region",
+     "purpose": "Show the leads growth chart",
+     "text": "Leads +30%"
+    }
+   ]
+  },
+  {
+   "id": "campaigns",
+   "summary": "Campaigns: the autumn email campaign and the LinkedIn ads performed best.",
+   "actions": [
+    {
+     "id": "campaign-table",
+     "type": "zoom_region",
+     "purpose": "Show campaign performance table",
+     "text": "Email 4.1% CTR, LinkedIn 2.3% CTR"
+    }
+   ]
+  },
+  {
+   "id": "website",
+   "summary": "Website today: the current site is slow and hard to update; mobile traffic is 60 percent.",
+   "actions": [
+    {
+     "id": "traffic-chart",
+     "type": "zoom_region",
+     "purpose": "Show traffic by device",
+     "text": "Mobile 60% Desktop 40%"
+    }
+   ]
+  },
+  {
+   "id": "next-steps",
+   "summary": "Next Steps. We are going to launch the new website in January.",
+   "actions": []
+  }
+ ],
+ "cases": [
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Okay, zoom out."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Go back to the full slide."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Let's see the whole slide again."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Remove the highlight."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Take the highlight off."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Reset the view."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "results",
+   "focus": "zoom_region",
+   "segments": [
+    "Back to normal view, please."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Okay, zoom out."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Go back to the full slide."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Let's see the whole slide again."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Remove the highlight."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Take the highlight off."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Reset the view."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "website",
+   "focus": "highlight_region",
+   "segments": [
+    "Back to normal view, please."
+   ],
+   "expected": "reset_view",
+   "category": "reset (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "We're going to launch the new website in January."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "In January we launch the new website."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "Let's talk about the next steps."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "Our next step is launching the new website in January."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "website",
+   "segments": [
+    "We're going to launch the new website in January."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "website",
+   "segments": [
+    "In January we launch the new website."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "website",
+   "segments": [
+    "Let's talk about the next steps."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "website",
+   "segments": [
+    "Our next step is launching the new website in January."
+   ],
+   "expected": "slide@next-steps",
+   "category": "future plans (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "By the end we'll have covered the next steps."
+   ],
+   "expected": "c0",
+   "category": "talk preview (#257)"
+  },
+  {
+   "current": "campaigns",
+   "segments": [
+    "We'll get to the website later."
+   ],
+   "expected": "c0",
+   "category": "talk preview (#257)"
+  }
+ ]
+}

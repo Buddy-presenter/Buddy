@@ -101,6 +101,9 @@ def main() -> int:
         except (OSError, ValueError):
             return 1
     logging.basicConfig(level=logging.INFO)
+    from buddy_api.error_reporting import init_error_reporting
+
+    init_error_reporting("worker")  # Optional; scrubbed, errors only (#263).
 
     # asyncio.run cancellation drains parser and persists interruption on SIGTERM.
     async def serve() -> None:

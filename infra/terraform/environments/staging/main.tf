@@ -97,6 +97,8 @@ module "environment" {
   enable_presentation_agent   = var.enable_presentation_agent
   worker_start_services       = var.worker_start_services
   enable_terraform_monitoring = false
+  enable_langfuse_tracing     = true
+  sentry_dsn                  = "https://65010e1cd6c66073c275579ba2254f49@o4512512041287680.ingest.de.sentry.io/4512512060031056"
   idle_scale_to_zero          = true
   enable_lb_access_logs       = true
   alert_email_recipients      = var.alert_email_recipients
