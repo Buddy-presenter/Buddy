@@ -1,661 +1,668 @@
 {
- "__inputs": [
-  {
-   "name": "DS_CLOUDWATCH",
-   "label": "CloudWatch",
-   "type": "datasource",
-   "pluginId": "cloudwatch"
-  },
-  {
-   "name": "DS_SENTRY",
-   "label": "Sentry",
-   "type": "datasource",
-   "pluginId": "grafana-sentry-datasource"
-  },
-  {
-   "name": "DS_LANGFUSE",
-   "label": "Langfuse (Infinity)",
-   "type": "datasource",
-   "pluginId": "yesoreyeram-infinity-datasource"
-  },
-  {
-   "name": "SENTRY_URL",
-   "label": "Sentry project URL",
-   "type": "constant",
-   "value": "https://sentry.io/issues/"
-  },
-  {
-   "name": "LANGFUSE_URL",
-   "label": "Langfuse project URL",
-   "type": "constant",
-   "value": "https://cloud.langfuse.com"
-  }
- ],
- "title": "Buddy \u2014 home",
- "uid": "buddy-home",
- "tags": [
-  "buddy"
- ],
- "timezone": "browser",
- "schemaVersion": 39,
- "time": {
-  "from": "now-24h",
-  "to": "now"
- },
- "refresh": "1m",
- "templating": {
-  "list": [
-   {
-    "name": "environment",
-    "type": "custom",
-    "query": "staging,production",
-    "current": {
-     "text": "staging",
-     "value": "staging"
+  "__inputs": [
+    {
+      "name": "DS_CLOUDWATCH",
+      "label": "CloudWatch",
+      "type": "datasource",
+      "pluginId": "cloudwatch"
+    },
+    {
+      "name": "DS_SENTRY",
+      "label": "Sentry",
+      "type": "datasource",
+      "pluginId": "grafana-sentry-datasource"
+    },
+    {
+      "name": "DS_LANGFUSE",
+      "label": "Langfuse (Infinity)",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource"
+    },
+    {
+      "name": "SENTRY_URL",
+      "label": "Sentry project URL",
+      "type": "constant",
+      "value": "https://sentry.io/issues/"
+    },
+    {
+      "name": "LANGFUSE_URL",
+      "label": "Langfuse project URL",
+      "type": "constant",
+      "value": "https://cloud.langfuse.com"
     }
-   }
+  ],
+  "title": "Buddy \u2014 home",
+  "uid": "buddy-home",
+  "tags": [
+    "buddy"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "environment",
+        "type": "custom",
+        "query": "staging,production",
+        "current": {
+          "text": "staging",
+          "value": "staging"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "How to read this",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Buddy at a glance** \u2014 top: is Buddy deciding, how fast, and is quality holding (nightly canary). Middle: speech, web search, slide images. Bottom: errors (Sentry) and AI decision traces (Langfuse).\n\nDrill down: [CloudWatch live dashboard](https://eu-central-1.console.aws.amazon.com/cloudwatch/home?region=eu-central-1#dashboards/dashboard/buddy-staging-live) \u00b7 [Sentry issues](${SENTRY_URL}) \u00b7 [Langfuse traces](${LANGFUSE_URL}) \u00b7 [API logs](https://eu-central-1.console.aws.amazon.com/cloudwatch/home?region=eu-central-1#logsV2:log-groups/log-group/$252Fbuddy$252Fstaging$252Fapi)"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Decisions by outcome (per 5 min)",
+      "description": "action = moved/zoomed; stay = decided to do nothing; paced = Buddy rate limit; provider_unavailable/deadline = Jev failed; candidates_unavailable = no usable analysis.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision",
+            "Outcome": "*"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": false,
+          "label": "${PROP('Dim.Outcome')}",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "stacking": {
+              "mode": "normal"
+            },
+            "drawStyle": "bars"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Decision time on the server (ms)",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "p50",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "p50",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "p90",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "p90",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Nightly quality canary (accuracy %)",
+      "description": "Fixed labelled sentences run against the real Jev every night. 'regressions' must stay at 100%.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "QualityAccuracy",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "quality",
+            "Set": "*"
+          },
+          "statistic": "Average",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": false,
+          "label": "${PROP('Dim.Set')}",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 8,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "timeFrom": "7d"
+    },
+    {
+      "type": "timeseries",
+      "title": "Where decision time goes (avg ms)",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Phase_session_Ms",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "Average",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "read session",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Phase_quota_reservation_Ms",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "Average",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "rate limit",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Phase_selection_Ms",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "Average",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "Jev",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Phase_validation_Ms",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision"
+          },
+          "statistic": "Average",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "recheck",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Speech streams by outcome",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "speech",
+            "Outcome": "*"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": false,
+          "label": "${PROP('Dim.Outcome')}",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Web search by outcome",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "search",
+            "Outcome": "*"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": false,
+          "label": "${PROP('Dim.Outcome')}",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 21,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Slide images for Jev",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "slide_image",
+            "Outcome": "*"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": false,
+          "label": "${PROP('Dim.Outcome')}",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 21,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "table",
+      "title": "Sentry: unresolved errors (API, worker, desktop)",
+      "description": "Click an issue to open its stack trace in Sentry. Events are scrubbed: no slide text, speech or headers.",
+      "datasource": {
+        "type": "grafana-sentry-datasource",
+        "uid": "${DS_SENTRY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-sentry-datasource",
+            "uid": "${DS_SENTRY}"
+          },
+          "queryType": "issues",
+          "projectIds": [],
+          "environments": [
+            "$environment"
+          ],
+          "issuesQuery": "is:unresolved",
+          "issuesSort": "freq",
+          "issuesLimit": 20
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Langfuse: decision traces per day",
+      "description": "Decisions traced per day, from Langfuse's v2 metrics API (the v1 daily metrics and v3 ingestion APIs were retired in Nov 2026). Open Langfuse to inspect any single decision.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_LANGFUSE}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_LANGFUSE}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://cloud.langfuse.com/api/public/v2/metrics",
+          "url_options": {
+            "method": "GET",
+            "params": [
+              {
+                "key": "query",
+                "value": "{\"view\":\"observations\",\"metrics\":[{\"measure\":\"count\",\"aggregation\":\"count\"}],\"dimensions\":[],\"filters\":[{\"column\":\"name\",\"operator\":\"=\",\"value\":\"live-decision\",\"type\":\"string\"}],\"timeDimension\":{\"granularity\":\"day\"},\"fromTimestamp\":\"${__from:date:iso}\",\"toTimestamp\":\"${__to:date:iso}\"}"
+              }
+            ]
+          },
+          "root_selector": "data",
+          "columns": [
+            {
+              "selector": "time_dimension",
+              "text": "Day",
+              "type": "timestamp"
+            },
+            {
+              "selector": "count_count",
+              "text": "Decisions traced",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "API requests and server errors",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "HTTPCode_Target_5XX_Count",
+          "dimensions": {
+            "LoadBalancer": "app/buddy-staging/1fd69a775c545ae9"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "5xx",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/ApplicationELB",
+          "metricName": "RequestCount",
+          "dimensions": {
+            "LoadBalancer": "app/buddy-staging/1fd69a775c545ae9"
+          },
+          "statistic": "Sum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "label": "requests",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "stat",
+      "title": "Estimated AWS charges this month (USD)",
+      "description": "",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/Billing",
+          "metricName": "EstimatedCharges",
+          "dimensions": {
+            "Currency": "USD"
+          },
+          "statistic": "Maximum",
+          "period": "21600",
+          "region": "us-east-1",
+          "matchExact": true,
+          "label": "USD",
+          "metricQueryType": 0,
+          "metricEditorMode": 0
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
   ]
- },
- "panels": [
-  {
-   "type": "text",
-   "title": "How to read this",
-   "gridPos": {
-    "x": 0,
-    "y": 0,
-    "w": 24,
-    "h": 5
-   },
-   "options": {
-    "mode": "markdown",
-    "content": "**Buddy at a glance** \u2014 top: is Buddy deciding, how fast, and is quality holding (nightly canary). Middle: speech, web search, slide images. Bottom: errors (Sentry) and AI decision traces (Langfuse).\n\nDrill down: [CloudWatch live dashboard](https://eu-central-1.console.aws.amazon.com/cloudwatch/home?region=eu-central-1#dashboards/dashboard/buddy-staging-live) \u00b7 [Sentry issues](${SENTRY_URL}) \u00b7 [Langfuse traces](${LANGFUSE_URL}) \u00b7 [API logs](https://eu-central-1.console.aws.amazon.com/cloudwatch/home?region=eu-central-1#logsV2:log-groups/log-group/$252Fbuddy$252Fstaging$252Fapi)"
-   }
-  },
-  {
-   "type": "timeseries",
-   "title": "Decisions by outcome (per 5 min)",
-   "description": "action = moved/zoomed; stay = decided to do nothing; paced = Buddy rate limit; provider_unavailable/deadline = Jev failed; candidates_unavailable = no usable analysis.",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Count",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision",
-      "Outcome": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "${PROP('Dim.Outcome')}",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 5,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "stacking": {
-       "mode": "normal"
-      },
-      "drawStyle": "bars"
-     }
-    },
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Decision time on the server (ms)",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "DurationMs",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "p50",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "p50",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "DurationMs",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "p90",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "p90",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 12,
-    "y": 5,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Nightly quality canary (accuracy %)",
-   "description": "Fixed labelled sentences run against the real Jev every night. 'regressions' must stay at 100%.",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "QualityAccuracy",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "quality",
-      "Set": "*"
-     },
-     "statistic": "Average",
-     "period": "86400",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "${PROP('Dim.Set')}",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 13,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Where decision time goes (avg ms)",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Phase_session_Ms",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "Average",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "read session",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Phase_quota_reservation_Ms",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "Average",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "rate limit",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    },
-    {
-     "refId": "C",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Phase_selection_Ms",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "Average",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "Jev",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    },
-    {
-     "refId": "D",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Phase_validation_Ms",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "decision"
-     },
-     "statistic": "Average",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": true,
-     "label": "recheck",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 12,
-    "y": 13,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "stacking": {
-       "mode": "normal"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Speech streams by outcome",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Count",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "speech",
-      "Outcome": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "${PROP('Dim.Outcome')}",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 21,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Web search by outcome",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Count",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "search",
-      "Outcome": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "${PROP('Dim.Outcome')}",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 8,
-    "y": 21,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Slide images for Jev",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "Buddy/Live",
-     "metricName": "Count",
-     "dimensions": {
-      "Environment": "$environment",
-      "Feature": "slide_image",
-      "Outcome": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "${PROP('Dim.Outcome')}",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 16,
-    "y": 21,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "table",
-   "title": "Sentry: unresolved errors (API, worker, desktop)",
-   "description": "Click an issue to open its stack trace in Sentry. Events are scrubbed: no slide text, speech or headers.",
-   "datasource": {
-    "type": "grafana-sentry-datasource",
-    "uid": "${DS_SENTRY}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "grafana-sentry-datasource",
-      "uid": "${DS_SENTRY}"
-     },
-     "queryType": "issues",
-     "projectIds": [],
-     "environments": [
-      "$environment"
-     ],
-     "issuesQuery": "is:unresolved",
-     "issuesSort": "freq",
-     "issuesLimit": 20
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 29,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "Langfuse: decision traces per day",
-   "description": "Decisions traced per day, from Langfuse's v2 metrics API (the v1 daily metrics and v3 ingestion APIs were retired in Nov 2026). Open Langfuse to inspect any single decision.",
-   "datasource": {
-    "type": "yesoreyeram-infinity-datasource",
-    "uid": "${DS_LANGFUSE}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "yesoreyeram-infinity-datasource",
-      "uid": "${DS_LANGFUSE}"
-     },
-     "type": "json",
-     "source": "url",
-     "parser": "backend",
-     "format": "table",
-     "url": "/api/public/v2/metrics",
-     "url_options": {
-      "method": "GET",
-      "params": [
-       {
-        "key": "query",
-        "value": "{\"view\":\"observations\",\"metrics\":[{\"measure\":\"count\",\"aggregation\":\"count\"}],\"dimensions\":[],\"filters\":[{\"column\":\"name\",\"operator\":\"=\",\"value\":\"live-decision\",\"type\":\"string\"}],\"timeDimension\":{\"granularity\":\"day\"},\"fromTimestamp\":\"${__from:date:iso}\",\"toTimestamp\":\"${__to:date:iso}\"}"
-       }
-      ]
-     },
-     "root_selector": "data",
-     "columns": [
-      {
-       "selector": "time_dimension",
-       "text": "Day",
-       "type": "timestamp"
-      },
-      {
-       "selector": "count_count",
-       "text": "Decisions traced",
-       "type": "number"
-      }
-     ]
-    }
-   ],
-   "gridPos": {
-    "x": 12,
-    "y": 29,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "timeseries",
-   "title": "API requests and server errors",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "AWS/ApplicationELB",
-     "metricName": "HTTPCode_Target_5XX_Count",
-     "dimensions": {
-      "LoadBalancer": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "5xx",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "AWS/ApplicationELB",
-     "metricName": "RequestCount",
-     "dimensions": {
-      "LoadBalancer": "*"
-     },
-     "statistic": "Sum",
-     "period": "300",
-     "region": "eu-central-1",
-     "matchExact": false,
-     "label": "requests",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 37,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  },
-  {
-   "type": "stat",
-   "title": "Estimated AWS charges this month (USD)",
-   "description": "",
-   "datasource": {
-    "type": "cloudwatch",
-    "uid": "${DS_CLOUDWATCH}"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "cloudwatch",
-      "uid": "${DS_CLOUDWATCH}"
-     },
-     "namespace": "AWS/Billing",
-     "metricName": "EstimatedCharges",
-     "dimensions": {
-      "Currency": "USD"
-     },
-     "statistic": "Maximum",
-     "period": "21600",
-     "region": "us-east-1",
-     "matchExact": true,
-     "label": "USD",
-     "metricQueryType": 0,
-     "metricEditorMode": 0
-    }
-   ],
-   "gridPos": {
-    "x": 12,
-    "y": 37,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {},
-    "overrides": []
-   },
-   "options": {}
-  }
- ]
 }
