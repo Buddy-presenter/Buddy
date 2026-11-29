@@ -28,6 +28,7 @@ AGENT_QUOTA_HEAD = "0021_agent_quotas"
 AGENT_REQUEST_WINDOW_HEAD = "0022_agent_request_window"
 ANALYSIS_CORRECTIONS_HEAD = "0023_analysis_corrections"
 PREFLIGHT_PUBLICATION_HEAD = "0024_preflight_publication"
+MANUAL_ACTION_APPROVAL_HEAD = "0025_manual_action_approvals"
 
 
 async def check_ready(self):
@@ -59,6 +60,7 @@ async def check_ready(self):
                 {AGENT_REQUEST_WINDOW_HEAD},
                 {ANALYSIS_CORRECTIONS_HEAD},
                 {PREFLIGHT_PUBLICATION_HEAD},
+                {MANUAL_ACTION_APPROVAL_HEAD},
             ):
                 raise PersistenceUnavailable("Database is outside the tested compatibility window.")
             for table in Base.metadata.sorted_tables:
