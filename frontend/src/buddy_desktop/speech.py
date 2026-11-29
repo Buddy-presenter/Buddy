@@ -349,7 +349,7 @@ class SpeechController(QObject):
         ):
             self._fail("Speech authorization refresh could not be sent.", True)
             return
-        self._auth_refresh_deadline.start(10_000)
+        self._auth_refresh_deadline.start(20_000)
 
     def _detach(self) -> None:
         self._generation += 1
