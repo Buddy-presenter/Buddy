@@ -8,6 +8,11 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from buddy_api.analysis.approvals import (
+    ActionApprovalOutcome,
+    ActionApprovalRequest,
+    set_action_approval,
+)
 from buddy_api.analysis.contracts import (
     AnalysisResult,
     Model,
@@ -51,6 +56,11 @@ class PowerPointAnalysisResponseV2(Model):
 
 class ActionCorrectionResponse(Model):
     data: ActionCorrectionOutcome
+    request_id: str
+
+
+class ActionApprovalResponse(Model):
+    data: ActionApprovalOutcome
     request_id: str
 
 
@@ -156,6 +166,44 @@ def analysis_router() -> APIRouter:
     zoom_router = APIRouter(
         prefix="/api/v2/analyses", tags=["analysis"], responses=router.responses
     )
+
+    @zoom_router.post(
+        "/{identifier}/actions/{instance_id}/manual-approval",
+        response_model=ActionApprovalResponse,
+    )
+    async def manual_approval(
+        identifier: UUID,
+        instance_id: str,
+        body: ActionApprovalRequest,
+        request: Request,
+        response: Response,
+        principal: Annotated[Principal, Depends(authenticated)],
+        idempotency_key: Annotated[UUID, Header(alias="Idempotency-Key")],
+    ) -> ActionApprovalResponse:
+        """Manually approve or revoke an action without changing its validation result."""
+        response.headers["Cache-Control"] = "no-store"
+        if len(request.headers.getlist("idempotency-key")) != 1:
+            raise HTTPException(422, "Send one Idempotency-Key header.")
+        if not instance_id or len(instance_id) > 128 or not instance_id.strip():
+            raise HTTPException(422, "Invalid action identifier.")
+        try:
+            async with request.app.state.database.sessions() as session, session.begin():
+                await owned_resource(session, principal, ResourceKind.ANALYSES, identifier)
+                outcome = await set_action_approval(
+                    session,
+                    owner_id=principal.id,
+                    analysis_id=identifier,
+                    instance_id=instance_id,
+                    request_id=idempotency_key,
+                    inputs=body,
+                )
+                return ActionApprovalResponse(data=outcome, request_id=request.state.request_id)
+        except PersistenceConflict as exc:
+            raise HTTPException(409, str(exc)) from None
+        except RecordNotFound:
+            raise HTTPException(404) from None
+        except (PersistenceError, SQLAlchemyError, OSError, TimeoutError):
+            raise HTTPException(503) from None
 
     @zoom_router.get("/pdf/by-deck/{deck_id}", response_model=PDFAnalysisResponseV2)
     async def pdf_for_deck_v2(

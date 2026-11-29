@@ -105,6 +105,12 @@ class CorrectedAnalysis:
 
 
 @dataclass(frozen=True)
+class ManualApprovalResult:
+    analysis: ReviewAnalysis
+    approved: bool
+
+
+@dataclass(frozen=True)
 class ReviewQABatch:
     counts: Counter[str]
     total: int
@@ -216,6 +222,8 @@ class PagePreview(QWidget):
 
 
 def _action_status(action: ReviewAction, source_format: str) -> str:
+    if action.manual_approved:
+        return "Manually approved"
     if source_format == "pptx":
         if action.usable:
             return "Ready"
@@ -945,6 +953,36 @@ class ReviewWidget(Page):
 
         self.runner.submit(work)
 
+    def _set_manual_approval(self, action: ReviewAction, *, approve: bool) -> None:
+        if self.runner.busy or self.analysis is None:
+            return
+        access = self.token()
+        if not access:
+            return
+        analysis = self.analysis
+        service = ReviewService(self.config, access)
+        self.request_generation = self.generation
+        self.pending_operation = "manual_approval"
+        self.notice.setText(
+            "Approving this action for presentations…" if approve else "Removing manual approval…"
+        )
+        self.activity_changed.emit(True)
+
+        def work() -> ManualApprovalResult | LibraryAccessExpired:
+            try:
+                updated = service.set_manual_approval(analysis, action, approve=approve)
+                return ManualApprovalResult(updated, approve)
+            except LibraryAccessExpired as exc:
+                return exc
+
+        self.runner.submit(work)
+
+    def toggle_manual_approval(self, row: int) -> None:
+        if not 0 <= row < len(self.action_rows):
+            return
+        action = self.action_rows[row]
+        self._set_manual_approval(action, approve=not action.manual_approved)
+
     def save_action_region(self) -> None:
         if not 0 <= self.action_table.currentRow() < len(self.action_rows):
             return
@@ -1319,6 +1357,14 @@ class ReviewWidget(Page):
                     "The corrected action remains gated until validation; existing sessions "
                     "are unchanged."
                 )
+        elif isinstance(result, ManualApprovalResult):
+            self.analysis = result.analysis
+            self._display_page()
+            self.notice.setText(
+                "Action manually approved and available in Present."
+                if result.approved
+                else "Manual approval removed; automatic validation status is unchanged."
+            )
         elif isinstance(result, LoadedReview):
             self.analysis = result.analysis
             self.pdf_content = result.pdf_content
@@ -1442,6 +1488,9 @@ class ReviewWidget(Page):
             self.notice.setText("Could not save the correction: " + message)
             self.save_correction.setEnabled(True)
             self.disable_action.setEnabled(True)
+            return
+        if operation == "manual_approval":
+            self.notice.setText("Could not change action approval: " + message)
             return
         if operation == "page":
             self.notice.setText("Page could not be rendered: " + message)
@@ -1682,15 +1731,50 @@ class ReviewWidget(Page):
                 if column == 0:
                     item.setData(Qt.ItemDataRole.UserRole, index)
                 self.action_table.setItem(index, column, item)
+            controls = QWidget()
+            controls_layout = QHBoxLayout(controls)
+            controls_layout.setContentsMargins(4, 2, 4, 2)
+            controls_layout.setSpacing(6)
+            if action.manual_approved:
+                approval_button = QPushButton("Remove approval")
+                approval_button.setToolTip(
+                    "Remove your manual approval. The automatic validation result is unchanged."
+                )
+            elif action.usable:
+                approval_button = QPushButton("Ready")
+                approval_button.setEnabled(False)
+                approval_button.setToolTip("This action passed automatic validation.")
+            else:
+                approval_button = QPushButton("Validate")
+                approval_button.setToolTip(
+                    "Manually approve this action for use in Present, even if automatic checks "
+                    "rejected or could not verify it."
+                )
+            approval_button.setObjectName("manualActionApprovalButton")
+            approval_button.setMinimumWidth(118)
+            approval_button.setAccessibleName(
+                f"{'Remove manual approval for' if action.manual_approved else 'Validate'} "
+                f"action {index + 1}"
+            )
+            approval_button.clicked.connect(
+                lambda _checked=False, row=index: self.toggle_manual_approval(row)
+            )
+            controls_layout.addWidget(approval_button)
             detail_button = QPushButton("Details")
             detail_button.setObjectName("actionDetailsButton")
             detail_button.setMinimumWidth(100)
-            self.action_table.setColumnWidth(3, max(120, detail_button.sizeHint().width() + 12))
+            self.action_table.setColumnWidth(
+                3,
+                max(
+                    250, approval_button.sizeHint().width() + detail_button.sizeHint().width() + 28
+                ),
+            )
             detail_button.setAccessibleName(f"Details for action {index + 1}")
             detail_button.clicked.connect(
                 lambda _checked=False, row=index: self.show_action_details(row)
             )
-            self.action_table.setCellWidget(index, 3, detail_button)
+            controls_layout.addWidget(detail_button)
+            self.action_table.setCellWidget(index, 3, controls)
             self.action_table.setRowHeight(index, 64)
         if self.action_rows:
             self.action_table.selectRow(
@@ -1802,6 +1886,8 @@ class ReviewWidget(Page):
             f"Target: slide {self.page_index + 1} ({slide_id})",
             f"Region ({units}): x={x:g}, y={y:g}, width={width:g}, height={height:g}",
             f"Status: {status} · {'usable' if action.usable else 'not usable'}",
+            f"Automatic validation: {action.state} · semantic verification "
+            f"{'passed' if action.semantic_verified else 'not passed'}",
             f"Validation kind: {action.validation_kind}",
             "Correction: geometry adjusted and revalidated"
             if action.corrected

@@ -100,6 +100,23 @@ def test_review_parser_reads_versioned_summary_and_actions():
     action = result.slides[0].actions[0]
     assert action.region == (10, 20, 30, 40)
     assert action.state == "candidate" and not action.usable
+    assert review_widget._action_status(action, "pdf") == "candidate"
+
+
+def test_review_parser_keeps_manual_approval_separate_from_validation():
+    deck_id, payload = analysis_payload()
+    action = payload["data"]["slides"][0]["actions"][0]
+    action.update(manual_approved=True, usable=True)
+    result = parse_analysis(payload, deck_id)
+    parsed = result.slides[0].actions[0]
+    assert parsed.manual_approved and parsed.usable
+    assert parsed.state == "candidate"
+    assert not parsed.semantic_verified and parsed.validation_id is None
+    assert review_widget._action_status(parsed, "pdf") == "Manually approved"
+
+    action["usable"] = False
+    with pytest.raises(ValueError):
+        parse_analysis(payload, deck_id)
 
 
 def test_review_parser_reports_action_capacity_without_changing_analysis_hash_inputs():
@@ -234,6 +251,7 @@ def test_review_widget_loads_read_only_saved_page_and_clears_on_signout(
     assert "Overall summary" in review.summary.text()
     assert "Slide summary" in review.slide_summary.text()
     assert review.action_table.rowCount() == 1
+    assert any(button.text() == "Validate" for button in review.findChildren(QPushButton))
     assert "not usable" in review.action_detail.toPlainText()
     assert not any("execute" in child.text().lower() for child in review.findChildren(QPushButton))
     window.account.account_id = "test-owner"

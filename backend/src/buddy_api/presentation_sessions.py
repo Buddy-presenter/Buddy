@@ -18,6 +18,7 @@ from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
 from buddy_api.persistence.errors import PersistenceConflict
 from buddy_api.persistence.models import (
+    ActionApproval,
     ActionValidation,
     AnalysisSlide,
     AnalysisVersion,
@@ -248,6 +249,22 @@ async def validate_action(
     )
     if action is None:
         raise HTTPException(422, "The action does not belong to this session analysis.")
+    approval = await db.scalar(
+        select(ActionApproval)
+        .where(
+            ActionApproval.action_id == action.id,
+            ActionApproval.analysis_id == analysis.id,
+            ActionApproval.owner_id == owner_id,
+        )
+        .order_by(ActionApproval.sequence.desc(), ActionApproval.id.desc())
+        .limit(1)
+    )
+    if (
+        approval is not None
+        and approval.operation == "approve"
+        and approval.action_sha256 == action.content_sha256
+    ):
+        return
     latest = await db.scalar(
         select(ActionValidation)
         .where(ActionValidation.action_id == action.id)
