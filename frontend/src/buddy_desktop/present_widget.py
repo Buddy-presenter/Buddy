@@ -383,6 +383,7 @@ class PresentWidget(Page):
         self._powerpoint_verification.setInterval(5000)
         self._powerpoint_verification.timeout.connect(self._powerpoint_verification_expired)
         self.surface = SelectionSurface()
+        self.surface.pen_highlights = True  # Animated pen stroke while presenting (#270).
         self.executor = SlideExecutor(self.surface)
         self.executor.completed.connect(self._completed)
         self.executor.idle.connect(self._refresh)

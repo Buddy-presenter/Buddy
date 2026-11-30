@@ -39,7 +39,9 @@ def test_generated_highlight_uses_exact_text_bounds_and_unicode_offsets():
         SimpleNamespace(Shapes=shapes), action, lambda: None
     )
     assert calls == [(len(text[: text.index("12%")].encode("utf-16-le")) // 2 + 1, 3)]
-    assert shapes.items[-1].args == (1, 117.0, 218.0, 41.0, 22.0)
+    # Pen stroke (#270): a rounded nib inset from the text bounds, swept to the full width.
+    assert shapes.items[-1].args == (5, 117.0, 219.76, 1, 18.48)
+    assert shapes.items[-1].Width == 41.0
     assert shapes.items[0].TextFrame.TextRange.Text == text
     from dataclasses import replace
 
@@ -802,7 +804,8 @@ def test_managed_line_and_highlight_shapes_erase_without_stale_ink(control_autom
     assert slide.Shapes.Count == 2
     highlight = slide.Shapes.Item(2)
     assert highlight.kind == "shape"
-    assert highlight.args == (1, 20, 30, 40, 50)
+    assert highlight.args == (5, 20, 34.0, 1, 42.0)
+    assert highlight.Width == 40
     assert highlight.Fill.ForeColor.RGB == 0x202020
     assert highlight.Fill.Transparency == 0.62
     for kind in ("erase_drawing", "reset_view"):

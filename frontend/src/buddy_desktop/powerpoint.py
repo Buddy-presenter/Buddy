@@ -7,6 +7,7 @@ its canonical source path and is revalidated before Buddy reports it as connecte
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import math
 import re
@@ -197,6 +198,79 @@ class PowerPointAutomation:
         raise PowerPointError("The source object is no longer available on this slide.")
 
     @classmethod
+    def _pen_lines(cls, text_range: Any, region: Region) -> list[Region]:
+        """Exact bounds of each text line PowerPoint laid out inside the highlight."""
+        if text_range is None:
+            return []
+        lines: list[Region] = []
+        try:
+            for index in range(1, int(text_range.Lines().Count) + 1):
+                line = text_range.Lines(index)
+                x, y, width, height = map(
+                    float, (line.BoundLeft, line.BoundTop, line.BoundWidth, line.BoundHeight)
+                )
+                if all(math.isfinite(v) for v in (x, y, width, height)) and width > 0:
+                    left, top = max(region.x, x - 3), max(region.y, y - 1)
+                    right = min(region.x + region.width, x + width + 3)
+                    bottom = min(region.y + region.height, y + height + 1)
+                    if right > left and bottom > top:
+                        lines.append(Region(left, top, right - left, bottom - top))
+        except Exception:
+            return []
+        return lines
+
+    @classmethod
+    def _draw_pen_highlight(
+        cls,
+        shapes: Any,
+        action: PowerPointAction,
+        region: Region,
+        text_range: Any,
+        validate_target: Callable[[], Any],
+        created: list[Any],
+    ) -> list[str]:
+        """Sweep a marker stroke across each line, inside PowerPoint itself (#270).
+
+        The strokes are ordinary slide shapes, so audiences see them even when only the
+        PowerPoint window is shared. They grow left to right, then rest at the decided region.
+        """
+        import time
+
+        from buddy_desktop.action_motion import PEN_DURATION_MS, PenBand, line_bands
+
+        # Text gets one stroke per measured line; a free area (picture, chart) gets one stroke.
+        bands = line_bands(cls._pen_lines(text_range, region)) or (PenBand(region, 0.0, 1.0),)
+        strokes: list[tuple[Any, float]] = []
+        names: list[str] = []
+        for band in bands:
+            validate_target()
+            area = band.region
+            inset = area.height * 0.08
+            shape = shapes.AddShape(5, area.x, area.y + inset, 1, area.height - 2 * inset)
+            created.append(shape)
+            with contextlib.suppress(Exception):
+                shape.Adjustments.Item(1, 0.5)  # Rounded nib ends.
+            names.append(
+                cls._configure_box(
+                    shape, action.color, filled=True, transparency=action.fill_transparency
+                )
+            )
+            strokes.append((shape, area.width))
+            # Like real ink: the stroke sits just under the text it marks, above everything
+            # else, so the words stay fully dark instead of being tinted.
+            with contextlib.suppress(Exception):
+                source = text_range.Parent.Parent
+                while shape.ZOrderPosition > source.ZOrderPosition:
+                    shape.ZOrder(3)  # msoSendBackward
+        frames = 14
+        for frame in range(1, frames + 1):
+            moment = frame / frames
+            for (shape, width), band in zip(strokes, bands, strict=True):
+                shape.Width = max(1.0, width * band.progress(moment))
+            time.sleep(PEN_DURATION_MS / 1000 / frames)
+        return names
+
+    @classmethod
     def _create_annotation_shapes(
         cls,
         slide: Any,
@@ -207,6 +281,7 @@ class PowerPointAutomation:
         shapes = slide.Shapes
         r = action.region
         points = action.points
+        text_range: Any = None
         if action.source_shape_id is not None:
             source = cls._source_shape(shapes, action.source_shape_id)
             if r is None:
@@ -227,6 +302,7 @@ class PowerPointAutomation:
                     offset = len(text[:text_start].encode("utf-16-le")) // 2
                     length = len(action.target_text.encode("utf-16-le")) // 2
                     tr = tr.Characters(offset + 1, length)
+                text_range = tr
                 x, y, width, height = map(
                     float, (tr.BoundLeft, tr.BoundTop, tr.BoundWidth, tr.BoundHeight)
                 )
@@ -318,7 +394,11 @@ class PowerPointAutomation:
                         transparency=action.fill_transparency,
                     )
                 )
-            elif action.kind in {"highlight_region", "filled_rectangle"} and r is not None:
+            elif action.kind == "highlight_region" and r is not None:
+                names.extend(
+                    cls._draw_pen_highlight(shapes, action, r, text_range, validate_target, created)
+                )
+            elif action.kind == "filled_rectangle" and r is not None:
                 validate_target()
                 shape = shapes.AddShape(1, r.x, r.y, r.width, r.height)
                 created.append(shape)

@@ -2,11 +2,22 @@
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QPointF, QRectF, QThread
-from PySide6.QtGui import QColor, QImage, QPainter, QPaintEvent
+from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QThread, QVariantAnimation
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPaintEvent, QPolygonF
 from PySide6.QtWidgets import QWidget
 
+from buddy_desktop.action_motion import (
+    PEN_DURATION_MS,
+    PenBand,
+    pen_bands,
+    seed_for,
+    stroke_outline,
+    trimmed,
+)
 from buddy_desktop.slide_contract import Region, Slide
+
+# Highlighter yellow, multiplied onto the slide so text under the stroke stays crisp.
+PEN_COLOR = QColor(255, 225, 77, 200)
 
 
 @dataclass(frozen=True)
@@ -50,7 +61,27 @@ class SlideSurface(QWidget):
         self._slide: Slide | None = None
         self._region: Region | None = None
         self._highlight: Region | None = None
+        # Live presenting draws highlights as an animated pen stroke (#270). Validation and
+        # preflight keep the classic translucent box their pixel checks expect.
+        self.pen_highlights = False
+        self._pen_progress = 1.0
+        self._pen_bands: tuple[PenBand, ...] = ()
+        self._pen = QVariantAnimation(self)
+        self._pen.setStartValue(0.0)
+        self._pen.setEndValue(1.0)
+        self._pen.setDuration(PEN_DURATION_MS)
+        self._pen.setEasingCurve(QEasingCurve.Type.Linear)  # Each stroke eases on its own.
+        self._pen.valueChanged.connect(self._pen_frame)
         self.setAutoFillBackground(False)
+
+    def _pen_frame(self, value: object) -> None:
+        self._pen_progress = float(value)  # type: ignore[arg-type]
+        self.update()
+
+    def _finish_pen(self) -> None:
+        """Any new action ends a running stroke in its final state."""
+        self._pen.stop()
+        self._pen_progress = 1.0
 
     def check_thread(self) -> None:
         if QThread.currentThread() != self.thread():
@@ -70,6 +101,7 @@ class SlideSurface(QWidget):
 
     def commit(self, slide: Slide, image: QImage, region: Region) -> None:
         self.check_thread()
+        self._finish_pen()
         self._slide, self._image, self._region = slide, image, region
         self._highlight = None
         self.setAccessibleDescription(f"Slide {slide.slide_id}")
@@ -78,23 +110,33 @@ class SlideSurface(QWidget):
     def reset(self) -> None:
         self.check_thread()
         if self._slide is not None:
+            self._finish_pen()
             self._region = self._slide.full
             self._highlight = None
             self.update()
 
     def clear(self) -> None:
         self.check_thread()
+        self._finish_pen()
         self._image = QImage()
         self._slide = self._region = self._highlight = None
         self.update()
 
     def set_highlight(self, region: Region) -> None:
         self.check_thread()
+        self._finish_pen()
         self._highlight = region
+        if self.pen_highlights and self._slide is not None:
+            self._pen_bands = tuple(
+                self._ink_trimmed(band) for band in pen_bands(region, self._slide.height)
+            )
+            self._pen_progress = 0.0
+            self._pen.start()
         self.update()
 
     def set_region(self, region: Region) -> None:
         self.check_thread()
+        self._finish_pen()
         self._region = region
         self.update()
 
@@ -113,10 +155,49 @@ class SlideSurface(QWidget):
         painter.translate(mapping.offset_x, mapping.offset_y)
         painter.scale(mapping.scale, mapping.scale)
         painter.drawImage(QRectF(0, 0, self._slide.width, self._slide.height), self._image)
-        if self._highlight is not None:
+        if self._highlight is not None and self.pen_highlights:
+            self._paint_pen(painter, self._highlight)
+        elif self._highlight is not None:
             highlight = self._highlight
             color = QColor("#FFEB3B")
             color.setAlpha(90)
             painter.fillRect(
                 QRectF(highlight.x, highlight.y, highlight.width, highlight.height), color
             )
+
+    def _paint_pen(self, painter: QPainter, highlight: Region) -> None:
+        assert self._slide is not None
+        seed = seed_for(highlight)
+        path = QPainterPath()
+        for index, band in enumerate(self._pen_bands):
+            outline = stroke_outline(band.region, band.progress(self._pen_progress), seed + index)
+            if outline:
+                path.addPolygon(QPolygonF([QPointF(x, y) for x, y in outline]))
+                path.closeSubpath()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Multiply)
+        painter.fillPath(path, PEN_COLOR)
+
+    def _ink_trimmed(self, band: PenBand) -> PenBand:
+        """Shorten a stroke to the text on its line, sampling the slide raster sparsely."""
+        if self._slide is None or self._image.isNull():
+            return band
+        sx = self._image.width() / self._slide.width
+        sy = self._image.height() / self._slide.height
+        r = band.region
+        x0, x1 = max(0, int(r.x * sx)), min(self._image.width() - 1, int((r.x + r.width) * sx))
+        rows = [int((r.y + r.height * f) * sy) for f in (0.3, 0.45, 0.6, 0.75)]
+        rows = [y for y in rows if 0 <= y < self._image.height()]
+        if not rows or x1 <= x0:
+            return band
+        background = self._image.pixelColor(x0, rows[0]).lightness()
+        step = max(1, (x1 - x0) // 400)
+        inked = [
+            x
+            for x in range(x0, x1 + 1, step)
+            if any(abs(self._image.pixelColor(x, y).lightness() - background) > 60 for y in rows)
+        ]
+        if not inked:
+            return band
+        pad = r.height * 0.4
+        return trimmed(band, inked[0] / sx - pad, inked[-1] / sx + pad)
