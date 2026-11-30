@@ -266,6 +266,10 @@ class AgentProposal(Model):
         return self
 
 
+MAX_DECISIONS_PER_USER = 2  # Matches the desktop's DECISION_CAPACITY (#270).
+MAX_DECISIONS_IN_FLIGHT = 32  # Whole API replica; was 16 single-flight users.
+
+
 @dataclass(frozen=True)
 class AgentInput:
     analysis: AnalysisResult | PowerPointAnalysisResult
@@ -644,8 +648,9 @@ def decision_passage(
         passage["web_search"] = True
         if getattr(values, "search_panel_open", False):
             passage["search_panel_open"] = True
-    if values.provisional:
-        passage["latest_segment_status"] = "provisional stable prefix; speech is ongoing"
+    # Unfinished speech is sent as it is, with no note that the sentence is unfinished (#270).
+    # That note made Jev wait for the sentence to end, so mid-sentence commands ("We go to the next
+    # slide, where...") were never acted on, while it hardly prevented early actions.
     return passage
 
 
@@ -713,7 +718,9 @@ class AgentRuntime:
         self.settings, self.provider = settings, provider
         # Deciders a presenter may pick in the desktop app (#245); others use the default.
         self.choices = dict(choices or {})
-        self.active: set[UUID] = set()
+        # Decisions in flight per user. Two are allowed so a new check need not wait for a
+        # slow answer (#270); the desktop keeps only the newest answer.
+        self.active: dict[UUID, int] = {}
 
     def provider_for(self, choice: str | None) -> DecisionProvider:
         # Jev-only mode has no other decider: an older app that still asks for Cohere
@@ -977,9 +984,13 @@ def agent_router() -> APIRouter:
                 selection = None
                 if runtime is not None:
                     begin_phase("admission")
-                    if principal.id in runtime.active or len(runtime.active) >= 16:
+                    in_flight = runtime.active.get(principal.id, 0)
+                    if (
+                        in_flight >= MAX_DECISIONS_PER_USER
+                        or sum(runtime.active.values()) >= MAX_DECISIONS_IN_FLIGHT
+                    ):
                         raise AgentFailure("busy")
-                    runtime.active.add(principal.id)
+                    runtime.active[principal.id] = in_flight + 1
                     admitted = True
                     finish_phase()
                     intent = navigation_intent(values.latest_utterance)
@@ -1169,7 +1180,11 @@ def agent_router() -> APIRouter:
             if phase not in phase_timings_ms:
                 finish_phase()
             if admitted and runtime is not None:
-                runtime.active.discard(principal.id)
+                remaining = runtime.active.get(principal.id, 1) - 1
+                if remaining > 0:
+                    runtime.active[principal.id] = remaining
+                else:
+                    runtime.active.pop(principal.id, None)
             DECISION_TRACE.reset(trace_token)
         proposal_values: dict[str, object] = {
             "protocol": "presentation-agent.v1",

@@ -61,11 +61,15 @@ Buddy decides while the presenter is still talking. It does not wait for a pause
 
 - **When Buddy asks:** while a sentence is still being recognised, Buddy re-checks it every time about two new words have stabilised (`PARTIAL_GROWTH_CHARS`, 10 characters). It used to stop after three checks per sentence until the recogniser closed the sentence on a pause. `MAX_PARTIAL_CHECKS` (60) only bounds one very long, unbroken utterance.
 - **What Jev sees:** unchanged. Each check sends the full recent context: finished speech up to about 4,000 characters, plus the stable part of the sentence in progress. Only *how often* Buddy asks changed.
-- **Two checks in flight:** a new check can start while an earlier one is still waiting (`DECISION_CAPACITY` = 2), so a slow answer never blocks newer speech.
+- **Two checks in flight:** a new check can start while an earlier one is still waiting (`DECISION_CAPACITY` = 2), so a slow answer never blocks newer speech. The server admits two decisions per user at once (`MAX_DECISIONS_PER_USER`) and 32 per API replica. Before this it admitted one per user and refused the second as `busy`.
   - The newest answer wins: once a newer answer has been delivered, an older one that arrives late is dropped.
   - An older "no action" answer is dropped while a newer check is still running.
   - Identical actions are still blocked by the policy, so more checks do not mean repeated actions.
 - **Nothing is refused for being busy:** an answer that arrives while the previous action is still running (its animation included), or while state is saving to the server, waits and runs right after, if the speech it came from has not changed. A reset never waits for a save at all, like slide navigation.
+
+- **No "speech is ongoing" note:** unfinished speech used to reach Jev with a note that the sentence was still being spoken. Jev then waited for the end, so commands followed by a comma or more words ("We go to the next slide, where…") were answered with *stay*. The note has been removed.
+  - Real Jev, Team Update slide: "next slide" phrasings went from 3/8 to 7/8 acted on.
+  - On 8 half-sentences whose unheard ending cancels the action, the note blocked 4 and its removal blocks 3. The extra case is the question "Should we go to the next slide…". The others ("We'll…", "In a moment…", "I was going to…") acted either way. Evidence: `build/evaluations/16-continuous-listening/probe_jev.py` (local).
 
 On a simulation of 20 run-on sentences with a command in the middle, at a normal speaking pace and with 0.8 s Jev answers, the old rules checked **0 of 20** commands before the sentence ended: their three checks were all spent before the command was spoken.
 
