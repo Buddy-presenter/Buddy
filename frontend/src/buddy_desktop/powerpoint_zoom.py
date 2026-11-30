@@ -109,7 +109,8 @@ class WindowsPowerPointZoom:
             raise PowerPointError("Release the mouse buttons and modifier keys, then try zoom.")
         if not self.gui.IsWindow(hwnd) or self.gui.IsIconic(hwnd):
             raise PowerPointError("Restore the PowerPoint slideshow before zooming.")
-        self.magnifier.release()
+        # An existing zoom of ours is kept: the magnifier glides from it to the new area, as
+        # PDF mode does, instead of snapping back to the full slide first (#270).
         self.focus(info)
         self._guard(info, validate)
         with self._physical_pixels():

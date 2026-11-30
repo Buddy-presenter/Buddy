@@ -164,16 +164,33 @@ class MagnifierSession:
         on_step: Any = None,
     ) -> None:
         with self.lock:
-            self.release()
-            if not self.mag.MagInitialize():
-                raise PowerPointError("Windows magnification is unavailable.")
-            self.initialized = True
+            start = ZoomPlan(1.0, 0, 0)
+            current = self.owned
             try:
-                existing = self._get()
-                if abs(existing.scale - 1.0) > 0.001:
-                    raise PowerPointError(
-                        "Another screen magnifier is active. Close it before zooming."
-                    )
+                ours = (
+                    current is not None
+                    and self.initialized
+                    and self._matches(self._get(), current)
+                    and screen is not None
+                    and screen == self.screen
+                )
+            except PowerPointError:
+                ours = False
+            if ours and current is not None:
+                start = current  # Glide on from our own zoom, as PDF mode does.
+                self.generation += 1  # Retire the previous zoom's focus watcher.
+            else:
+                self.release()
+                if not self.mag.MagInitialize():
+                    raise PowerPointError("Windows magnification is unavailable.")
+                self.initialized = True
+            try:
+                if not ours:
+                    existing = self._get()
+                    if abs(existing.scale - 1.0) > 0.001:
+                        raise PowerPointError(
+                            "Another screen magnifier is active. Close it before zooming."
+                        )
                 self.screen = screen
                 if screen is not None:
                     from buddy_desktop.action_motion import ZOOM_MS
@@ -181,7 +198,7 @@ class MagnifierSession:
                     self.owned = plan  # Owned from the first step, so cleanup always resets.
                     self.gliding = True
                     try:
-                        self._glide(ZoomPlan(1.0, 0, 0), plan, ZOOM_MS, on_step)
+                        self._glide(start, plan, ZOOM_MS, on_step)
                     finally:
                         if on_step is not None:
                             with contextlib.suppress(Exception):

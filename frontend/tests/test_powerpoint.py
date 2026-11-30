@@ -1133,3 +1133,22 @@ def test_failed_preview_removes_export_workspace(control_automation):
     with pytest.raises(PowerPointError, match="export the slide preview"):
         service.preview(info)
     assert not exports[0].parent.exists()
+
+
+def test_live_highlight_rules_match_pdf_mode(control_automation, monkeypatch):
+    """#270: one Buddy highlight at a time, and changing slide clears it (as in PDF mode),
+    while the presenter's own drawings stay."""
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+    service, file, _, app, _, window = control_automation
+    info = service.status(file)
+    slide = app.presentation.Slides.Item(1)
+    service.execute(PowerPointAction("draw_line", info, points=((10, 20), (900, 500))))
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 30, 40, 50)))
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 90, 40, 50)))
+    kinds = [slide.Shapes.Item(i).kind for i in range(1, slide.Shapes.Count + 1)]
+    assert kinds == ["line", "shape"]  # The second highlight replaced the first.
+    assert slide.Shapes.Item(2).args[2] > 90  # ...and it is the new one.
+    if info.slide_count > 1:
+        service.execute(PowerPointAction("next_slide", info))
+        kinds = [slide.Shapes.Item(i).kind for i in range(1, slide.Shapes.Count + 1)]
+        assert kinds == ["line"]  # Leaving the slide cleared Buddy's highlight only.

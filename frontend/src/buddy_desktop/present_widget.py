@@ -116,6 +116,10 @@ from buddy_desktop.voice_commands import (
 
 logger = logging.getLogger(__name__)
 NAVIGATION_TOOLS = {"next_slide", "previous_slide", "go_to_slide"}
+# Actions that never depend on a pending session save, so they run while one is in flight.
+# A reset ("remove the highlight", "zoom out") was blocked for seconds after every highlight
+# or zoom while its state saved to the server, and the presenter's request was dropped (#270).
+SYNC_INDEPENDENT_TOOLS = NAVIGATION_TOOLS | {"reset_view"}
 # Targets the desktop verifies itself before executing: slide moves against the loaded
 # deck and region actions against this session's saved, verified actions. The /agent
 # request that proposed them re-read the session and analysis moments earlier, so a
@@ -1539,7 +1543,9 @@ class PresentWidget(Page):
             self._drop_proposal(value, "stale_capture")
             return
         target_value = value.get("target")
-        navigation = isinstance(target_value, dict) and target_value.get("tool") in NAVIGATION_TOOLS
+        navigation = (
+            isinstance(target_value, dict) and target_value.get("tool") in SYNC_INDEPENDENT_TOOLS
+        )
         busy_reasons = []
         if self.powerpoint_runner.busy:
             busy_reasons.append("powerpoint_operation")
@@ -2038,7 +2044,9 @@ class PresentWidget(Page):
             return
         decision_session = replace(session, state=state)
         target_value = value.get("target")
-        navigation = isinstance(target_value, dict) and target_value.get("tool") in NAVIGATION_TOOLS
+        navigation = (
+            isinstance(target_value, dict) and target_value.get("tool") in SYNC_INDEPENDENT_TOOLS
+        )
         busy_reasons = []
         if self.executor.busy:
             busy_reasons.append("slide_executor")
@@ -2114,7 +2122,11 @@ class PresentWidget(Page):
         if reason != "accepted":
             self._log_policy_rejection(prediction, context, reason)
         self.policy_status.setText(
-            ("Moving to the selected slide…" if navigation else "Checking the selected action…")
+            (
+                "Moving to the selected slide…"
+                if prediction.target.tool in NAVIGATION_TOOLS
+                else "Checking the selected action…"
+            )
             if reason == "accepted"
             else self._policy_rejection_message(reason)
         )

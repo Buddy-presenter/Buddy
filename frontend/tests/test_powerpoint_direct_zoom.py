@@ -115,3 +115,16 @@ def test_zoom_out_reports_progress_so_the_glass_can_gather(monkeypatch):
     steps = []
     session.release(animate=True, on_step=steps.append)
     assert steps and steps == sorted(steps) and lib.current == ZoomPlan(1, 0, 0)
+
+
+def test_a_new_zoom_glides_on_from_the_current_one(monkeypatch):
+    """#270: as in PDF mode, zooming while zoomed never snaps back to the full slide."""
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    lib = FakeMagnifier()
+    gui = SimpleNamespace(IsWindow=lambda _: True, GetForegroundWindow=lambda: 42)
+    session = MagnifierSession(gui, lib)
+    session.apply(42, ZoomPlan(2, 480, 270), (1920, 1080))
+    lib.calls.clear()
+    session.apply(42, ZoomPlan(3, 640, 360), (1920, 1080))
+    assert ZoomPlan(1, 0, 0) not in lib.calls  # Never back to the full slide in between.
+    assert min(plan.scale for plan in lib.calls) >= 2 and lib.current == ZoomPlan(3, 640, 360)
