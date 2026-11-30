@@ -649,3 +649,27 @@ def test_v11_word_phrase_expression_formula_evidence_and_clear(player):
         assert pixels(capture(surface)) == pixels(
             historical_reference(root / case["capture"], surface)
         )
+
+
+def test_presenting_animations_never_delay_results_and_end_on_the_exact_view(player, qtbot):
+    """#270: with live-presenting animations on, the executor completes each action at once
+    (state is exact immediately) and the screen settles on the same pixels as before."""
+    surface, executor, wait, _ = player
+    zoom = Region(**ZOOM)
+    assert wait(executor.dispatch(action("zoom_region", region=ZOOM))).status == "completed"
+    still = capture(surface)  # Reference: the non-animated zoom.
+    assert wait(executor.dispatch(action("reset_view"))).status == "completed"
+
+    surface.pen_highlights = surface.animate_zoom = True
+    assert wait(executor.dispatch(action("zoom_region", region=ZOOM))).status == "completed"
+    assert surface.region == zoom and surface._display is not None  # Exact now, moving on screen.
+    qtbot.waitUntil(lambda: surface._display is None, timeout=3000)
+    assert capture(surface) == still  # Settles exactly where the instant zoom would be.
+
+    assert wait(executor.dispatch(highlight(MARK))).status == "completed"
+    assert surface.highlight == Region(**MARK)
+    assert wait(executor.dispatch(action("reset_view"))).status == "completed"
+    assert surface.highlight is None and surface.region == surface.slide.full
+    assert surface._fading and surface._lens is not None  # Fades out; glass on the area left.
+    assert wait(executor.dispatch(action("next_slide"))).status == "completed"
+    assert surface._display is None and not surface._fading  # A new slide is instant.
