@@ -806,8 +806,8 @@ def test_managed_line_and_highlight_shapes_erase_without_stale_ink(control_autom
     assert highlight.kind == "shape"
     assert highlight.args == (5, 20, 34.0, 1, 42.0)
     assert highlight.Width == 40
-    assert highlight.Fill.ForeColor.RGB == 0x202020
-    assert highlight.Fill.Transparency == 0.62
+    assert highlight.Fill.ForeColor.RGB == 0x3D84F5  # Buddy orange #F5843D, as BGR.
+    assert highlight.Fill.Transparency == pytest.approx(0.45)
     for kind in ("erase_drawing", "reset_view"):
         assert service.execute(PowerPointAction(kind, info)).info.slide_index == 1
         assert slide.Shapes.Count == 0

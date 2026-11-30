@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QWidget
 
 from buddy_desktop.action_motion import (
     PEN_DURATION_MS,
+    PEN_OPACITY,
+    PEN_RGB,
     PenBand,
     pen_bands,
     seed_for,
@@ -16,8 +18,8 @@ from buddy_desktop.action_motion import (
 )
 from buddy_desktop.slide_contract import Region, Slide
 
-# Highlighter yellow, multiplied onto the slide so text under the stroke stays crisp.
-PEN_COLOR = QColor(255, 225, 77, 200)
+# Buddy orange, multiplied onto the slide so text under the stroke stays crisp.
+PEN_COLOR = QColor(*PEN_RGB, round(255 * PEN_OPACITY))
 
 
 @dataclass(frozen=True)

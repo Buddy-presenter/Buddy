@@ -236,7 +236,13 @@ class PowerPointAutomation:
         """
         import time
 
-        from buddy_desktop.action_motion import PEN_DURATION_MS, PenBand, line_bands
+        from buddy_desktop.action_motion import (
+            PEN_DURATION_MS,
+            PEN_OPACITY,
+            PEN_RGB,
+            PenBand,
+            line_bands,
+        )
 
         # Text gets one stroke per measured line; a free area (picture, chart) gets one stroke.
         bands = line_bands(cls._pen_lines(text_range, region)) or (PenBand(region, 0.0, 1.0),)
@@ -250,9 +256,10 @@ class PowerPointAutomation:
             created.append(shape)
             with contextlib.suppress(Exception):
                 shape.Adjustments.Item(1, 0.5)  # Rounded nib ends.
+            red, green, blue = PEN_RGB
             names.append(
-                cls._configure_box(
-                    shape, action.color, filled=True, transparency=action.fill_transparency
+                cls._configure_box(  # PowerPoint colors are BGR integers.
+                    shape, red | green << 8 | blue << 16, filled=True, transparency=1 - PEN_OPACITY
                 )
             )
             strokes.append((shape, area.width))

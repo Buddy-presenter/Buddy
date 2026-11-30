@@ -15,6 +15,11 @@ PEN_DURATION_MS = 420
 # Fraction of the slide height treated as one line of body text when lines are unknown.
 _LINE_FRACTION = 0.055
 MAX_PEN_LINES = 6
+# Buddy orange (#F5843D, the middle of the brand's warm ramp), identical in both modes.
+PEN_RGB = (245, 132, 61)
+# How strongly the ink covers the slide. Over a white slide both modes give the same tint:
+# PDF multiplies at this opacity, PowerPoint uses (1 - PEN_OPACITY) shape transparency.
+PEN_OPACITY = 0.55
 
 
 def ease_out(t: float) -> float:
