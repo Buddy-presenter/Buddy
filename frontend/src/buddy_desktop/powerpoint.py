@@ -61,6 +61,7 @@ class PowerPointAutomation:
         # are cleared when Buddy changes slide; presenter drawings are kept (#270).
         self._highlight_names: dict[tuple[str, int, int, float, float], list[str]] = {}
         self._zoom_region: Region | None = None
+        self._zoom_slide_key: tuple[str, int, int, float, float] | None = None
 
     _MANAGED_ANNOTATION_PREFIX = "BuddyAnnotation_"
 
@@ -852,7 +853,53 @@ class PowerPointAutomation:
             raise PowerPointError(
                 "More than one slideshow is using that file. Disconnect and select one explicitly."
             )
-        return matches[0] if matches else None
+        if not matches:
+            return None
+        with suppress(Exception):  # Clean-up never blocks or fails the status check.
+            self._sweep_left_slides(matches[0])
+        return matches[0]
+
+    def _sweep_left_slides(self, current: PresentationInfo) -> None:
+        """However the slide changed (clicker, keyboard, mouse or Buddy), the slide on screen
+        is a clean view in Buddy's state, as in PDF mode, so Buddy's highlight and zoom on a
+        slide that is no longer shown are cleared (#270). Presenter drawings stay."""
+        stale = [
+            key
+            for key in self._highlight_names
+            if key[:2] == current.slide_key[:2] and key != current.slide_key
+        ]
+        zoom_left = (
+            self._zoom_slide_key is not None
+            and self._zoom_slide_key[:2] == current.slide_key[:2]
+            and self._zoom_slide_key != current.slide_key
+        )
+        if zoom_left:
+            self.release_zoom()  # Instant, as a slide change is in PDF mode.
+            self._zoom_window_id = None
+            self._zoom_slide_key = None
+        if not stale:
+            return
+        pythoncom, client = self._start_com()
+        try:
+            application = client.Dispatch("PowerPoint.Application")
+            windows = application.SlideShowWindows
+            window = next(
+                windows.Item(i)
+                for i in range(1, windows.Count + 1)
+                if canonical_path(str(windows.Item(i).Presentation.FullName)) == current.identity
+            )
+            for key in stale:
+                names = self._highlight_names.pop(key, [])
+                slide = window.Presentation.Slides.FindBySlideID(key[2])
+                remaining = self._delete_named_shapes(slide, names, fade=False)
+                gone = set(names) - set(remaining)
+                groups = self._annotation_groups.get(key, [])
+                groups[:] = [[name for name in group if name not in gone] for group in groups]
+                groups[:] = [group for group in groups if group]
+                if remaining:
+                    self._highlight_names[key] = remaining
+        finally:
+            self._end_com(pythoncom)
 
     def _target_window(self, application: Any, expected: PresentationInfo) -> Any:
         windows = application.SlideShowWindows
@@ -988,6 +1035,7 @@ class PowerPointAutomation:
                         else []
                     )
                     self._zoom_region = action.region
+                    self._zoom_slide_key = info.slide_key
                     self._zoom_window_id = info.window_id
                     if lens:
                         time.sleep(LENS_HOLD_MS / 1000)  # The glass rests on the target first.

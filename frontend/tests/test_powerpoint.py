@@ -1152,3 +1152,21 @@ def test_live_highlight_rules_match_pdf_mode(control_automation, monkeypatch):
         service.execute(PowerPointAction("next_slide", info))
         kinds = [slide.Shapes.Item(i).kind for i in range(1, slide.Shapes.Count + 1)]
         assert kinds == ["line"]  # Leaving the slide cleared Buddy's highlight only.
+
+
+def test_any_slide_change_clears_buddys_highlight_and_zoom(control_automation):
+    """#270: a slide change Buddy did not make (clicker, keyboard) still clears Buddy's
+    highlight on the slide left and its zoom, as in PDF mode, at the next status check."""
+    service, file, _, app, _, window = control_automation
+    info = service.status(file)
+    slide = app.presentation.Slides.Item(1)
+    app.presentation.Slides.FindBySlideID = lambda _id: slide
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 30, 40, 50)))
+    assert slide.Shapes.Count == 1
+    released = []
+    service.release_zoom = lambda: released.append(True)
+    service._zoom_slide_key = info.slide_key
+    moved = replace(info, slide_index=2, slide_id=info.slide_id + 1)
+    service._sweep_left_slides(moved)
+    assert slide.Shapes.Count == 0 and released and service._zoom_slide_key is None
+    service._sweep_left_slides(moved)  # Nothing left to clear: harmless.
