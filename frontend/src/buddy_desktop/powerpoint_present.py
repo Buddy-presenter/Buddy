@@ -81,7 +81,10 @@ class PowerPointPresent:
                 target.tool, info, slide_number=index + 1 if target.tool == "go_to_slide" else None
             )
         elif target.tool == "reset_view" and target.slide_id == current:
-            action = PowerPointAction("reset_zoom", info)
+            # "Remove the highlight" / "zoom out" / "reset": the full reset removes Buddy's
+            # annotations as well as the zoom. reset_zoom alone left highlights on the slide
+            # while Buddy believed the slide was clear, so later resets did nothing (#270).
+            action = PowerPointAction("reset_view", info)
         else:
             if target.slide_id != current or target.action_id is None:
                 raise PowerPointError("Regional actions must target the current slide.")

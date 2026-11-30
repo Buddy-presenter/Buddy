@@ -865,7 +865,9 @@ def test_proposal_fallback_and_inflight_state_changes(agent_api, mode):
             async with client.app.state.database.sessions() as db:
                 return (await db.get(PresentationSession, ids["sessions"])).owner_id
 
-        runtime.active.add(client.portal.call(owner))
+        from buddy_api.presentation_agent import MAX_DECISIONS_PER_USER
+
+        runtime.active[client.portal.call(owner)] = MAX_DECISIONS_PER_USER  # Both slots taken.
     if mode == "deadline":
 
         async def slow():
@@ -1182,3 +1184,62 @@ def test_unchanged_recheck_reuses_the_analysis_instead_of_reloading_it(agent_api
         analyses.read = real_read
     assert reply.status_code == 200, reply.text
     assert len(reads) == 1
+
+
+@pytest.mark.postgres
+def test_a_second_decision_per_user_is_admitted_while_one_is_in_flight(agent_api):
+    """#270: two checks per user may be in flight; the desktop keeps the newest answer."""
+    client, ids, _provider = agent_api
+    runtime = client.app.state.presentation_agent
+
+    async def owner():
+        async with client.app.state.database.sessions() as db:
+            return (await db.get(PresentationSession, ids["sessions"])).owner_id
+
+    user = client.portal.call(owner)
+    runtime.active[user] = 1  # One decision already running for this user.
+    reply = client.post(
+        f"/api/v1/sessions/{ids['sessions']}/agent",
+        headers={"Authorization": "Bearer owner"},
+        json=payload(),
+    )
+    assert reply.status_code == 200, reply.text
+    assert reply.json()["reason"] != "busy"
+    assert runtime.active == {user: 1}  # Its own slot was released; the other remains.
+
+
+def test_unfinished_speech_is_sent_without_an_ongoing_speech_note():
+    """#270: the note made Jev wait for the sentence to end, so mid-sentence commands
+    such as "We go to the next slide," were never acted on."""
+    import inspect
+
+    from buddy_api import presentation_agent
+
+    assert "speech is ongoing" not in inspect.getsource(presentation_agent.decision_passage)
+
+
+@pytest.mark.postgres
+def test_a_live_decision_makes_few_database_round_trips(agent_api):
+    """#270: each query is a network trip to the database on the real server (about 4 ms on
+    staging), and live presenting checks several times a second. A decision used 22 queries;
+    the sign-in lookup is now remembered, the validation history is counted once, and the
+    post-decision recheck is one query when nothing changed."""
+    from sqlalchemy import event
+
+    client, ids, _provider = agent_api
+    engine = client.app.state.database.engine.sync_engine
+    queries: list[str] = []
+
+    def record(conn, cursor, statement, params, context, executemany):
+        queries.append(statement)
+
+    path = f"/api/v1/sessions/{ids['sessions']}/agent"
+    headers = {"Authorization": "Bearer owner"}
+    assert client.post(path, headers=headers, json=payload()).status_code == 200
+    event.listen(engine, "after_cursor_execute", record)
+    try:
+        assert client.post(path, headers=headers, json=payload()).status_code == 200
+    finally:
+        event.remove(engine, "after_cursor_execute", record)
+    assert len(queries) <= 12, len(queries)
+    assert not any("FROM users" in q or "INTO users" in q for q in queries)

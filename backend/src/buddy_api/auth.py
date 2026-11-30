@@ -137,10 +137,19 @@ class Principal:
     email: str = field(repr=False)
 
 
+# A verified subject's internal user id never changes and users are never deleted, so the
+# lookup is remembered briefly (#270): live presenting authenticates several requests a
+# second, and each lookup cost two database round trips. The token itself is still verified
+# on every request.
+_USER_ID_TTL_S = 600
+_USER_ID_CACHE_SIZE = 1024
+
+
 class Authentication:
     def __init__(self, config: IdentityConfig | None) -> None:
         self.verifier = CognitoVerifier(config) if config else None
         self.limiter = AttemptLimiter()
+        self._user_ids: dict[str, tuple[float, UUID]] = {}
 
     async def identify(self, request: Request, authorization: str | None) -> Principal:
         if self.verifier is None or request.app.state.database is None:
@@ -154,15 +163,25 @@ class Authentication:
             raise HTTPException(401, headers={"WWW-Authenticate": "Bearer"})
         try:
             identity = await run_in_threadpool(self.verifier.verify, authorization[7:])
-            async with request.app.state.database.sessions() as session, session.begin():
-                await session.execute(
-                    insert(User)
-                    .values(subject=identity.subject)
-                    .on_conflict_do_nothing(index_elements=[User.subject])
-                )
-                identifier = (
-                    await session.execute(select(User.id).where(User.subject == identity.subject))
-                ).scalar_one()
+            now = time.monotonic()
+            remembered = self._user_ids.get(identity.subject)
+            if remembered is not None and now - remembered[0] < _USER_ID_TTL_S:
+                identifier = remembered[1]
+            else:
+                async with request.app.state.database.sessions() as session, session.begin():
+                    await session.execute(
+                        insert(User)
+                        .values(subject=identity.subject)
+                        .on_conflict_do_nothing(index_elements=[User.subject])
+                    )
+                    identifier = (
+                        await session.execute(
+                            select(User.id).where(User.subject == identity.subject)
+                        )
+                    ).scalar_one()
+                if len(self._user_ids) >= _USER_ID_CACHE_SIZE:
+                    self._user_ids.pop(next(iter(self._user_ids)))
+                self._user_ids[identity.subject] = (now, identifier)
         except SessionExpired:
             raise HTTPException(401, headers={"WWW-Authenticate": "Bearer"}) from None
         except (IdentityError, SQLAlchemyError, OSError, TimeoutError):

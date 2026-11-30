@@ -39,7 +39,9 @@ def test_generated_highlight_uses_exact_text_bounds_and_unicode_offsets():
         SimpleNamespace(Shapes=shapes), action, lambda: None
     )
     assert calls == [(len(text[: text.index("12%")].encode("utf-16-le")) // 2 + 1, 3)]
-    assert shapes.items[-1].args == (1, 117.0, 218.0, 41.0, 22.0)
+    # Pen stroke (#270): a rounded nib inset from the text bounds, swept to the full width.
+    assert shapes.items[-1].args == (5, 117.0, 219.76, 1, 18.48)
+    assert shapes.items[-1].Width == 41.0
     assert shapes.items[0].TextFrame.TextRange.Text == text
     from dataclasses import replace
 
@@ -802,9 +804,10 @@ def test_managed_line_and_highlight_shapes_erase_without_stale_ink(control_autom
     assert slide.Shapes.Count == 2
     highlight = slide.Shapes.Item(2)
     assert highlight.kind == "shape"
-    assert highlight.args == (1, 20, 30, 40, 50)
-    assert highlight.Fill.ForeColor.RGB == 0x202020
-    assert highlight.Fill.Transparency == 0.62
+    assert highlight.args == (5, 20, 34.0, 1, 42.0)
+    assert highlight.Width == 40
+    assert highlight.Fill.ForeColor.RGB == 0x3D84F5  # Buddy orange #F5843D, as BGR.
+    assert highlight.Fill.Transparency == pytest.approx(0.45)
     for kind in ("erase_drawing", "reset_view"):
         assert service.execute(PowerPointAction(kind, info)).info.slide_index == 1
         assert slide.Shapes.Count == 0
@@ -1130,3 +1133,40 @@ def test_failed_preview_removes_export_workspace(control_automation):
     with pytest.raises(PowerPointError, match="export the slide preview"):
         service.preview(info)
     assert not exports[0].parent.exists()
+
+
+def test_live_highlight_rules_match_pdf_mode(control_automation, monkeypatch):
+    """#270: one Buddy highlight at a time, and changing slide clears it (as in PDF mode),
+    while the presenter's own drawings stay."""
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+    service, file, _, app, _, window = control_automation
+    info = service.status(file)
+    slide = app.presentation.Slides.Item(1)
+    service.execute(PowerPointAction("draw_line", info, points=((10, 20), (900, 500))))
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 30, 40, 50)))
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 90, 40, 50)))
+    kinds = [slide.Shapes.Item(i).kind for i in range(1, slide.Shapes.Count + 1)]
+    assert kinds == ["line", "shape"]  # The second highlight replaced the first.
+    assert slide.Shapes.Item(2).args[2] > 90  # ...and it is the new one.
+    if info.slide_count > 1:
+        service.execute(PowerPointAction("next_slide", info))
+        kinds = [slide.Shapes.Item(i).kind for i in range(1, slide.Shapes.Count + 1)]
+        assert kinds == ["line"]  # Leaving the slide cleared Buddy's highlight only.
+
+
+def test_any_slide_change_clears_buddys_highlight_and_zoom(control_automation):
+    """#270: a slide change Buddy did not make (clicker, keyboard) still clears Buddy's
+    highlight on the slide left and its zoom, as in PDF mode, at the next status check."""
+    service, file, _, app, _, window = control_automation
+    info = service.status(file)
+    slide = app.presentation.Slides.Item(1)
+    app.presentation.Slides.FindBySlideID = lambda _id: slide
+    service.execute(PowerPointAction("highlight_region", info, region=Region(20, 30, 40, 50)))
+    assert slide.Shapes.Count == 1
+    released = []
+    service.release_zoom = lambda: released.append(True)
+    service._zoom_slide_key = info.slide_key
+    moved = replace(info, slide_index=2, slide_id=info.slide_id + 1)
+    service._sweep_left_slides(moved)
+    assert slide.Shapes.Count == 0 and released and service._zoom_slide_key is None
+    service._sweep_left_slides(moved)  # Nothing left to clear: harmless.

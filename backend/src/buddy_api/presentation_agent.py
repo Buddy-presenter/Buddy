@@ -16,6 +16,7 @@ from pydantic import Field, ValidationError, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
@@ -35,7 +36,15 @@ from buddy_api.embeddings import EmbeddingFailure
 from buddy_api.observability import emit_live_metric
 from buddy_api.persistence.database import Database
 from buddy_api.persistence.errors import PersistenceError
-from buddy_api.persistence.models import AgentQuota, Deck
+from buddy_api.persistence.models import (
+    ActionApproval,
+    ActionValidation,
+    AgentQuota,
+    AnalysisVersion,
+    Deck,
+    PresentationSession,
+    ProcessingJob,
+)
 from buddy_api.presentation_candidates import (
     Candidate,
     CandidateRequest,
@@ -266,6 +275,10 @@ class AgentProposal(Model):
         return self
 
 
+MAX_DECISIONS_PER_USER = 2  # Matches the desktop's DECISION_CAPACITY (#270).
+MAX_DECISIONS_IN_FLIGHT = 32  # Whole API replica; was 16 single-flight users.
+
+
 @dataclass(frozen=True)
 class AgentInput:
     analysis: AnalysisResult | PowerPointAnalysisResult
@@ -275,6 +288,79 @@ class AgentInput:
     focus_region: Region | None = None
     # Everything the analysis read depends on; equal snapshots read the same analysis.
     snapshot: tuple[object, ...] = ()
+    # Every database value read_input's result depends on, read in one query (#270).
+    freshness: tuple[object, ...] = ()
+
+
+async def _freshness(
+    db: AsyncSession, principal: Principal, identifier: UUID
+) -> tuple[object, ...] | None:
+    """Every value read_input depends on, in one round trip, or None if not the owner's.
+
+    Covers the session (status, version, focus, analysis, runtime context), its deck (source
+    and deletion), the deck's latest processing job and analysis version (what
+    current_ready_analysis selects and checks) and both validation histories. If none of these
+    changed, read_input would read exactly the same input again (#270: the post-decision
+    recheck used to repeat six queries to confirm that).
+    """
+    owner = principal.id
+    job = (
+        select(ProcessingJob)
+        .where(ProcessingJob.deck_id == Deck.id, ProcessingJob.owner_id == owner)
+        .order_by(ProcessingJob.created_at.desc(), ProcessingJob.id.desc())
+        .limit(1)
+    )
+    latest = (
+        select(AnalysisVersion)
+        .where(AnalysisVersion.deck_id == Deck.id, AnalysisVersion.owner_id == owner)
+        .order_by(AnalysisVersion.version.desc(), AnalysisVersion.id.desc())
+        .limit(1)
+    )
+    row = (
+        await db.execute(
+            select(
+                PresentationSession.status,
+                PresentationSession.state_version,
+                PresentationSession.deck_id,
+                PresentationSession.analysis_version_id,
+                PresentationSession.active_slide_id,
+                PresentationSession.focus_view,
+                PresentationSession.focus_region,
+                PresentationSession.runtime_context,
+                Deck.deletion_requested_at,
+                Deck.source_key,
+                Deck.source_revision,
+                Deck.source_sha256,
+                Deck.source_version_id,
+                Deck.source_slide_count,
+                Deck.source_format,
+                job.with_only_columns(ProcessingJob.id).scalar_subquery(),
+                job.with_only_columns(ProcessingJob.status).scalar_subquery(),
+                job.with_only_columns(ProcessingJob.source_revision).scalar_subquery(),
+                latest.with_only_columns(AnalysisVersion.id).scalar_subquery(),
+                latest.with_only_columns(AnalysisVersion.content_sha256).scalar_subquery(),
+                latest.with_only_columns(AnalysisVersion.publication).scalar_subquery(),
+                latest.with_only_columns(AnalysisVersion.job_id).scalar_subquery(),
+                select(func.count())
+                .select_from(ActionValidation)
+                .where(
+                    ActionValidation.analysis_id == PresentationSession.analysis_version_id,
+                    ActionValidation.owner_id == owner,
+                )
+                .scalar_subquery(),
+                select(func.count())
+                .select_from(ActionApproval)
+                .where(
+                    ActionApproval.analysis_id == PresentationSession.analysis_version_id,
+                    ActionApproval.owner_id == owner,
+                )
+                .scalar_subquery(),
+            )
+            .join(Deck, Deck.id == PresentationSession.deck_id)
+            .where(PresentationSession.id == identifier, PresentationSession.owner_id == owner)
+        )
+    ).one_or_none()
+    return None if row is None else tuple(json.dumps(v, default=str) for v in row)
 
 
 def request_focus(
@@ -319,6 +405,15 @@ async def read_input(
     """
     async with request.app.state.database.sessions() as db, db.begin():
         await db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        # Post-decision recheck: one query instead of repeating every read. Any change, or a
+        # session no longer the owner's, falls through to the full read below, which raises
+        # exactly as before.
+        if (
+            previous is not None
+            and previous.freshness
+            and await _freshness(db, principal, identifier) == previous.freshness
+        ):
+            return previous
         session = await owned_session(db, principal, identifier)
         if session.status != "active":
             raise agent_conflict(
@@ -356,6 +451,7 @@ async def read_input(
                 "analysis_changed",
                 "The saved analysis changed; reopen the presentation.",
             )
+        revision = await request.app.state.candidate_analyses.revision(db, record, principal.id)
         snapshot: tuple[object, ...] = (
             session.id,
             session.status,
@@ -363,7 +459,7 @@ async def read_input(
             session.analysis_version_id,
             record.id,
             record.content_sha256,
-            await request.app.state.candidate_analyses.revision(db, record, principal.id),
+            revision,
             json.dumps(session.runtime_context, sort_keys=True, default=str),
             deck.source_revision,
             deck.source_sha256,
@@ -374,7 +470,7 @@ async def read_input(
         else:
             try:
                 analysis = await request.app.state.candidate_analyses.read(
-                    db, record, principal.id, session.runtime_context
+                    db, record, principal.id, session.runtime_context, revision
                 )
             except HTTPException as exc:
                 if exc.status_code == 409:
@@ -412,6 +508,8 @@ async def read_input(
             identity,
             focus_region,
             snapshot,
+            # Read in the same REPEATABLE READ transaction, so it describes exactly this input.
+            await _freshness(db, principal, identifier) or (),
         )
 
 
@@ -644,8 +742,9 @@ def decision_passage(
         passage["web_search"] = True
         if getattr(values, "search_panel_open", False):
             passage["search_panel_open"] = True
-    if values.provisional:
-        passage["latest_segment_status"] = "provisional stable prefix; speech is ongoing"
+    # Unfinished speech is sent as it is, with no note that the sentence is unfinished (#270).
+    # That note made Jev wait for the sentence to end, so mid-sentence commands ("We go to the next
+    # slide, where...") were never acted on, while it hardly prevented early actions.
     return passage
 
 
@@ -713,7 +812,9 @@ class AgentRuntime:
         self.settings, self.provider = settings, provider
         # Deciders a presenter may pick in the desktop app (#245); others use the default.
         self.choices = dict(choices or {})
-        self.active: set[UUID] = set()
+        # Decisions in flight per user. Two are allowed so a new check need not wait for a
+        # slow answer (#270); the desktop keeps only the newest answer.
+        self.active: dict[UUID, int] = {}
 
     def provider_for(self, choice: str | None) -> DecisionProvider:
         # Jev-only mode has no other decider: an older app that still asks for Cohere
@@ -977,9 +1078,13 @@ def agent_router() -> APIRouter:
                 selection = None
                 if runtime is not None:
                     begin_phase("admission")
-                    if principal.id in runtime.active or len(runtime.active) >= 16:
+                    in_flight = runtime.active.get(principal.id, 0)
+                    if (
+                        in_flight >= MAX_DECISIONS_PER_USER
+                        or sum(runtime.active.values()) >= MAX_DECISIONS_IN_FLIGHT
+                    ):
                         raise AgentFailure("busy")
-                    runtime.active.add(principal.id)
+                    runtime.active[principal.id] = in_flight + 1
                     admitted = True
                     finish_phase()
                     intent = navigation_intent(values.latest_utterance)
@@ -1169,7 +1274,11 @@ def agent_router() -> APIRouter:
             if phase not in phase_timings_ms:
                 finish_phase()
             if admitted and runtime is not None:
-                runtime.active.discard(principal.id)
+                remaining = runtime.active.get(principal.id, 1) - 1
+                if remaining > 0:
+                    runtime.active[principal.id] = remaining
+                else:
+                    runtime.active.pop(principal.id, None)
             DECISION_TRACE.reset(trace_token)
         proposal_values: dict[str, object] = {
             "protocol": "presentation-agent.v1",

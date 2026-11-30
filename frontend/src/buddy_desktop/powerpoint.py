@@ -7,6 +7,7 @@ its canonical source path and is revalidated before Buddy reports it as connecte
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import math
 import re
@@ -21,6 +22,7 @@ from typing import Any, cast
 
 import psutil  # type: ignore[import-untyped]
 
+from buddy_desktop.action_motion import LENS_HOLD_MS
 from buddy_desktop.powerpoint_contract import (
     PowerPointAction,
     PowerPointActionResult,
@@ -55,6 +57,11 @@ class PowerPointAutomation:
         # serialized. The slide names themselves survive a Buddy restart while the
         # read-only PowerPoint session remains open; Reset scans by this private prefix.
         self._annotation_groups: dict[tuple[str, int, int, float, float], list[list[str]]] = {}
+        # Buddy's highlights per slide. Like PDF mode, they belong to the slide on screen and
+        # are cleared when Buddy changes slide; presenter drawings are kept (#270).
+        self._highlight_names: dict[tuple[str, int, int, float, float], list[str]] = {}
+        self._zoom_region: Region | None = None
+        self._zoom_slide_key: tuple[str, int, int, float, float] | None = None
 
     _MANAGED_ANNOTATION_PREFIX = "BuddyAnnotation_"
 
@@ -65,7 +72,7 @@ class PowerPointAutomation:
         return name
 
     @classmethod
-    def _delete_named_shapes(cls, slide: Any, names: list[str]) -> list[str]:
+    def _delete_named_shapes(cls, slide: Any, names: list[str], *, fade: bool = True) -> list[str]:
         """Delete named shapes and return names still present after attempted deletion."""
         shapes = slide.Shapes
         requested = set(names)
@@ -76,6 +83,8 @@ class PowerPointAutomation:
             if name in requested:
                 found[name] = shape
 
+        if fade:
+            cls._fade_out([found[name] for name in names if name in found])
         for name in reversed(names):
             shape = found.get(name)
             if shape is None:
@@ -85,6 +94,31 @@ class PowerPointAutomation:
                 shape.Delete()
         remaining = {str(shapes.Item(index).Name) for index in range(1, shapes.Count + 1)}
         return [name for name in names if name in remaining]
+
+    @staticmethod
+    def _fade_out(shapes: list[Any]) -> None:
+        """Fade Buddy's annotations away before deleting them (#270).
+
+        Each step changes one transparency per shape, so nothing moves or shivers. A busy
+        PowerPoint only skips a step; the caller deletes the shapes either way.
+        """
+        from buddy_desktop.action_motion import HIGHLIGHT_FADE_MS
+
+        parts: list[tuple[Any, float]] = []
+        for shape in shapes:
+            for part in ("Fill", "Line"):
+                with suppress(Exception):
+                    fmt = getattr(shape, part)
+                    if fmt.Visible:
+                        parts.append((fmt, float(fmt.Transparency)))
+        if not parts:
+            return
+        frames = 6
+        for frame in range(1, frames + 1):
+            for fmt, start in parts:
+                with suppress(Exception):
+                    fmt.Transparency = start + (1 - start) * frame / frames
+            time.sleep(HIGHLIGHT_FADE_MS / 1000 / frames)
 
     @classmethod
     def _delete_all_managed_shapes(cls, slide: Any) -> list[str]:
@@ -197,6 +231,84 @@ class PowerPointAutomation:
         raise PowerPointError("The source object is no longer available on this slide.")
 
     @classmethod
+    def _draw_pen_highlight(
+        cls,
+        shapes: Any,
+        action: PowerPointAction,
+        region: Region,
+        text_range: Any,
+        validate_target: Callable[[], Any],
+        created: list[Any],
+    ) -> list[str]:
+        """Sweep a marker stroke across each line, inside PowerPoint itself (#270).
+
+        The strokes are ordinary slide shapes, so audiences see them even when only the
+        PowerPoint window is shared. They grow left to right, then rest at the decided region.
+        """
+        import time
+
+        from buddy_desktop.action_motion import (
+            PEN_DURATION_MS,
+            PEN_OPACITY,
+            PEN_RGB,
+            PenBand,
+        )
+
+        # One stroke per highlight, however tall: a highlight is a single mark.
+        bands = (PenBand(region, 0.0, 1.0),)
+        strokes: list[tuple[Any, float]] = []
+        names: list[str] = []
+        for band in bands:
+            validate_target()
+            area = band.region
+            inset = area.height * 0.08
+            shape = shapes.AddShape(5, area.x, area.y + inset, 1, area.height - 2 * inset)
+            created.append(shape)
+            with contextlib.suppress(Exception):
+                shape.Adjustments.Item(1, 0.5)  # Rounded nib ends.
+            red, green, blue = PEN_RGB
+            names.append(
+                cls._configure_box(  # PowerPoint colors are BGR integers.
+                    shape, red | green << 8 | blue << 16, filled=True, transparency=1 - PEN_OPACITY
+                )
+            )
+            strokes.append((shape, area.width))
+            # Like real ink: the stroke sits just under the text it marks, above everything
+            # else, so the words stay fully dark instead of being tinted.
+            with contextlib.suppress(Exception):
+                source = text_range.Parent.Parent
+                while shape.ZOrderPosition > source.ZOrderPosition:
+                    shape.ZOrder(3)  # msoSendBackward
+        frames = 14
+        for frame in range(1, frames + 1):
+            moment = frame / frames
+            for (shape, width), band in zip(strokes, bands, strict=True):
+                progress = band.progress(moment)
+                # A busy PowerPoint ("call rejected") only skips this frame of motion.
+                with contextlib.suppress(Exception):
+                    shape.Width = max(1.0, width * progress)
+                    shape.Visible = -1 if progress > 0 else 0  # No sliver before its turn.
+            time.sleep(PEN_DURATION_MS / 1000 / frames)
+        cls._settle_strokes(strokes)
+        return names
+
+    @staticmethod
+    def _settle_strokes(strokes: list[tuple[Any, float]]) -> None:
+        """Every stroke must end at its full, visible size, even if PowerPoint was busy."""
+        for shape, width in strokes:
+            for attempt in range(20):
+                try:
+                    shape.Width = width
+                    shape.Visible = -1
+                    break
+                except Exception:
+                    if attempt == 19:
+                        raise PowerPointError(
+                            "PowerPoint stayed busy and the highlight could not finish."
+                        ) from None
+                    time.sleep(0.05)
+
+    @classmethod
     def _create_annotation_shapes(
         cls,
         slide: Any,
@@ -207,6 +319,7 @@ class PowerPointAutomation:
         shapes = slide.Shapes
         r = action.region
         points = action.points
+        text_range: Any = None
         if action.source_shape_id is not None:
             source = cls._source_shape(shapes, action.source_shape_id)
             if r is None:
@@ -227,6 +340,7 @@ class PowerPointAutomation:
                     offset = len(text[:text_start].encode("utf-16-le")) // 2
                     length = len(action.target_text.encode("utf-16-le")) // 2
                     tr = tr.Characters(offset + 1, length)
+                text_range = tr
                 x, y, width, height = map(
                     float, (tr.BoundLeft, tr.BoundTop, tr.BoundWidth, tr.BoundHeight)
                 )
@@ -318,7 +432,11 @@ class PowerPointAutomation:
                         transparency=action.fill_transparency,
                     )
                 )
-            elif action.kind in {"highlight_region", "filled_rectangle"} and r is not None:
+            elif action.kind == "highlight_region" and r is not None:
+                names.extend(
+                    cls._draw_pen_highlight(shapes, action, r, text_range, validate_target, created)
+                )
+            elif action.kind == "filled_rectangle" and r is not None:
                 validate_target()
                 shape = shapes.AddShape(1, r.x, r.y, r.width, r.height)
                 created.append(shape)
@@ -735,7 +853,53 @@ class PowerPointAutomation:
             raise PowerPointError(
                 "More than one slideshow is using that file. Disconnect and select one explicitly."
             )
-        return matches[0] if matches else None
+        if not matches:
+            return None
+        with suppress(Exception):  # Clean-up never blocks or fails the status check.
+            self._sweep_left_slides(matches[0])
+        return matches[0]
+
+    def _sweep_left_slides(self, current: PresentationInfo) -> None:
+        """However the slide changed (clicker, keyboard, mouse or Buddy), the slide on screen
+        is a clean view in Buddy's state, as in PDF mode, so Buddy's highlight and zoom on a
+        slide that is no longer shown are cleared (#270). Presenter drawings stay."""
+        stale = [
+            key
+            for key in self._highlight_names
+            if key[:2] == current.slide_key[:2] and key != current.slide_key
+        ]
+        zoom_left = (
+            self._zoom_slide_key is not None
+            and self._zoom_slide_key[:2] == current.slide_key[:2]
+            and self._zoom_slide_key != current.slide_key
+        )
+        if zoom_left:
+            self.release_zoom()  # Instant, as a slide change is in PDF mode.
+            self._zoom_window_id = None
+            self._zoom_slide_key = None
+        if not stale:
+            return
+        pythoncom, client = self._start_com()
+        try:
+            application = client.Dispatch("PowerPoint.Application")
+            windows = application.SlideShowWindows
+            window = next(
+                windows.Item(i)
+                for i in range(1, windows.Count + 1)
+                if canonical_path(str(windows.Item(i).Presentation.FullName)) == current.identity
+            )
+            for key in stale:
+                names = self._highlight_names.pop(key, [])
+                slide = window.Presentation.Slides.FindBySlideID(key[2])
+                remaining = self._delete_named_shapes(slide, names, fade=False)
+                gone = set(names) - set(remaining)
+                groups = self._annotation_groups.get(key, [])
+                groups[:] = [[name for name in group if name not in gone] for group in groups]
+                groups[:] = [group for group in groups if group]
+                if remaining:
+                    self._highlight_names[key] = remaining
+        finally:
+            self._end_com(pythoncom)
 
     def _target_window(self, application: Any, expected: PresentationInfo) -> Any:
         windows = application.SlideShowWindows
@@ -823,6 +987,8 @@ class PowerPointAutomation:
             if self._zoom_window_id == info.window_id and action.kind not in {
                 "zoom_region",
                 "reset_zoom",
+                "reset_view",  # Zooms out smoothly below, then clears annotations.
+                "highlight_region",  # Highlighting keeps the zoom, as in PDF mode.
             }:
                 self.release_zoom()
                 view.GotoSlide(info.slide_index, 0)
@@ -852,10 +1018,34 @@ class PowerPointAutomation:
                             )
                     view.PointerType = 1
                     # Retain cleanup ownership even if confirmation fails after input.
+                    driver = self._zoom_driver()
+                    # As in PDF mode, the glass marks only a zoom into a smaller area.
+                    session = self._magnifier_session
+                    still_zoomed = session is not None and session.owned is not None
+                    previous = self._zoom_region if still_zoomed else None
+                    zooming_in = previous is None or (
+                        action.region.width * action.region.height
+                        < previous.width * previous.height
+                    )
+                    lens = (
+                        self._place_lens(
+                            window.Presentation.Slides.Item(info.slide_index), info, action.region
+                        )
+                        if zooming_in
+                        else []
+                    )
+                    self._zoom_region = action.region
+                    self._zoom_slide_key = info.slide_key
                     self._zoom_window_id = info.window_id
-                    self._zoom_driver().zoom(info, action.region, verified_window)
+                    if lens:
+                        time.sleep(LENS_HOLD_MS / 1000)  # The glass rests on the target first.
+                    try:
+                        driver.on_zoom_step = lambda t: self._drop_lens(lens, t)
+                        driver.zoom(info, action.region, verified_window)
+                    finally:
+                        self._drop_lens(lens, 1.0)
                 else:
-                    self.release_zoom()
+                    self._zoom_out(window, info)
                     view.GotoSlide(info.slide_index, 0)
                     self._zoom_window_id = None
             elif action.kind in {"next_slide", "previous_slide", "go_to_slide"}:
@@ -868,6 +1058,7 @@ class PowerPointAutomation:
                 )
                 if target is None or not 1 <= target <= info.slide_count:
                     raise PowerPointError("Already at the first or last slide.")
+                self._clear_highlights(window, info)
                 view.GotoSlide(target, 0)  # Direct slide navigation; preserve animation state.
                 deadline = time.monotonic() + 2
                 while self._snapshot(window).slide_index != target:
@@ -880,6 +1071,10 @@ class PowerPointAutomation:
                     view.PointerColor.RGB = action.color
                 view.PointerType = pointer_types[action.pointer_tool or "arrow"]
             elif action.kind in {"erase_drawing", "reset_view"}:
+                if action.kind == "reset_view" and self._zoom_window_id == info.window_id:
+                    self._zoom_out(window, info)
+                    view.GotoSlide(info.slide_index, 0)
+                    self._zoom_window_id = None
                 slide = window.Presentation.Slides.Item(info.slide_index)
                 # Office 16 can leave native pen marks visible when EraseDrawing is
                 # called while the pen pointer remains active. Return to the arrow
@@ -894,6 +1089,7 @@ class PowerPointAutomation:
                         "annotations are still tracked; retry the erase."
                     )
                 self._annotation_groups.pop(info.slide_key, None)
+                self._highlight_names.pop(info.slide_key, None)
             elif action.kind == "undo_annotation":
                 groups = self._annotation_groups.get(info.slide_key, [])
                 if not groups:
@@ -918,11 +1114,16 @@ class PowerPointAutomation:
                 # remove only its own ink while preserving the underlying slide content.
                 self._target_window(application, action.target)
                 slide = window.Presentation.Slides.Item(info.slide_index)
+                if action.kind == "highlight_region":
+                    # One highlight at a time, as in PDF mode: the previous one fades away.
+                    self._replace_highlight(slide, info)
                 names = self._create_annotation_shapes(
                     slide, action, lambda: self._target_window(application, action.target)
                 )
                 if names:
                     self._annotation_groups.setdefault(info.slide_key, []).append(names)
+                    if action.kind == "highlight_region":
+                        self._highlight_names.setdefault(info.slide_key, []).extend(names)
             if action.kind not in {"next_slide", "previous_slide", "go_to_slide"}:
                 self._target_window(application, action.target)
             return PowerPointActionResult(action, self._snapshot(window))
@@ -951,6 +1152,80 @@ class PowerPointAutomation:
             else:
                 driver.magnifier = self._magnifier_session
         return driver
+
+    def _replace_highlight(self, slide: Any, info: PresentationInfo) -> None:
+        names = self._highlight_names.pop(info.slide_key, [])
+        if not names:
+            return
+        remaining = self._delete_named_shapes(slide, names)
+        self._forget(info, set(names) - set(remaining))
+        if remaining:
+            self._highlight_names[info.slide_key] = remaining
+
+    def _forget(self, info: PresentationInfo, gone: set[str]) -> None:
+        groups = self._annotation_groups.get(info.slide_key, [])
+        groups[:] = [[name for name in group if name not in gone] for group in groups]
+        groups[:] = [group for group in groups if group]
+
+    def _clear_highlights(self, window: Any, info: PresentationInfo) -> None:
+        """Remove Buddy's highlights from the slide being left, without a fade (it is leaving).
+
+        Buddy treats a new slide as a clean view (as PDF mode shows it), so a highlight left
+        behind would be on screen when the presenter returns while Buddy believed the slide
+        clear, and "remove the highlight" was then refused as nothing to remove.
+        """
+        names = self._highlight_names.pop(info.slide_key, [])
+        if not names:
+            return
+        slide = window.Presentation.Slides.Item(info.slide_index)
+        remaining = self._delete_named_shapes(slide, names, fade=False)
+        self._forget(info, set(names) - set(remaining))
+        if remaining:
+            self._highlight_names[info.slide_key] = remaining
+
+    def _zoom_out(self, window: Any, info: PresentationInfo) -> None:
+        """Glide smoothly back to the full slide (no glass on the way out)."""
+        if self._magnifier_session is not None:
+            self._magnifier_session.release(animate=True)
+
+    @staticmethod
+    def _place_lens(slide: Any, info: PresentationInfo, region: Region) -> list[Any]:
+        """Place Buddy's magnifying glass around ``region``: one full-slide picture.
+
+        It appears at once (no moving parts, so nothing shivers). It is decoration only: if
+        PowerPoint cannot show it, the zoom simply goes ahead.
+        """
+        from buddy_desktop.action_motion import lens_circle
+        from buddy_desktop.zoom_lens import magnifier_png
+
+        try:
+            circle = lens_circle(region, info.slide_width, info.slide_height)
+            path = magnifier_png(info.slide_width, info.slide_height, circle, 1920)
+            try:
+                picture = slide.Shapes.AddPicture(
+                    str(path), 0, -1, 0, 0, info.slide_width, info.slide_height
+                )
+            finally:
+                with contextlib.suppress(OSError):
+                    path.unlink()
+            picture.Name = "BuddyLens_" + uuid.uuid4().hex
+        except Exception:
+            return []
+        return [picture]
+
+    @staticmethod
+    def _drop_lens(lens: list[Any], progress: float) -> None:
+        """Remove the glass once the zoom is under way (it never stays on the slide)."""
+        from buddy_desktop.action_motion import LENS_FADE_FRACTION
+
+        if lens and progress >= LENS_FADE_FRACTION:
+            picture = lens.pop()
+            for _attempt in range(20):
+                try:
+                    picture.Delete()
+                    return
+                except Exception:
+                    time.sleep(0.05)
 
     def release_zoom(self) -> None:
         if self._magnifier_session is not None:

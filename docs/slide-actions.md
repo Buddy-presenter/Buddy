@@ -208,3 +208,24 @@ python frontend/scripts/capture_slide_actions.py --manifest frontend/tests/fixtu
 ```
 
 ![Highlighted formula](evidence/slide-actions-v1.1/12-viewport.png)
+
+## Action animations (#270)
+
+While presenting, highlights and zooms animate. Only how an action is shown changes. What Buddy decides, when, and the final region are unchanged. Buddy's state (`region`, `highlight`) changes at once, and only the picture moves, so decisions, Review, validation and undo never wait for an animation.
+
+| Action | PDF mode (Buddy draws the slide) | PowerPoint mode (real slideshow) |
+| --- | --- | --- |
+| Highlight | One Buddy-orange (`#F5843D`) marker stroke over the whole highlight, however many lines it covers, sweeps left to right in about 0.42 s. It is trimmed to where the text ends. Light slides are multiplied, so text stays crisp; dark slides are painted over. | The same colour and timing: one stroke as an ordinary slide shape that grows across, placed just behind the text. Shared-window audiences see it. |
+| Removing a highlight | It fades out over 0.22 s. A replaced highlight fades while the new one draws. A new slide replaces everything at once. | Undo, erase and reset fade Buddy's shapes out over 0.22 s, then delete them. |
+| Zoom in | A magnifying glass (dark rim, thin orange ring, orange handle) circles the target and dims the rest of the slide. After 0.32 s the view eases into the region over 0.56 s, and the glass fades during the first 40 % of the move. | The same glass as one full-slide picture, which never moves, so it never shivers. Windows' magnifier then glides in, setting scale and position in one call per step. The glass is removed during the glide. |
+| Zoom out / reset | The view eases back to the full slide over 0.56 s, with no glass. | The magnifier glides back out the same way, with no glass. A spoken reset ("remove the highlight", "zoom out") runs PowerPoint's full `reset_view`, which zooms out and fades away Buddy's annotations. It used to run `reset_zoom`, which left highlights on the slide. |
+
+Details:
+
+- Any new action ends a running animation at once, in that action's final state.
+- If PowerPoint is briefly busy, it only skips a frame of motion. The stroke always finishes at full size, and fails only if PowerPoint stays busy for more than a second.
+- Any interruption of a zoom, including the slideshow closing, returns the screen to normal magnification.
+- The animations are only on while presenting (`SlideSurface.pen_highlights` / `animate_zoom`). PDF validation, preflight and visual QA keep the classic translucent box and the instant zoom their pixel checks expect.
+- PowerPoint validation runs the same animated `execute`. It captures only after an action finishes, and confirms the slide has the same shapes as before.
+- Code: `action_motion.py` holds the shared timing and geometry, and `zoom_lens.py` draws the glass for both modes.
+- Evidence: `build/evaluations/15-action-animations/`.

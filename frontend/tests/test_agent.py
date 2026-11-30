@@ -352,23 +352,26 @@ def test_loop_coalesces_and_invalidates_corrections_manual_changes_and_disable(q
         assert service.prepares == [session.id]
         loop.update("token", session, context)
         qtbot.waitUntil(lambda: len(service.calls) == 1)
-        # Many newer finals replace pending input; no task queue is created.
+        # Many newer finals: one more check starts in the second slot (#270), the rest
+        # replace pending input. No task queue is created.
         for seq in range(2, 10):
             current[0] = replace(context, segments=(replace(context.segments[0], sequence=seq),))
             loop.update("token", session, current[0])
+        assert len(service.calls) <= 2
         service.release.set()
-        qtbot.waitUntil(lambda: len(service.calls) == 2 and not loop.runner.busy)
-        assert len(service.calls) == 2
-        assert service.calls[-1].segments[-1].sequence == 9
+        qtbot.waitUntil(lambda: len(service.calls) == 3 and not loop.runner.busy)
+        assert len(service.calls) == 3
+        # Two checks run in parallel, so record order may vary; the newest speech was sent.
+        assert max(call.segments[-1].sequence for call in service.calls) == 9
         assert received[-1]["sequence"] == 9
         assert [value["sequence"] for value in received if isinstance(value, dict)] == [9]
         loop.update("token", session, current[0])
-        assert len(service.calls) == 2
+        assert len(service.calls) == 3
         assert received[-1]["_client_context"] is current[0]
         assert loop._submitted is None
         assert "Our sales are growing" not in repr(loop._last_revision)
         loop.update("token", session, current[0])
-        assert len(service.calls) == 2  # Same final is not charged twice.
+        assert len(service.calls) == 3  # Same final is not charged twice.
         current[0] = replace(current[0], epoch=2)
         loop.update("token", session, current[0])
         assert received[-1] is None
@@ -376,12 +379,12 @@ def test_loop_coalesces_and_invalidates_corrections_manual_changes_and_disable(q
         clock[0] += 4
         loop.update("token", session, current[0])
         qtbot.waitUntil(lambda: not loop.runner.busy)
-        assert len(service.calls) == 3  # New epoch admitted immediately; partial was not sent.
+        assert len(service.calls) == 4  # New epoch admitted immediately; partial was not sent.
         assert received[-1] is None  # Its now-obsolete completed result was discarded.
         loop.set_enabled(False)
         assert loop._current is None and loop._submitted is None
         loop.update("token", session, context)
-        assert len(service.calls) == 3
+        assert len(service.calls) == 4
     finally:
         service.release.set()
         loop.wait_for_shutdown()
@@ -450,7 +453,8 @@ def test_loop_coalesces_latest_stable_word_while_request_is_in_flight(qtbot):
             segments=(replace(first, sequence=2, text=updated, stable_text=updated),),
         )
         loop.update("token", session, current[0])
-        assert loop._pending_update
+        qtbot.waitUntil(lambda: len(service.calls) == 2)  # Second slot, no wait (#270).
+        assert not loop._pending_update
         service.release.set()
         qtbot.waitUntil(lambda: len(service.calls) == 2 and not loop.runner.busy)
         assert service.calls[1].decision_segments[-1].text == updated
@@ -675,13 +679,13 @@ def test_interim_decision_requests_are_coalesced_and_bounded(qtbot):
                 4,
                 " with recent growth and customer numbers we should explain "
                 "the whole section fully",
-                3,
+                4,  # Still listening mid-sentence (#270): no three-check cap.
             ),
             (
                 5,
                 " with recent growth and customer numbers we should explain "
                 "the whole section fully now",
-                3,
+                4,  # One new word is not enough for another check.
             ),
         ):
             text = base + suffix
@@ -1002,3 +1006,275 @@ def test_developer_agent_override_accepts_only_https_or_loopback(monkeypatch, ov
 
     monkeypatch.setenv("BUDDY_AGENT_URL", override)
     assert _agent_base(AppConfig("https://api.example.com")) == expected
+
+
+def test_continuous_listening_keeps_checking_a_long_sentence(qtbot):
+    """#270: a long unbroken sentence is re-checked every couple of new words, not just
+    three times until the presenter pauses."""
+    session, final = inputs()
+    words = [
+        "so",
+        "as",
+        "we",
+        "can",
+        "see",
+        "here",
+        "the",
+        "revenue",
+        "numbers",
+        "for",
+        "this",
+        "quarter",
+        "are",
+        "really",
+        "strong",
+        "and",
+        "if",
+        "we",
+        "look",
+        "closely",
+        "at",
+        "the",
+        "regional",
+        "table",
+        "we",
+        "notice",
+        "that",
+        "the",
+        "north",
+        "grew",
+        "the",
+        "most",
+    ]
+    segment = replace(final.segments[0], final=False, text="", stable_text="")
+    current = [replace(final, segments=(segment,))]
+    service = Service()
+    service.release.set()
+    loop = AgentLoop(service, current_context=lambda: current[0])
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    try:
+        for count in range(3, len(words) + 1):
+            text = " ".join(words[:count])
+            current[0] = replace(
+                current[0],
+                segments=(replace(segment, sequence=count, text=text, stable_text=text),),
+            )
+            loop.update("token", session, current[0])
+            qtbot.waitUntil(lambda: not loop.runner.busy)
+        assert len(service.calls) > 8  # Old behaviour stopped at 3 checks.
+        assert not any(call.decision_segments[-1].final for call in service.calls)
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_an_older_answer_never_overrides_a_newer_one(qtbot):
+    """#270: with two checks in flight, the newest answer wins."""
+    import threading
+
+    session, context = inputs()
+
+    class Ordered(Service):
+        def __init__(self):
+            super().__init__()
+            self.gates = [threading.Event(), threading.Event()]
+
+        def propose(self, access, session, context, *, current_context):
+            index = len(self.calls)
+            self.calls.append(context)
+            self.gates[min(index, 1)].wait(2)
+            return {"sequence": context.segments[-1].sequence}
+
+    service = Ordered()
+    current = [context]
+    loop = AgentLoop(service, current_context=lambda: current[0])
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    received = []
+    loop.proposed.connect(lambda value: value is None or received.append(value["sequence"]))
+    try:
+        loop.update("token", session, context)
+        qtbot.waitUntil(lambda: len(service.calls) == 1)
+        current[0] = replace(context, segments=(replace(context.segments[0], sequence=2),))
+        loop.update("token", session, current[0])
+        qtbot.waitUntil(lambda: len(service.calls) == 2)  # Both checks in flight at once.
+        service.gates[1].set()  # The newer check answers first...
+        qtbot.waitUntil(lambda: received == [2])
+        service.gates[0].set()  # ...then the older one arrives late.
+        qtbot.waitUntil(lambda: not loop.runner.busy)
+        assert received == [2]  # The late, older answer was dropped.
+    finally:
+        for gate in service.gates:
+            gate.set()
+        loop.wait_for_shutdown()
+
+
+def _actionable_service(answers):
+    """A Jev stand-in answering from a list: (tool, confidence) per call."""
+
+    class Answers(Service):
+        def propose(self, access, session, context, *, current_context):
+            self.calls.append(context)
+            tool, confidence = answers[min(len(self.calls) - 1, len(answers) - 1)]
+            return {
+                "target": {"tool": tool, "slide_id": "s1", "action_id": "a1"},
+                "confidence": confidence,
+                "sequence": context.segments[-1].sequence,
+            }
+
+    service = Answers()
+    service.release.set()
+    return service
+
+
+def _speak(qtbot, loop, session, final, texts, final_last=False):
+    segment = replace(final.segments[0], final=False, text="", stable_text="")
+    current = replace(final, segments=(segment,))
+    for index, text in enumerate(texts, start=1):
+        done = final_last and index == len(texts)
+        current = replace(
+            current,
+            segments=(replace(segment, sequence=index, text=text, stable_text=text, final=done),),
+        )
+        loop.current_context = lambda current=current: current
+        loop.update("token", session, current)
+        qtbot.waitUntil(lambda: not loop.runner.busy)
+
+
+def test_a_mid_sentence_action_waits_for_a_second_agreeing_answer(qtbot):
+    session, final = inputs()
+    loop = AgentLoop(_actionable_service([("zoom_region", 0.7)]))
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    acted = []
+    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+    try:
+        _speak(qtbot, loop, session, final, ["so let us zoom into the table"])
+        assert acted == []  # One mid-sentence answer is not enough.
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["so let us zoom into the table", "so let us zoom into the table right now"],
+        )
+        assert len(acted) == 1  # The next answer agreed.
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_a_very_confident_or_finished_answer_acts_at_once(qtbot):
+    session, final = inputs()
+    loop = AgentLoop(_actionable_service([("zoom_region", 0.95)]))
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    acted = []
+    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+    try:
+        _speak(qtbot, loop, session, final, ["so let us zoom into the table"])
+        assert len(acted) == 1  # 95% sure: no confirmation wait.
+    finally:
+        loop.wait_for_shutdown()
+    loop = AgentLoop(_actionable_service([("zoom_region", 0.6)]))
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    acted = []
+    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+    try:
+        _speak(qtbot, loop, session, final, ["zoom into the table please"], final_last=True)
+        assert len(acted) == 1  # A finished sentence is never held.
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_a_question_mid_sentence_waits_for_the_end_of_the_sentence(qtbot):
+    session, final = inputs()
+    loop = AgentLoop(_actionable_service([("highlight_region", 0.99)]))
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    acted = []
+    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+    try:
+        words = ["what do you think our NPS is", "what do you think our NPS is right now"]
+        _speak(qtbot, loop, session, final, words)
+        assert acted == []  # Even a confident answer waits while it looks like a question.
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            [*words, "what do you think our NPS is right now"],
+            final_last=True,
+        )
+        assert len(acted) == 1  # Once finished, Buddy decides on it normally.
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_one_sentence_moves_the_slide_only_once(qtbot):
+    """#270: "next slide" is acted on locally at once; Jev hearing the same sentence must not
+    move again (the presenter used to jump two slides)."""
+    session, final = inputs()
+    service = _actionable_service([("next_slide", 0.99)])
+    local_calls = []
+
+    def local(_session, context):
+        text = context.decision_segments[-1].text
+        if "next slide" in text and not local_calls:
+            local_calls.append(text)
+            return {"target": {"tool": "next_slide", "slide_id": "s2"}, "decision_id": "local"}
+        return None
+
+    loop = AgentLoop(service, local_navigation=local)
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    moves = []
+    loop.proposed.connect(lambda value: value is not None and moves.append(value["target"]["tool"]))
+    try:
+        _speak(qtbot, loop, session, final, ["so now we go to the next slide"])
+        assert moves == ["next_slide"]  # The instant local move.
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["so now we go to the next slide", "so now we go to the next slide where we see"],
+        )
+        assert moves == ["next_slide"]  # Jev's repeat for the same sentence was ignored.
+        later = replace(
+            final.segments[0],
+            segment_id="b",
+            sequence=9,
+            final=True,
+            text="Okay next slide please.",
+            stable_text="Okay next slide please.",
+        )
+        context = replace(final, segments=(later,))
+        loop.current_context = lambda: context
+        loop.update("token", session, context)
+        qtbot.waitUntil(lambda: not loop.runner.busy)
+        assert moves == ["next_slide", "next_slide"]  # A new sentence may move again.
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_a_zoom_in_the_same_sentence_as_a_slide_move_still_runs(qtbot):
+    session, final = inputs()
+    answers = [("next_slide", 0.99), ("zoom_region", 0.99)]
+    service = _actionable_service(answers)
+    loop = AgentLoop(service)
+    loop._prepared_for = session.id
+    loop.set_enabled(True)
+    acted = []
+    loop.proposed.connect(lambda value: value is not None and acted.append(value["target"]["tool"]))
+    try:
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["go to the next slide", "go to the next slide and zoom into the chart"],
+        )
+        assert acted == ["next_slide", "zoom_region"]
+    finally:
+        loop.wait_for_shutdown()

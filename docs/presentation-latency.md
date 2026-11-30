@@ -54,3 +54,70 @@ python scripts/presentation_latency_report.py `
 The report groups completed actions by PDF/PowerPoint source and reports sample count,
 p50, and p95. Failed action outcomes are counted separately and excluded from completed
 action percentiles. It reports proposal/backend percentiles and each backend phase too.
+
+## Continuous listening (#270)
+
+Buddy decides while the presenter is still talking. It does not wait for a pause or a full stop.
+
+- **When Buddy asks:** while a sentence is still being recognised, Buddy re-checks it every time about two new words have stabilised (`PARTIAL_GROWTH_CHARS`, 10 characters). It used to stop after three checks per sentence until the recogniser closed the sentence on a pause. `MAX_PARTIAL_CHECKS` (60) only bounds one very long, unbroken utterance.
+- **What Jev sees:** unchanged. Each check sends the full recent context: finished speech up to about 4,000 characters, plus the stable part of the sentence in progress. Only *how often* Buddy asks changed.
+- **Two checks in flight:** a new check can start while an earlier one is still waiting (`DECISION_CAPACITY` = 2), so a slow answer never blocks newer speech. The server admits two decisions per user at once (`MAX_DECISIONS_PER_USER`) and 32 per API replica. Before this it admitted one per user and refused the second as `busy`.
+  - The newest answer wins: once a newer answer has been delivered, an older one that arrives late is dropped.
+  - An older "no action" answer is dropped while a newer check is still running.
+  - Identical actions are still blocked by the policy, so more checks do not mean repeated actions.
+- **Nothing is refused for being busy:** an answer that arrives while the previous action is still running (its animation included), or while state is saving to the server, waits and runs right after, if the speech it came from has not changed. A reset never waits for a save at all, like slide navigation.
+
+- **No "speech is ongoing" note:** unfinished speech used to reach Jev with a note that the sentence was still being spoken. Jev then waited for the end, so commands followed by a comma or more words ("We go to the next slide, where…") were answered with *stay*. The note has been removed.
+  - Real Jev, Team Update slide: "next slide" phrasings went from 3/8 to 7/8 acted on.
+  - On 8 half-sentences whose unheard ending cancels the action, the note blocked 4 and its removal blocks 3. The extra case is the question "Should we go to the next slide…". The others ("We'll…", "In a moment…", "I was going to…") acted either way. Evidence: `build/evaluations/16-continuous-listening/probe_jev.py` (local).
+
+On a simulation of 20 run-on sentences with a command in the middle, at a normal speaking pace and with 0.8 s Jev answers, the old rules checked **0 of 20** commands before the sentence ended: their three checks were all spent before the command was spoken.
+
+The new rules checked **20 of 20**, with a median delay of 0 s after the command's last word (maximum 0.42 s).
+
+The cost is about 14 checks per long sentence instead of 3, so expect roughly 4 to 5 times more Jev calls while the presenter talks without pausing. The server's limit is 200 a minute.
+
+Evidence: `build/evaluations/16-continuous-listening/` (local).
+
+### Acting safely mid-sentence: confirmation and guards (#270)
+
+Acting on every mid-sentence answer is fast but not reliable. Two safeguards in `agent_loop.py` fix that:
+
+- **Fast confirmation** (`CONFIRM_MID_SENTENCE`, `CONFIRM_UNLESS_CONFIDENCE` = 0.85): an action Jev picks mid-sentence runs only when the next answer for the same sentence agrees, unless Jev is at least 85% sure.
+- **Guards** (`speech_guards.wait_for_end`): a sentence that so far looks like a question, a preview of a later part, a hedge or negation, or a recollection is only acted on once finished, because its end can flip the meaning. A guard never blocks an action: the finished sentence is decided normally.
+  - On the labelled sets it catches every negation, question and recall case (45/45), and every hand-written question, preview, hedge and recall (39/39).
+  - It delays 4 of 227 commands, to the end of their sentence.
+
+An answer for a finished sentence is never delayed by either safeguard.
+
+**Measured with the real Jev:** 276 labelled run-on sentences that the earlier tests did not use (165 should act, 111 should not), spoken at 0.4 s a word. Two runs each:
+
+| Version | Commands correct | Wrong action (of 111) | Wrong item (of 165) | Timing vs end of command, median | Slowest 10% |
+|---|---|---|---|---|---|
+| main (old) | 94.5% / 93.9% | 14 / 9 | 1 / 2 | 5.1 s after | 5.5 s after |
+| every ~2 words, no safeguard | 81.8% / 82.4% | 33 / 34 | 25 / 25 | 1.1 s before | 0.25 s after |
+| + guards only | 84.2% / 81.2% | 27 / 28 | 24 / 29 | 1.1 s before | 0.25 s after |
+| + confirmation only | 93.9% / 94.5% | 21 / 21 | 4 / 3 | 0.15 s before | 1.4 s after |
+| + confirmation + guards | 95.2% / 93.3% | 15 / 17 | 4 / 4 | 0.0 s | 1.4 s after |
+| **+ fast confirmation + guards (shipped)** | **93.3% / 92.7%** | **17 / 18** | **6 / 5** | **0.6 s before** | **0.3–0.6 s after** |
+
+The shipped version is about 1 point less accurate than main, with a few more wrong actions, and acts about 5.5 seconds sooner.
+
+Of its remaining wrong actions:
+- 8 are genuinely ambiguous commands ("Zoom in", "Show it"). The labels count acting on these as wrong; main also acts on 6 of them.
+- The rest are Jev's own judgment on finished sentences.
+
+Cost: 9.6 Jev calls per sentence, about $0.18 per presenting hour at $0.042 per million input tokens (about 1,200 tokens per call). Evidence: `build/evaluations/16-continuous-listening/big_eval.py`, `BIG_RESULTS.json` (local).
+
+### Database round trips per decision (#270)
+
+On staging, the server spent a median of 96 ms (90th percentile 300 ms) before Jev, against Jev's own 178 ms.
+
+It was not load: the API ran at about 4% CPU and the database at about 7%. The time was **22 sequential database queries per decision**, each a network round trip to the database (about 4.4 ms each on staging).
+
+It is now **12 queries**:
+- The verified subject's user id is remembered for 10 minutes. The token is still verified on every request.
+- The validation history is counted once, in a single query.
+- The post-decision recheck is one query that compares every value the input depends on, and falls back to the full re-read on any change.
+
+What remains is the read before Jev and the Jev budget's four queries. A test keeps a decision at 12 queries or fewer.

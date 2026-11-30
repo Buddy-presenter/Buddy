@@ -46,21 +46,29 @@ class TaskRunner(QObject):
     succeeded = Signal(int, object)
     failed = Signal(int, str)
     idle = Signal()
+    slot_free = Signal()  # A task finished; with capacity > 1 others may still run.
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(self, parent: QObject | None = None, capacity: int = 1) -> None:
         super().__init__(parent)
+        self.capacity = max(1, capacity)
         self.pool = QThreadPool(self)
-        self.pool.setMaxThreadCount(1)
+        self.pool.setMaxThreadCount(self.capacity)
         self._tasks: dict[int, Task] = {}
         self._next_id = 0
         self._stopping = False
 
     @property
     def busy(self) -> bool:
+        """Any task in flight."""
         return bool(self._tasks)
 
+    @property
+    def full(self) -> bool:
+        """No room for another task (equals ``busy`` for the default single slot)."""
+        return len(self._tasks) >= self.capacity
+
     def submit(self, operation: Callable[[], object]) -> int:
-        if self._stopping or self.busy:
+        if self._stopping or self.full:
             raise RuntimeError("The task runner is busy or shutting down.")
         self._next_id += 1
         task = Task(self._next_id, operation)
@@ -84,6 +92,8 @@ class TaskRunner(QObject):
     @Slot(int)
     def _finished(self, identifier: int) -> None:
         self._tasks.pop(identifier, None)
+        if not self._stopping:
+            self.slot_free.emit()
         if not self.busy:
             self.idle.emit()
 

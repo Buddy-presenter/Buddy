@@ -116,6 +116,10 @@ from buddy_desktop.voice_commands import (
 
 logger = logging.getLogger(__name__)
 NAVIGATION_TOOLS = {"next_slide", "previous_slide", "go_to_slide"}
+# Actions that never depend on a pending session save, so they run while one is in flight.
+# A reset ("remove the highlight", "zoom out") was blocked for seconds after every highlight
+# or zoom while its state saved to the server, and the presenter's request was dropped (#270).
+SYNC_INDEPENDENT_TOOLS = NAVIGATION_TOOLS | {"reset_view"}
 # Targets the desktop verifies itself before executing: slide moves against the loaded
 # deck and region actions against this session's saved, verified actions. The /agent
 # request that proposed them re-read the session and analysis moments earlier, so a
@@ -383,6 +387,8 @@ class PresentWidget(Page):
         self._powerpoint_verification.setInterval(5000)
         self._powerpoint_verification.timeout.connect(self._powerpoint_verification_expired)
         self.surface = SelectionSurface()
+        self.surface.pen_highlights = True  # Animated pen stroke while presenting (#270).
+        self.surface.animate_zoom = True  # Magnifier and eased zoom while presenting.
         self.executor = SlideExecutor(self.surface)
         self.executor.completed.connect(self._completed)
         self.executor.idle.connect(self._refresh)
@@ -1537,7 +1543,9 @@ class PresentWidget(Page):
             self._drop_proposal(value, "stale_capture")
             return
         target_value = value.get("target")
-        navigation = isinstance(target_value, dict) and target_value.get("tool") in NAVIGATION_TOOLS
+        navigation = (
+            isinstance(target_value, dict) and target_value.get("tool") in SYNC_INDEPENDENT_TOOLS
+        )
         busy_reasons = []
         if self.powerpoint_runner.busy:
             busy_reasons.append("powerpoint_operation")
@@ -1546,11 +1554,14 @@ class PresentWidget(Page):
         if not navigation and (self.session_runner.busy or self._session_pending_state is not None):
             busy_reasons.append("session_sync")
         if (
-            busy_reasons
-            and not self.policy_runner.busy
-            and self._policy_check is None
-            and self._native_completion is None
+            self.policy_runner.busy
+            or self._policy_check is not None
+            or self._native_completion is not None
         ):
+            # A previous action is still being checked or run (its animation included). The
+            # newest answer waits and runs right after, instead of being refused (#270).
+            busy_reasons.append("action_running")
+        if busy_reasons:
             self._deferred_agent_proposal = (value, time.monotonic_ns())
             logger.warning(
                 "presentation_policy event=proposal_deferred reason=%s",
@@ -2036,7 +2047,9 @@ class PresentWidget(Page):
             return
         decision_session = replace(session, state=state)
         target_value = value.get("target")
-        navigation = isinstance(target_value, dict) and target_value.get("tool") in NAVIGATION_TOOLS
+        navigation = (
+            isinstance(target_value, dict) and target_value.get("tool") in SYNC_INDEPENDENT_TOOLS
+        )
         busy_reasons = []
         if self.executor.busy:
             busy_reasons.append("slide_executor")
@@ -2047,11 +2060,12 @@ class PresentWidget(Page):
         if self._stream_snapshot is not None and not navigation:
             busy_reasons.append("session_event")
         if (
-            busy_reasons
-            and not self.policy_runner.busy
-            and self._policy_check is None
-            and self._policy_execution is None
+            self.policy_runner.busy
+            or self._policy_check is not None
+            or self._policy_execution is not None
         ):
+            busy_reasons.append("action_running")  # Wait and run next, as above (#270).
+        if busy_reasons:
             self._deferred_agent_proposal = (value, time.monotonic_ns())
             logger.warning(
                 "presentation_policy event=proposal_deferred reason=%s",
@@ -2112,7 +2126,11 @@ class PresentWidget(Page):
         if reason != "accepted":
             self._log_policy_rejection(prediction, context, reason)
         self.policy_status.setText(
-            ("Moving to the selected slide…" if navigation else "Checking the selected action…")
+            (
+                "Moving to the selected slide…"
+                if prediction.target.tool in NAVIGATION_TOOLS
+                else "Checking the selected action…"
+            )
             if reason == "accepted"
             else self._policy_rejection_message(reason)
         )
@@ -2444,6 +2462,9 @@ class PresentWidget(Page):
             or self._session_restore_state is not None
             or self._stream_snapshot is not None
             or self.policy_runner.busy
+            or self._policy_check is not None
+            or self._policy_execution is not None
+            or self._native_completion is not None
         ):
             return
         self._deferred_agent_proposal = None
