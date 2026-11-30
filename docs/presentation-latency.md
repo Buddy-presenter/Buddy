@@ -54,3 +54,23 @@ python scripts/presentation_latency_report.py `
 The report groups completed actions by PDF/PowerPoint source and reports sample count,
 p50, and p95. Failed action outcomes are counted separately and excluded from completed
 action percentiles. It reports proposal/backend percentiles and each backend phase too.
+
+## Continuous listening (#270)
+
+Buddy decides while the presenter is still talking. It does not wait for a pause or a full stop.
+
+- **When Buddy asks:** while a sentence is still being recognised, Buddy re-checks it every time about two new words have stabilised (`PARTIAL_GROWTH_CHARS`, 10 characters). It used to stop after three checks per sentence until the recogniser closed the sentence on a pause. `MAX_PARTIAL_CHECKS` (60) only bounds one very long, unbroken utterance.
+- **What Jev sees:** unchanged. Each check sends the full recent context: finished speech up to about 4,000 characters, plus the stable part of the sentence in progress. Only *how often* Buddy asks changed.
+- **Two checks in flight:** a new check can start while an earlier one is still waiting (`DECISION_CAPACITY` = 2), so a slow answer never blocks newer speech.
+  - The newest answer wins: once a newer answer has been delivered, an older one that arrives late is dropped.
+  - An older "no action" answer is dropped while a newer check is still running.
+  - Identical actions are still blocked by the policy, so more checks do not mean repeated actions.
+- **Nothing is refused for being busy:** an answer that arrives while the previous action is still running (its animation included), or while state is saving to the server, waits and runs right after, if the speech it came from has not changed. A reset never waits for a save at all, like slide navigation.
+
+On a simulation of 20 run-on sentences with a command in the middle, at a normal speaking pace and with 0.8 s Jev answers, the old rules checked **0 of 20** commands before the sentence ended: their three checks were all spent before the command was spoken.
+
+The new rules checked **20 of 20**, with a median delay of 0 s after the command's last word (maximum 0.42 s).
+
+The cost is about 14 checks per long sentence instead of 3, so expect roughly 4 to 5 times more Jev calls while the presenter talks without pausing. The server's limit is 200 a minute.
+
+Evidence: `build/evaluations/16-continuous-listening/` (local).

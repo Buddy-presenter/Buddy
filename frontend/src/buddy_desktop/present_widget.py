@@ -1554,11 +1554,14 @@ class PresentWidget(Page):
         if not navigation and (self.session_runner.busy or self._session_pending_state is not None):
             busy_reasons.append("session_sync")
         if (
-            busy_reasons
-            and not self.policy_runner.busy
-            and self._policy_check is None
-            and self._native_completion is None
+            self.policy_runner.busy
+            or self._policy_check is not None
+            or self._native_completion is not None
         ):
+            # A previous action is still being checked or run (its animation included). The
+            # newest answer waits and runs right after, instead of being refused (#270).
+            busy_reasons.append("action_running")
+        if busy_reasons:
             self._deferred_agent_proposal = (value, time.monotonic_ns())
             logger.warning(
                 "presentation_policy event=proposal_deferred reason=%s",
@@ -2057,11 +2060,12 @@ class PresentWidget(Page):
         if self._stream_snapshot is not None and not navigation:
             busy_reasons.append("session_event")
         if (
-            busy_reasons
-            and not self.policy_runner.busy
-            and self._policy_check is None
-            and self._policy_execution is None
+            self.policy_runner.busy
+            or self._policy_check is not None
+            or self._policy_execution is not None
         ):
+            busy_reasons.append("action_running")  # Wait and run next, as above (#270).
+        if busy_reasons:
             self._deferred_agent_proposal = (value, time.monotonic_ns())
             logger.warning(
                 "presentation_policy event=proposal_deferred reason=%s",
@@ -2458,6 +2462,9 @@ class PresentWidget(Page):
             or self._session_restore_state is not None
             or self._stream_snapshot is not None
             or self.policy_runner.busy
+            or self._policy_check is not None
+            or self._policy_execution is not None
+            or self._native_completion is not None
         ):
             return
         self._deferred_agent_proposal = None
