@@ -278,11 +278,13 @@ class PowerPointAutomation:
                 moment = frame / frames
                 for (shape, width), band in zip(strokes, bands, strict=True):
                     progress = band.progress(moment)
-                    shape.Width = max(1.0, width * progress)
+                    # A busy PowerPoint ("call rejected") only skips this frame of motion.
                     with contextlib.suppress(Exception):
+                        shape.Width = max(1.0, width * progress)
                         shape.Visible = -1 if progress > 0 else 0  # No sliver before its turn.
                 cls._move_pen(pen, pen_tip(bands, moment))
                 time.sleep(PEN_DURATION_MS / 1000 / frames)
+            cls._settle_strokes(strokes)
             if pen is not None:
                 # Lift the pen away: up and to the right, fading where Office supports it.
                 lift_frames = 5
@@ -297,6 +299,22 @@ class PowerPointAutomation:
                 with contextlib.suppress(Exception):
                     pen.Delete()  # The pen is never left on the slide or tracked as ink.
         return names
+
+    @staticmethod
+    def _settle_strokes(strokes: list[tuple[Any, float]]) -> None:
+        """Every stroke must end at its full, visible size, even if PowerPoint was busy."""
+        for shape, width in strokes:
+            for attempt in range(20):
+                try:
+                    shape.Width = width
+                    shape.Visible = -1
+                    break
+                except Exception:
+                    if attempt == 19:
+                        raise PowerPointError(
+                            "PowerPoint stayed busy and the highlight could not finish."
+                        ) from None
+                    time.sleep(0.05)
 
     @classmethod
     def _pen_picture(cls, shapes: Any, bands: tuple[Any, ...]) -> Any:

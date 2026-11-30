@@ -116,3 +116,27 @@ def test_highlighter_image_renders_with_a_transparent_background(qtbot):
         int(image.width() * TIP_FRACTION[0]) + 6, int(image.height() * TIP_FRACTION[1]) - 4
     )
     assert tip.alpha() > 0  # Ink is drawn right at the tip.
+
+
+def test_a_busy_powerpoint_only_delays_the_final_stroke(monkeypatch):
+    import pytest
+
+    from buddy_desktop.powerpoint import PowerPointAutomation, PowerPointError
+
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+
+    class Busy:
+        def __init__(self, refusals):
+            self.refusals, self.final = refusals, None
+
+        def __setattr__(self, name, value):
+            if name == "Width" and self.refusals > 0:
+                object.__setattr__(self, "refusals", self.refusals - 1)
+                raise RuntimeError("Call was rejected by callee.")
+            object.__setattr__(self, name, value)
+
+    shape = Busy(3)
+    PowerPointAutomation._settle_strokes([(shape, 120.0)])
+    assert shape.Width == 120.0 and shape.Visible == -1
+    with pytest.raises(PowerPointError, match="stayed busy"):
+        PowerPointAutomation._settle_strokes([(Busy(99), 120.0)])
