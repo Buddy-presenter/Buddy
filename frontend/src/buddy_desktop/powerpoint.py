@@ -22,6 +22,7 @@ from typing import Any, cast
 
 import psutil  # type: ignore[import-untyped]
 
+from buddy_desktop.action_motion import LENS_HOLD_MS
 from buddy_desktop.powerpoint_contract import (
     PowerPointAction,
     PowerPointActionResult,
@@ -52,6 +53,7 @@ class PowerPointAutomation:
         self._zoom_factory = zoom_factory
         self._zoom_window_id: int | None = None
         self._magnifier_session: Any | None = None
+        self._zoomed_into: tuple[int, Region] | None = None  # For the zoom-out glass.
         # One PowerPointAutomation instance serves a single TaskRunner, so operations are
         # serialized. The slide names themselves survive a Buddy restart while the
         # read-only PowerPoint session remains open; Reset scans by this private prefix.
@@ -77,6 +79,7 @@ class PowerPointAutomation:
             if name in requested:
                 found[name] = shape
 
+        cls._fade_out([found[name] for name in names if name in found])
         for name in reversed(names):
             shape = found.get(name)
             if shape is None:
@@ -86,6 +89,31 @@ class PowerPointAutomation:
                 shape.Delete()
         remaining = {str(shapes.Item(index).Name) for index in range(1, shapes.Count + 1)}
         return [name for name in names if name in remaining]
+
+    @staticmethod
+    def _fade_out(shapes: list[Any]) -> None:
+        """Fade Buddy's annotations away before deleting them (#270).
+
+        Each step changes one transparency per shape, so nothing moves or shivers. A busy
+        PowerPoint only skips a step; the caller deletes the shapes either way.
+        """
+        from buddy_desktop.action_motion import HIGHLIGHT_FADE_MS
+
+        parts: list[tuple[Any, float]] = []
+        for shape in shapes:
+            for part in ("Fill", "Line"):
+                with suppress(Exception):
+                    fmt = getattr(shape, part)
+                    if fmt.Visible:
+                        parts.append((fmt, float(fmt.Transparency)))
+        if not parts:
+            return
+        frames = 6
+        for frame in range(1, frames + 1):
+            for fmt, start in parts:
+                with suppress(Exception):
+                    fmt.Transparency = start + (1 - start) * frame / frames
+            time.sleep(HIGHLIGHT_FADE_MS / 1000 / frames)
 
     @classmethod
     def _delete_all_managed_shapes(cls, slide: Any) -> list[str]:
@@ -238,12 +266,10 @@ class PowerPointAutomation:
 
         from buddy_desktop.action_motion import (
             PEN_DURATION_MS,
-            PEN_LIFT_MS,
             PEN_OPACITY,
             PEN_RGB,
             PenBand,
             line_bands,
-            pen_tip,
         )
 
         # Text gets one stroke per measured line; a free area (picture, chart) gets one stroke.
@@ -271,35 +297,17 @@ class PowerPointAutomation:
                 source = text_range.Parent.Parent
                 while shape.ZOrderPosition > source.ZOrderPosition:
                     shape.ZOrder(3)  # msoSendBackward
-        pen = cls._pen_picture(shapes, bands)
         frames = 14
-        try:
-            for frame in range(1, frames + 1):
-                moment = frame / frames
-                for (shape, width), band in zip(strokes, bands, strict=True):
-                    progress = band.progress(moment)
-                    # A busy PowerPoint ("call rejected") only skips this frame of motion.
-                    with contextlib.suppress(Exception):
-                        shape.Width = max(1.0, width * progress)
-                        shape.Visible = -1 if progress > 0 else 0  # No sliver before its turn.
-                cls._move_pen(pen, pen_tip(bands, moment))
-                time.sleep(PEN_DURATION_MS / 1000 / frames)
-            cls._settle_strokes(strokes)
-            if pen is not None:
-                # Moving a picture takes two separate PowerPoint updates (Left, then Top), which
-                # shows as a shiver, so the pen stays still and only fades where Office can
-                # fade pictures; otherwise it is simply removed.
-                lift_frames = 6
-                for frame in range(1, lift_frames + 1):
-                    try:
-                        pen.PictureFormat.Transparency = frame / lift_frames
-                    except Exception:
-                        break
-                    time.sleep(PEN_LIFT_MS / 1000 / lift_frames)
-        finally:
-            if pen is not None:
+        for frame in range(1, frames + 1):
+            moment = frame / frames
+            for (shape, width), band in zip(strokes, bands, strict=True):
+                progress = band.progress(moment)
+                # A busy PowerPoint ("call rejected") only skips this frame of motion.
                 with contextlib.suppress(Exception):
-                    pen.Delete()  # The pen is never left on the slide or tracked as ink.
+                    shape.Width = max(1.0, width * progress)
+                    shape.Visible = -1 if progress > 0 else 0  # No sliver before its turn.
+            time.sleep(PEN_DURATION_MS / 1000 / frames)
+        cls._settle_strokes(strokes)
         return names
 
     @staticmethod
@@ -317,36 +325,6 @@ class PowerPointAutomation:
                             "PowerPoint stayed busy and the highlight could not finish."
                         ) from None
                     time.sleep(0.05)
-
-    @classmethod
-    def _pen_picture(cls, shapes: Any, bands: tuple[Any, ...]) -> Any:
-        """Place Buddy's highlighter image at the first stroke; None if it cannot be shown."""
-        from buddy_desktop.action_motion import PEN_LENGTH_LINES, pen_tip
-        from buddy_desktop.pen_tool import highlighter_png
-
-        tip = pen_tip(bands, 0.0)
-        if tip is None:
-            return None
-        try:
-            # PowerPoint's line bounds include paragraph spacing, so they run taller than the
-            # PDF estimate; 0.75 brings the pen back to the same size relative to the text.
-            size = tip[2] * PEN_LENGTH_LINES * 0.75 / 1.05  # The image's pen spans 1.05x.
-            pen = shapes.AddPicture(str(highlighter_png()), 0, -1, tip[0], tip[1], size, size)
-            pen.Name = "BuddyPen_" + uuid.uuid4().hex
-            cls._move_pen(pen, tip)
-            return pen
-        except Exception:
-            return None  # The stroke still draws; only the decorative pen is skipped.
-
-    @staticmethod
-    def _move_pen(pen: Any, tip: tuple[float, float, float] | None) -> None:
-        from buddy_desktop.pen_tool import TIP_FRACTION
-
-        if pen is None or tip is None:
-            return
-        with contextlib.suppress(Exception):
-            pen.Left = tip[0] - pen.Width * TIP_FRACTION[0]
-            pen.Top = tip[1] - pen.Height * TIP_FRACTION[1]
 
     @classmethod
     def _create_annotation_shapes(
@@ -1012,17 +990,19 @@ class PowerPointAutomation:
                     # Retain cleanup ownership even if confirmation fails after input.
                     self._zoom_window_id = info.window_id
                     driver = self._zoom_driver()
-                    lens = self._show_lens(
+                    lens = self._place_lens(
                         window.Presentation.Slides.Item(info.slide_index), info, action.region
                     )
+                    if lens:
+                        time.sleep(LENS_HOLD_MS / 1000)  # The glass rests on the target first.
+                    self._zoomed_into = (info.slide_index, action.region)
                     try:
                         driver.on_zoom_step = lambda t: self._drop_lens(lens, t)
                         driver.zoom(info, action.region, verified_window)
                     finally:
                         self._drop_lens(lens, 1.0)
                 else:
-                    if self._magnifier_session is not None:
-                        self._magnifier_session.release(animate=True)  # Ease back out.
+                    self._zoom_out(window, info)
                     view.GotoSlide(info.slide_index, 0)
                     self._zoom_window_id = None
             elif action.kind in {"next_slide", "previous_slide", "go_to_slide"}:
@@ -1119,14 +1099,44 @@ class PowerPointAutomation:
                 driver.magnifier = self._magnifier_session
         return driver
 
-    @staticmethod
-    def _show_lens(slide: Any, info: PresentationInfo, region: Region) -> list[Any]:
-        """Place Buddy's magnifying glass on the target and let it rest before zooming.
+    def _zoom_out(self, window: Any, info: PresentationInfo) -> None:
+        """Mirror of zoom in: glide out, the glass gathers around the area just left, rests,
+        then goes. Without a zoom of ours to undo, there is nothing to animate."""
+        from buddy_desktop.action_motion import LENS_FADE_FRACTION
 
-        One full-slide picture appears at once (no moving parts, so nothing shivers). It is
-        decoration only: if PowerPoint cannot show it, the zoom simply goes ahead.
+        session = self._magnifier_session
+        previous, self._zoomed_into = self._zoomed_into, None
+        if session is None or session.owned is None:
+            if session is not None:
+                session.release()
+            return
+        lens: list[Any] = []
+
+        def gather(progress: float) -> None:
+            if (
+                not lens
+                and previous is not None
+                and previous[0] == info.slide_index
+                and progress >= 1 - LENS_FADE_FRACTION
+            ):
+                slide = window.Presentation.Slides.Item(info.slide_index)
+                lens.extend(self._place_lens(slide, info, previous[1]))
+
+        try:
+            session.release(animate=True, on_step=gather)
+            if lens:
+                time.sleep(LENS_HOLD_MS / 1000)
+        finally:
+            self._drop_lens(lens, 1.0)
+
+    @staticmethod
+    def _place_lens(slide: Any, info: PresentationInfo, region: Region) -> list[Any]:
+        """Place Buddy's magnifying glass around ``region``: one full-slide picture.
+
+        It appears at once (no moving parts, so nothing shivers). It is decoration only: if
+        PowerPoint cannot show it, the zoom simply goes ahead.
         """
-        from buddy_desktop.action_motion import LENS_HOLD_MS, lens_circle
+        from buddy_desktop.action_motion import lens_circle
         from buddy_desktop.zoom_lens import magnifier_png
 
         try:
@@ -1142,7 +1152,6 @@ class PowerPointAutomation:
             picture.Name = "BuddyLens_" + uuid.uuid4().hex
         except Exception:
             return []
-        time.sleep(LENS_HOLD_MS / 1000)
         return [picture]
 
     @staticmethod

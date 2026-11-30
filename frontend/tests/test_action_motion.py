@@ -3,13 +3,9 @@
 from PySide6.QtGui import QColor, QImage
 
 from buddy_desktop.action_motion import (
-    PEN_DURATION_MS,
-    PEN_LIFT_MS,
     ease_out,
     line_bands,
     pen_bands,
-    pen_lift,
-    pen_tip,
     seed_for,
     stroke_outline,
 )
@@ -82,42 +78,6 @@ def test_pen_animates_then_rests_and_any_new_action_finishes_it(qtbot):
     assert surface._pen_progress == 1.0 and surface.highlight is None
 
 
-def test_pen_rides_the_leading_edge_line_by_line_then_lifts_away():
-    bands = pen_bands(Region(0, 0, 200, 60), 520)  # Two lines.
-    x, y, line = pen_tip(bands, 0.25)
-    assert 0 < x < 200 and 0 <= y <= 30 and line == 30
-    x, y, _ = pen_tip(bands, 0.75)
-    assert 30 <= y <= 60  # Moved on to the second line.
-    assert pen_tip(bands, 1.0)[0] == 200
-    assert pen_tip((), 0.5) is None
-    assert pen_lift(0) == (0.0, 1.0)
-    assert pen_lift(PEN_DURATION_MS) == (1.0, 1.0)
-    assert pen_lift(PEN_DURATION_MS + PEN_LIFT_MS / 2) == (1.0, 0.5)
-    assert pen_lift(PEN_DURATION_MS + PEN_LIFT_MS * 2) == (1.0, 0.0)
-
-
-def test_presenting_surface_shows_the_pen_only_while_drawing(qtbot):
-    surface = _surface(qtbot)
-    surface.pen_highlights = True
-    surface.set_highlight(Region(10, 10, 200, 20))
-    assert surface._pen_opacity == 1.0
-    qtbot.waitUntil(lambda: surface._pen_opacity == 0.0, timeout=2000)
-    assert surface._pen_progress == 1.0
-    surface.grab()  # Paints the finished stroke without the pen.
-
-
-def test_highlighter_image_renders_with_a_transparent_background(qtbot):
-    from buddy_desktop.pen_tool import TIP_FRACTION, highlighter_png
-
-    image = QImage(str(highlighter_png()))
-    assert not image.isNull()
-    assert image.pixelColor(image.width() - 2, image.height() - 2).alpha() == 0
-    tip = image.pixelColor(
-        int(image.width() * TIP_FRACTION[0]) + 6, int(image.height() * TIP_FRACTION[1]) - 4
-    )
-    assert tip.alpha() > 0  # Ink is drawn right at the tip.
-
-
 def test_a_busy_powerpoint_only_delays_the_final_stroke(monkeypatch):
     import pytest
 
@@ -156,6 +116,11 @@ def test_zoom_rests_on_the_glass_then_eases_in_and_the_glass_leaves_early():
     assert 0.4 < middle.camera < 0.6 and middle.lens == 0.0
     assert zoom_frame(zoom_total_ms(True), True).camera == 1.0
     assert zoom_frame(0, False).lens == 0.0 and zoom_frame(zoom_total_ms(False), False).camera == 1
+    # Zoom out mirrors zoom in: glide out as the glass gathers, rest, then fade.
+    assert zoom_frame(0, True, False) == zoom_frame(0, True, False).__class__(0.0, 0.0)
+    assert zoom_frame(ZOOM_MS, True, False).camera == 1.0
+    assert zoom_frame(ZOOM_MS, True, False).lens == 1.0
+    assert zoom_frame(zoom_total_ms(True, False), True, False).lens == 0.0
     cx, cy, r = lens_circle(Region(100, 100, 40, 30), 960, 540)
     assert (cx, cy) == (120, 115) and r > 25  # Small targets are enclosed.
     assert lens_circle(Region(0, 100, 900, 40), 960, 540)[2] <= 0.24 * 540  # Wide: capped.
@@ -171,7 +136,8 @@ def test_presenting_zoom_moves_the_view_while_region_is_the_target_at_once(qtbot
     qtbot.waitUntil(lambda: surface._display is None, timeout=3000)
     assert surface.mapping() is not None
     surface.reset()
-    assert surface.region == surface.slide.full and surface._lens is None  # Out: no glass.
+    assert surface.region == surface.slide.full
+    assert surface._lens == (150.0, 80.0, 54.0)  # Zoom out mirrors zoom in: glass on the area left.
     surface.set_region(target)
     surface.commit(surface.slide, QImage(400, 225, QImage.Format.Format_ARGB32), target)
     assert surface._display is None  # A new slide ends any camera move at once.
@@ -181,3 +147,44 @@ def test_validation_surfaces_still_jump_straight_to_the_region(qtbot):
     surface = _surface(qtbot)
     surface.set_region(Region(100, 50, 100, 60))
     assert surface._display is None and surface._lens is None
+
+
+def test_a_removed_or_replaced_highlight_fades_away(qtbot):
+    surface = _surface(qtbot)
+    surface.pen_highlights = True
+    first = Region(10, 10, 200, 20)
+    surface.set_highlight(first)
+    qtbot.waitUntil(lambda: surface._pen_progress == 1.0, timeout=2000)
+    surface.reset()
+    assert surface.highlight is None  # Gone from Buddy's state at once...
+    assert surface._fading and surface._fade_opacity == 1.0  # ...while it fades on screen.
+    surface.grab()
+    qtbot.waitUntil(lambda: not surface._fading, timeout=2000)
+    surface.set_highlight(first)
+    surface.set_highlight(Region(10, 60, 200, 20))
+    assert surface._fading  # The old one fades while the new one draws.
+    surface.commit(surface.slide, QImage(400, 225, QImage.Format.Format_ARGB32), surface.slide.full)
+    assert not surface._fading  # A new slide replaces everything at once.
+
+
+def test_powerpoint_annotations_fade_before_they_are_deleted(monkeypatch):
+    from types import SimpleNamespace
+
+    from buddy_desktop.powerpoint import PowerPointAutomation
+
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+    fill = SimpleNamespace(Visible=-1, Transparency=0.45)
+    line = SimpleNamespace(Visible=0, Transparency=0.0)
+    history = []
+
+    class Fill(SimpleNamespace):
+        def __setattr__(self, name, value):
+            if name == "Transparency":
+                history.append(value)
+            super().__setattr__(name, value)
+
+    fill = Fill(Visible=-1, Transparency=0.45)
+    PowerPointAutomation._fade_out([SimpleNamespace(Fill=fill, Line=line)])
+    assert history == sorted(history) and history[-1] == 1.0
+    assert line.Transparency == 0.0  # Hidden outlines are left alone.
+    PowerPointAutomation._fade_out([SimpleNamespace()])  # Shapes without formats are skipped.

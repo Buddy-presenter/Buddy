@@ -92,3 +92,26 @@ def test_an_interrupted_glide_is_always_reset(monkeypatch):
     with contextlib.suppress(KeyboardInterrupt):
         session.apply(42, ZoomPlan(3, 600, 300), (1920, 1080), fail)
     assert lib.current == ZoomPlan(1, 0, 0) and session.owned is None
+
+
+def test_release_still_resets_when_windows_cannot_read_the_view(monkeypatch):
+    """The slideshow closing mid-zoom must not leave the screen magnified or crash."""
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    lib = FakeMagnifier()
+    gui = SimpleNamespace(IsWindow=lambda _: True, GetForegroundWindow=lambda: 42)
+    session = MagnifierSession(gui, lib)
+    session.apply(42, ZoomPlan(2, 100, 200))
+    lib.MagGetFullscreenTransform = lambda *_a: 0  # Windows can no longer report the view.
+    session.release(animate=True)
+    assert lib.current == ZoomPlan(1, 0, 0) and session.owned is None
+
+
+def test_zoom_out_reports_progress_so_the_glass_can_gather(monkeypatch):
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    lib = FakeMagnifier()
+    gui = SimpleNamespace(IsWindow=lambda _: True, GetForegroundWindow=lambda: 42)
+    session = MagnifierSession(gui, lib)
+    session.apply(42, ZoomPlan(2, 480, 270), (1920, 1080))
+    steps = []
+    session.release(animate=True, on_step=steps.append)
+    assert steps and steps == sorted(steps) and lib.current == ZoomPlan(1, 0, 0)

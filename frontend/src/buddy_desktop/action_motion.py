@@ -12,11 +12,8 @@ from buddy_desktop.slide_contract import Region
 
 # A marker sweep reads as "drawn" at roughly 0.4 s; longer starts to feel slow next to speech.
 PEN_DURATION_MS = 420
-# After the last stroke, the pen lifts away (fades) over this long.
-PEN_LIFT_MS = 200
-PEN_TOTAL_MS = PEN_DURATION_MS + PEN_LIFT_MS
-# Pen length (tip to cap) as a multiple of the line height it is marking.
-PEN_LENGTH_LINES = 3.4
+# A removed highlight fades away over this long (#270).
+HIGHLIGHT_FADE_MS = 220
 # Fraction of the slide height treated as one line of body text when lines are unknown.
 _LINE_FRACTION = 0.055
 MAX_PEN_LINES = 6
@@ -112,33 +109,11 @@ def seed_for(region: Region) -> int:
     return int(region.x * 31 + region.y * 17 + region.width * 7 + region.height) % 997
 
 
-def pen_tip(bands: tuple[PenBand, ...], t: float) -> tuple[float, float, float] | None:
-    """Where the pen's ink tip is at stroke time ``t``: (x, y, line height), or None.
-
-    The tip rides the leading edge of the stroke being drawn, at the lower part of the line
-    as a hand-held highlighter would. Between lines it jumps to the next line's start.
-    """
-    if not bands:
-        return None
-    active = next((band for band in bands if t < band.end), bands[-1])
-    region = active.region
-    x = region.x + region.width * active.progress(t)
-    return x, region.y + region.height * 0.72, region.height
-
-
-def pen_lift(elapsed_ms: float) -> tuple[float, float]:
-    """(stroke progress 0..1, pen opacity 0..1) at ``elapsed_ms`` since the stroke began."""
-    stroke = min(1.0, max(0.0, elapsed_ms / PEN_DURATION_MS))
-    if elapsed_ms <= PEN_DURATION_MS:
-        return stroke, 1.0
-    return stroke, max(0.0, 1 - (elapsed_ms - PEN_DURATION_MS) / PEN_LIFT_MS)
-
-
 # Zoom (#270): a magnifying glass marks the target, then the view eases into it.
 LENS_IN_MS = 120  # Glass fades in (PDF; PowerPoint shows it at once).
 LENS_HOLD_MS = 320  # Glass rests on the target before the zoom starts (includes fade-in).
 ZOOM_MS = 560  # Smooth zoom into the region.
-ZOOM_OUT_MS = 420  # Smooth zoom back out to the full slide.
+ZOOM_OUT_MS = ZOOM_MS  # Zoom out mirrors zoom in.
 LENS_FADE_FRACTION = 0.4  # The glass is gone by this fraction of the zoom.
 ZOOM_FRAMES = 24  # PowerPoint magnifier steps for a zoom (one atomic call each).
 
@@ -171,19 +146,34 @@ class ZoomFrame:
     lens: float  # 0..1 glass opacity
 
 
-def zoom_frame(elapsed_ms: float, with_lens: bool) -> ZoomFrame:
-    """Camera progress and glass opacity ``elapsed_ms`` after a zoom action started."""
-    hold = LENS_HOLD_MS if with_lens else 0
-    if with_lens and elapsed_ms < hold:
-        return ZoomFrame(0.0, min(1.0, elapsed_ms / LENS_IN_MS))
-    duration = ZOOM_MS if with_lens else ZOOM_OUT_MS
-    t = min(1.0, max(0.0, (elapsed_ms - hold) / duration))
-    lens = max(0.0, 1 - t / LENS_FADE_FRACTION) if with_lens else 0.0
-    return ZoomFrame(ease_in_out(t), lens)
+def zoom_frame(elapsed_ms: float, with_lens: bool, zooming_in: bool = True) -> ZoomFrame:
+    """Camera progress and glass opacity ``elapsed_ms`` after a zoom action started.
+
+    Zoom out mirrors zoom in: in = glass rests on the target, then the view glides in while
+    the glass leaves; out = the view glides out while the glass gathers around the area just
+    left, the glass rests, then fades.
+    """
+    if not with_lens:
+        t = min(1.0, max(0.0, elapsed_ms / ZOOM_MS))
+        return ZoomFrame(ease_in_out(t), 0.0)
+    if zooming_in:
+        if elapsed_ms < LENS_HOLD_MS:
+            return ZoomFrame(0.0, min(1.0, elapsed_ms / LENS_IN_MS))
+        t = min(1.0, max(0.0, (elapsed_ms - LENS_HOLD_MS) / ZOOM_MS))
+        return ZoomFrame(ease_in_out(t), max(0.0, 1 - t / LENS_FADE_FRACTION))
+    if elapsed_ms < ZOOM_MS:
+        t = max(0.0, elapsed_ms / ZOOM_MS)
+        return ZoomFrame(
+            ease_in_out(t), max(0.0, (t - (1 - LENS_FADE_FRACTION)) / LENS_FADE_FRACTION)
+        )
+    after = elapsed_ms - ZOOM_MS
+    rest = LENS_HOLD_MS - LENS_IN_MS
+    lens = 1.0 if after < rest else max(0.0, 1 - (after - rest) / LENS_IN_MS)
+    return ZoomFrame(1.0, lens)
 
 
-def zoom_total_ms(with_lens: bool) -> int:
-    return LENS_HOLD_MS + ZOOM_MS if with_lens else ZOOM_OUT_MS
+def zoom_total_ms(with_lens: bool, zooming_in: bool = True) -> int:
+    return LENS_HOLD_MS + ZOOM_MS if with_lens else ZOOM_MS
 
 
 def ease_in_out(t: float) -> float:

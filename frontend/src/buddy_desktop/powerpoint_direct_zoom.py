@@ -127,19 +127,27 @@ class MagnifierSession:
                     on_step(frame / ZOOM_FRAMES)
             time.sleep(duration_ms / 1000 / ZOOM_FRAMES)
 
-    def release(self, *, animate: bool = False) -> None:
+    def release(self, *, animate: bool = False, on_step: Any = None) -> None:
         with self.lock:
             self.generation += 1
             try:
-                if self.owned is not None and (
-                    self.gliding or self._matches(self._get(), self.owned)
-                ):
+                try:
+                    ours = self.owned is not None and (
+                        self.gliding or self._matches(self._get(), self.owned)
+                    )
+                except PowerPointError:
+                    # Windows cannot report the view (the slideshow may have just closed). We
+                    # still own a transform, so return the screen to normal rather than risk
+                    # leaving it magnified.
+                    ours, animate = self.owned is not None, False
+                if ours:
                     if animate:
                         from buddy_desktop.action_motion import ZOOM_OUT_MS
 
                         with contextlib.suppress(PowerPointError):
-                            self._glide(self.owned, ZoomPlan(1.0, 0, 0), ZOOM_OUT_MS)
-                    self._set(ZoomPlan(1.0, 0, 0))
+                            self._glide(self.owned, ZoomPlan(1.0, 0, 0), ZOOM_OUT_MS, on_step)
+                    with contextlib.suppress(PowerPointError):
+                        self._set(ZoomPlan(1.0, 0, 0))
             finally:
                 self.owned = None
                 self.gliding = False
@@ -195,7 +203,8 @@ class MagnifierSession:
                     if self.generation != generation or self.owned is None:
                         return
                     if not self.gui.IsWindow(hwnd) or self.gui.GetForegroundWindow() != hwnd:
-                        self.release()
+                        with contextlib.suppress(Exception):  # Background clean-up never crashes.
+                            self.release()
                         return
 
         threading.Thread(target=watch, name="buddy-zoom-cleanup", daemon=True).start()
