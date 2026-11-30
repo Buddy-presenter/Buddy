@@ -53,7 +53,6 @@ class PowerPointAutomation:
         self._zoom_factory = zoom_factory
         self._zoom_window_id: int | None = None
         self._magnifier_session: Any | None = None
-        self._zoomed_into: tuple[int, Region] | None = None  # For the zoom-out glass.
         # One PowerPointAutomation instance serves a single TaskRunner, so operations are
         # serialized. The slide names themselves survive a Buddy restart while the
         # read-only PowerPoint session remains open; Reset scans by this private prefix.
@@ -226,28 +225,6 @@ class PowerPointAutomation:
         raise PowerPointError("The source object is no longer available on this slide.")
 
     @classmethod
-    def _pen_lines(cls, text_range: Any, region: Region) -> list[Region]:
-        """Exact bounds of each text line PowerPoint laid out inside the highlight."""
-        if text_range is None:
-            return []
-        lines: list[Region] = []
-        try:
-            for index in range(1, int(text_range.Lines().Count) + 1):
-                line = text_range.Lines(index)
-                x, y, width, height = map(
-                    float, (line.BoundLeft, line.BoundTop, line.BoundWidth, line.BoundHeight)
-                )
-                if all(math.isfinite(v) for v in (x, y, width, height)) and width > 0:
-                    left, top = max(region.x, x - 3), max(region.y, y - 1)
-                    right = min(region.x + region.width, x + width + 3)
-                    bottom = min(region.y + region.height, y + height + 1)
-                    if right > left and bottom > top:
-                        lines.append(Region(left, top, right - left, bottom - top))
-        except Exception:
-            return []
-        return lines
-
-    @classmethod
     def _draw_pen_highlight(
         cls,
         shapes: Any,
@@ -269,11 +246,10 @@ class PowerPointAutomation:
             PEN_OPACITY,
             PEN_RGB,
             PenBand,
-            line_bands,
         )
 
-        # Text gets one stroke per measured line; a free area (picture, chart) gets one stroke.
-        bands = line_bands(cls._pen_lines(text_range, region)) or (PenBand(region, 0.0, 1.0),)
+        # One stroke per highlight, however tall: a highlight is a single mark.
+        bands = (PenBand(region, 0.0, 1.0),)
         strokes: list[tuple[Any, float]] = []
         names: list[str] = []
         for band in bands:
@@ -959,6 +935,7 @@ class PowerPointAutomation:
             if self._zoom_window_id == info.window_id and action.kind not in {
                 "zoom_region",
                 "reset_zoom",
+                "reset_view",  # Zooms out smoothly below, then clears annotations.
             }:
                 self.release_zoom()
                 view.GotoSlide(info.slide_index, 0)
@@ -995,7 +972,6 @@ class PowerPointAutomation:
                     )
                     if lens:
                         time.sleep(LENS_HOLD_MS / 1000)  # The glass rests on the target first.
-                    self._zoomed_into = (info.slide_index, action.region)
                     try:
                         driver.on_zoom_step = lambda t: self._drop_lens(lens, t)
                         driver.zoom(info, action.region, verified_window)
@@ -1027,6 +1003,10 @@ class PowerPointAutomation:
                     view.PointerColor.RGB = action.color
                 view.PointerType = pointer_types[action.pointer_tool or "arrow"]
             elif action.kind in {"erase_drawing", "reset_view"}:
+                if action.kind == "reset_view" and self._zoom_window_id == info.window_id:
+                    self._zoom_out(window, info)
+                    view.GotoSlide(info.slide_index, 0)
+                    self._zoom_window_id = None
                 slide = window.Presentation.Slides.Item(info.slide_index)
                 # Office 16 can leave native pen marks visible when EraseDrawing is
                 # called while the pen pointer remains active. Return to the arrow
@@ -1100,34 +1080,9 @@ class PowerPointAutomation:
         return driver
 
     def _zoom_out(self, window: Any, info: PresentationInfo) -> None:
-        """Mirror of zoom in: glide out, the glass gathers around the area just left, rests,
-        then goes. Without a zoom of ours to undo, there is nothing to animate."""
-        from buddy_desktop.action_motion import LENS_FADE_FRACTION
-
-        session = self._magnifier_session
-        previous, self._zoomed_into = self._zoomed_into, None
-        if session is None or session.owned is None:
-            if session is not None:
-                session.release()
-            return
-        lens: list[Any] = []
-
-        def gather(progress: float) -> None:
-            if (
-                not lens
-                and previous is not None
-                and previous[0] == info.slide_index
-                and progress >= 1 - LENS_FADE_FRACTION
-            ):
-                slide = window.Presentation.Slides.Item(info.slide_index)
-                lens.extend(self._place_lens(slide, info, previous[1]))
-
-        try:
-            session.release(animate=True, on_step=gather)
-            if lens:
-                time.sleep(LENS_HOLD_MS / 1000)
-        finally:
-            self._drop_lens(lens, 1.0)
+        """Glide smoothly back to the full slide (no glass on the way out)."""
+        if self._magnifier_session is not None:
+            self._magnifier_session.release(animate=True)
 
     @staticmethod
     def _place_lens(slide: Any, info: PresentationInfo, region: Region) -> list[Any]:

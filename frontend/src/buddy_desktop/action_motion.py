@@ -14,9 +14,6 @@ from buddy_desktop.slide_contract import Region
 PEN_DURATION_MS = 420
 # A removed highlight fades away over this long (#270).
 HIGHLIGHT_FADE_MS = 220
-# Fraction of the slide height treated as one line of body text when lines are unknown.
-_LINE_FRACTION = 0.055
-MAX_PEN_LINES = 6
 # Buddy orange (#F5843D, the middle of the brand's warm ramp), identical in both modes.
 PEN_RGB = (245, 132, 61)
 # How strongly the ink covers the slide. Over a white slide both modes give the same tint:
@@ -46,27 +43,6 @@ class PenBand:
         return ease_out((t - self.start) / (self.end - self.start))
 
 
-def _stagger(regions: list[Region]) -> tuple[PenBand, ...]:
-    count = len(regions)
-    return tuple(
-        PenBand(region, index / count, (index + 1) / count) for index, region in enumerate(regions)
-    )
-
-
-def pen_bands(region: Region, slide_height: float) -> tuple[PenBand, ...]:
-    """Split a highlight into one stroke per estimated text line, top to bottom."""
-    line = max(1.0, slide_height * _LINE_FRACTION)
-    count = 1 if region.height < line * 1.3 else round(region.height / line)
-    count = max(1, min(MAX_PEN_LINES, count))
-    height = region.height / count
-    return _stagger(
-        [
-            Region(region.x, region.y + index * height, region.width, height)
-            for index in range(count)
-        ]
-    )
-
-
 def trimmed(band: PenBand, left: float, right: float) -> PenBand:
     """The same stroke, shortened to where this line's text actually starts and ends."""
     region = band.region
@@ -74,12 +50,6 @@ def trimmed(band: PenBand, left: float, right: float) -> PenBand:
     if right - left < region.height:  # No readable ink found: keep the full stroke.
         return band
     return PenBand(Region(left, region.y, right - left, region.height), band.start, band.end)
-
-
-def line_bands(lines: list[Region]) -> tuple[PenBand, ...]:
-    """Strokes for measured text lines (PowerPoint knows each line's exact bounds)."""
-    usable = [line for line in lines if line.width > 0 and line.height > 0][:MAX_PEN_LINES]
-    return _stagger(usable)
 
 
 def stroke_outline(band: Region, progress: float, seed: int) -> list[tuple[float, float]]:
@@ -146,33 +116,22 @@ class ZoomFrame:
     lens: float  # 0..1 glass opacity
 
 
-def zoom_frame(elapsed_ms: float, with_lens: bool, zooming_in: bool = True) -> ZoomFrame:
+def zoom_frame(elapsed_ms: float, with_lens: bool) -> ZoomFrame:
     """Camera progress and glass opacity ``elapsed_ms`` after a zoom action started.
 
-    Zoom out mirrors zoom in: in = glass rests on the target, then the view glides in while
-    the glass leaves; out = the view glides out while the glass gathers around the area just
-    left, the glass rests, then fades.
+    Zoom in: the glass rests on the target, then the view glides in while the glass leaves.
+    Zoom out (no glass): just the smooth glide back.
     """
     if not with_lens:
         t = min(1.0, max(0.0, elapsed_ms / ZOOM_MS))
         return ZoomFrame(ease_in_out(t), 0.0)
-    if zooming_in:
-        if elapsed_ms < LENS_HOLD_MS:
-            return ZoomFrame(0.0, min(1.0, elapsed_ms / LENS_IN_MS))
-        t = min(1.0, max(0.0, (elapsed_ms - LENS_HOLD_MS) / ZOOM_MS))
-        return ZoomFrame(ease_in_out(t), max(0.0, 1 - t / LENS_FADE_FRACTION))
-    if elapsed_ms < ZOOM_MS:
-        t = max(0.0, elapsed_ms / ZOOM_MS)
-        return ZoomFrame(
-            ease_in_out(t), max(0.0, (t - (1 - LENS_FADE_FRACTION)) / LENS_FADE_FRACTION)
-        )
-    after = elapsed_ms - ZOOM_MS
-    rest = LENS_HOLD_MS - LENS_IN_MS
-    lens = 1.0 if after < rest else max(0.0, 1 - (after - rest) / LENS_IN_MS)
-    return ZoomFrame(1.0, lens)
+    if elapsed_ms < LENS_HOLD_MS:
+        return ZoomFrame(0.0, min(1.0, elapsed_ms / LENS_IN_MS))
+    t = min(1.0, max(0.0, (elapsed_ms - LENS_HOLD_MS) / ZOOM_MS))
+    return ZoomFrame(ease_in_out(t), max(0.0, 1 - t / LENS_FADE_FRACTION))
 
 
-def zoom_total_ms(with_lens: bool, zooming_in: bool = True) -> int:
+def zoom_total_ms(with_lens: bool) -> int:
     return LENS_HOLD_MS + ZOOM_MS if with_lens else ZOOM_MS
 
 

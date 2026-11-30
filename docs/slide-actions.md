@@ -215,10 +215,10 @@ While presenting, highlights and zooms animate. Only how an action is shown chan
 
 | Action | PDF mode (Buddy draws the slide) | PowerPoint mode (real slideshow) |
 | --- | --- | --- |
-| Highlight | A Buddy-orange (`#F5843D`) marker stroke sweeps left to right in about 0.42 s. Each estimated text line gets its own stroke, trimmed to where that line's text ends. Light slides are multiplied, so text stays crisp; dark slides are painted over. | The same colour and timing. One stroke per measured text line (one for a picture or chart), placed just behind the text, as ordinary slide shapes that grow across. Shared-window audiences see them. |
+| Highlight | One Buddy-orange (`#F5843D`) marker stroke over the whole highlight, however many lines it covers, sweeps left to right in about 0.42 s. It is trimmed to where the text ends. Light slides are multiplied, so text stays crisp; dark slides are painted over. | The same colour and timing: one stroke as an ordinary slide shape that grows across, placed just behind the text. Shared-window audiences see it. |
 | Removing a highlight | It fades out over 0.22 s. A replaced highlight fades while the new one draws. A new slide replaces everything at once. | Undo, erase and reset fade Buddy's shapes out over 0.22 s, then delete them. |
 | Zoom in | A magnifying glass (dark rim, thin orange ring, orange handle) circles the target and dims the rest of the slide. After 0.32 s the view eases into the region over 0.56 s, and the glass fades during the first 40 % of the move. | The same glass as one full-slide picture, which never moves, so it never shivers. Windows' magnifier then glides in, setting scale and position in one call per step. The glass is removed during the glide. |
-| Zoom out / reset | The mirror of zoom in: the view eases out over 0.56 s while the glass gathers around the area just left, rests, then fades. | The same: the magnifier glides out, the glass appears around the area just left, rests, then is removed. |
+| Zoom out / reset | The view eases back to the full slide over 0.56 s, with no glass. | The magnifier glides back out the same way, with no glass. A spoken reset ("remove the highlight", "zoom out") runs PowerPoint's full `reset_view`, which zooms out and fades away Buddy's annotations. It used to run `reset_zoom`, which left highlights on the slide. |
 
 Details:
 

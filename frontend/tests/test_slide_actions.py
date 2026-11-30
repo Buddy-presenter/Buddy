@@ -670,6 +670,6 @@ def test_presenting_animations_never_delay_results_and_end_on_the_exact_view(pla
     assert surface.highlight == Region(**MARK)
     assert wait(executor.dispatch(action("reset_view"))).status == "completed"
     assert surface.highlight is None and surface.region == surface.slide.full
-    assert surface._fading and surface._lens is not None  # Fades out; glass on the area left.
+    assert surface._fading and surface._lens is None  # Fades out; zooms out with no glass.
     assert wait(executor.dispatch(action("next_slide"))).status == "completed"
     assert surface._display is None and not surface._fading  # A new slide is instant.

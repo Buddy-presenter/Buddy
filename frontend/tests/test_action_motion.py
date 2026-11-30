@@ -1,11 +1,10 @@
-"""Animated pen highlight (#270): same final region, interruptible, opt-in per surface."""
+"""Animated highlight and zoom (#270): same final state, interruptible, opt-in per surface."""
 
 from PySide6.QtGui import QColor, QImage
 
 from buddy_desktop.action_motion import (
+    PenBand,
     ease_out,
-    line_bands,
-    pen_bands,
     seed_for,
     stroke_outline,
 )
@@ -18,29 +17,15 @@ def test_easing_is_bounded_and_monotonic():
     assert all(a <= b for a, b in zip(values, values[1:], strict=False))
 
 
-def test_one_line_highlight_is_one_stroke_and_strokes_are_staggered():
-    assert len(pen_bands(Region(10, 10, 300, 20), 400)) == 1
-    bands = pen_bands(Region(10, 10, 300, 112), 520)  # About four 28-unit lines.
-    assert len(bands) == 4
-    assert bands[0].start == 0 and bands[-1].end == 1
-    assert bands[1].progress(0.2) == 0 and bands[0].progress(0.3) == 1
-    assert sum(band.region.height for band in bands) == 112
-
-
 def test_strokes_never_leave_the_decided_region():
     region = Region(40, 60, 250, 90)
     seed = seed_for(region)
-    for band in pen_bands(region, 400):
+    for band in (PenBand(region, 0.0, 1.0),):
         for progress in (0.01, 0.4, 1.0):
             for x, y in stroke_outline(band.region, progress, seed):
                 assert region.x <= x <= region.x + region.width
                 assert region.y <= y <= region.y + region.height
     assert stroke_outline(Region(0, 0, 100, 20), 0.0, 1) == []
-
-
-def test_measured_lines_skip_empty_lines_and_cap_the_count():
-    lines = [Region(0, i * 20, 100, 18) for i in range(9)] + [Region(0, 0, 0, 10)]
-    assert len(line_bands(lines)) == 6
 
 
 def _surface(qtbot):
@@ -116,11 +101,6 @@ def test_zoom_rests_on_the_glass_then_eases_in_and_the_glass_leaves_early():
     assert 0.4 < middle.camera < 0.6 and middle.lens == 0.0
     assert zoom_frame(zoom_total_ms(True), True).camera == 1.0
     assert zoom_frame(0, False).lens == 0.0 and zoom_frame(zoom_total_ms(False), False).camera == 1
-    # Zoom out mirrors zoom in: glide out as the glass gathers, rest, then fade.
-    assert zoom_frame(0, True, False) == zoom_frame(0, True, False).__class__(0.0, 0.0)
-    assert zoom_frame(ZOOM_MS, True, False).camera == 1.0
-    assert zoom_frame(ZOOM_MS, True, False).lens == 1.0
-    assert zoom_frame(zoom_total_ms(True, False), True, False).lens == 0.0
     cx, cy, r = lens_circle(Region(100, 100, 40, 30), 960, 540)
     assert (cx, cy) == (120, 115) and r > 25  # Small targets are enclosed.
     assert lens_circle(Region(0, 100, 900, 40), 960, 540)[2] <= 0.24 * 540  # Wide: capped.
@@ -137,7 +117,7 @@ def test_presenting_zoom_moves_the_view_while_region_is_the_target_at_once(qtbot
     assert surface.mapping() is not None
     surface.reset()
     assert surface.region == surface.slide.full
-    assert surface._lens == (150.0, 80.0, 54.0)  # Zoom out mirrors zoom in: glass on the area left.
+    assert surface._lens is None and surface._display is not None  # Out: smooth, no glass.
     surface.set_region(target)
     surface.commit(surface.slide, QImage(400, 225, QImage.Format.Format_ARGB32), target)
     assert surface._display is None  # A new slide ends any camera move at once.
@@ -188,3 +168,10 @@ def test_powerpoint_annotations_fade_before_they_are_deleted(monkeypatch):
     assert history == sorted(history) and history[-1] == 1.0
     assert line.Transparency == 0.0  # Hidden outlines are left alone.
     PowerPointAutomation._fade_out([SimpleNamespace()])  # Shapes without formats are skipped.
+
+
+def test_a_tall_highlight_is_one_stroke(qtbot):
+    surface = _surface(qtbot)
+    surface.pen_highlights = True
+    surface.set_highlight(Region(10, 10, 300, 120))  # Several lines tall.
+    assert len(surface._pen_bands) == 1

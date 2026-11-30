@@ -106,6 +106,6 @@ def magnifier_png(
     paint_magnifier(painter, slide_width, slide_height, circle)
     painter.end()
     path = Path(tempfile.gettempdir()) / f"buddy-magnifier-{uuid.uuid4().hex}.png"
-    if not image.save(str(path), "PNG"):
+    if not image.save(str(path)):  # PNG, from the file extension.
         raise OSError("Could not render the magnifier image.")
     return path

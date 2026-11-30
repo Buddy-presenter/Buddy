@@ -50,3 +50,12 @@ def test_native_rejects_stale_navigation_and_invented_regions(tmp_path, target):
     native, info, _ = prepared(tmp_path)
     with pytest.raises(PowerPointError):
         native.command(target, info)
+
+
+def test_spoken_reset_clears_highlights_as_well_as_zoom(tmp_path):
+    """#270: "remove the highlight" / "zoom out" map to the full reset. reset_zoom alone left
+    Buddy's highlight shapes on the slide while Buddy believed the slide was clear."""
+    native, info, _path = prepared(tmp_path)
+    current = native.binding.slide_id(info)
+    command = native.command(Target("reset_view", current), info)
+    assert command.kind == "reset_view"

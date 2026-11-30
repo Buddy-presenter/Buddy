@@ -14,7 +14,6 @@ from buddy_desktop.action_motion import (
     PenBand,
     lens_circle,
     lerp_region,
-    pen_bands,
     seed_for,
     stroke_outline,
     trimmed,
@@ -89,7 +88,6 @@ class SlideSurface(QWidget):
         self._camera_from: Region | None = None
         self._lens: tuple[float, float, float] | None = None
         self._lens_opacity = 0.0
-        self._zooming_in = True
         # A removed (or replaced) highlight fades away instead of vanishing.
         self._fading: tuple[PenBand, ...] = ()
         self._fade_seed = 0
@@ -130,7 +128,7 @@ class SlideSurface(QWidget):
             return
         with_lens = self._lens is not None
         elapsed = float(value) * zoom_total_ms(with_lens)  # type: ignore[arg-type]
-        frame = zoom_frame(elapsed, with_lens, self._zooming_in)
+        frame = zoom_frame(elapsed, with_lens)
         self._display = lerp_region(self._camera_from, self._region, frame.camera)
         self._lens_opacity = frame.lens
         if float(value) >= 1.0:  # type: ignore[arg-type]
@@ -152,13 +150,9 @@ class SlideSurface(QWidget):
         zooming_in = target.width * target.height < start.width * start.height
         self._camera_from = start
         self._display = start
-        self._zooming_in = zooming_in
-        # The glass marks the area being zoomed into, or (zooming out) the area just left.
-        marked = target if zooming_in else start
+        # The glass marks the area being zoomed into; zooming out is just the smooth move.
         self._lens = (
-            lens_circle(marked, self._slide.width, self._slide.height)
-            if marked != self._slide.full
-            else None
+            lens_circle(target, self._slide.width, self._slide.height) if zooming_in else None
         )
         self._camera.setDuration(zoom_total_ms(self._lens is not None))
         self._camera.start()
@@ -222,9 +216,8 @@ class SlideSurface(QWidget):
         self._fade_out_highlight()  # The previous highlight fades while the new one draws.
         self._highlight = region
         if self.pen_highlights and self._slide is not None:
-            self._pen_bands = tuple(
-                self._ink_trimmed(band) for band in pen_bands(region, self._slide.height)
-            )
+            # One stroke per highlight, however tall: a highlight is a single mark.
+            self._pen_bands = (self._ink_trimmed(PenBand(region, 0.0, 1.0)),)
             self._pen_dark = self._is_dark(region)
             self._pen_progress = 0.0
             self._pen.start()

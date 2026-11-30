@@ -140,12 +140,13 @@ class MagnifierSession:
                     # still own a transform, so return the screen to normal rather than risk
                     # leaving it magnified.
                     ours, animate = self.owned is not None, False
-                if ours:
+                owned = self.owned
+                if ours and owned is not None:
                     if animate:
                         from buddy_desktop.action_motion import ZOOM_OUT_MS
 
                         with contextlib.suppress(PowerPointError):
-                            self._glide(self.owned, ZoomPlan(1.0, 0, 0), ZOOM_OUT_MS, on_step)
+                            self._glide(owned, ZoomPlan(1.0, 0, 0), ZOOM_OUT_MS, on_step)
                     with contextlib.suppress(PowerPointError):
                         self._set(ZoomPlan(1.0, 0, 0))
             finally:
