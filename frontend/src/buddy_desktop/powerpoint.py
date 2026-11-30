@@ -328,7 +328,9 @@ class PowerPointAutomation:
         if tip is None:
             return None
         try:
-            size = tip[2] * PEN_LENGTH_LINES / 1.05  # The image's pen spans 1.05x its size.
+            # PowerPoint's line bounds include paragraph spacing, so they run taller than the
+            # PDF estimate; 0.75 brings the pen back to the same size relative to the text.
+            size = tip[2] * PEN_LENGTH_LINES * 0.75 / 1.05  # The image's pen spans 1.05x.
             pen = shapes.AddPicture(str(highlighter_png()), 0, -1, tip[0], tip[1], size, size)
             pen.Name = "BuddyPen_" + uuid.uuid4().hex
             cls._move_pen(pen, tip)
