@@ -125,7 +125,8 @@ class WindowsPowerPointZoom:
             if hit != hwnd and not self.gui.IsChild(hwnd, hit):
                 raise PowerPointError("The PowerPoint focus area is covered by another window.")
             self._guard(info, validate)
-            self.magnifier.apply(hwnd, plan)
+            # Glide in smoothly (#270); on_zoom_step lets the slide's magnifying glass leave on cue.
+            self.magnifier.apply(hwnd, plan, screen, getattr(self, "on_zoom_step", None))
             try:
                 self._guard(info, validate)
                 if (

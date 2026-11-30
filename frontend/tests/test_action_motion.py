@@ -140,3 +140,44 @@ def test_a_busy_powerpoint_only_delays_the_final_stroke(monkeypatch):
     assert shape.Width == 120.0 and shape.Visible == -1
     with pytest.raises(PowerPointError, match="stayed busy"):
         PowerPointAutomation._settle_strokes([(Busy(99), 120.0)])
+
+
+def test_zoom_rests_on_the_glass_then_eases_in_and_the_glass_leaves_early():
+    from buddy_desktop.action_motion import (
+        LENS_HOLD_MS,
+        ZOOM_MS,
+        lens_circle,
+        zoom_frame,
+        zoom_total_ms,
+    )
+
+    assert zoom_frame(0, True).camera == 0 and zoom_frame(LENS_HOLD_MS - 1, True).lens == 1.0
+    middle = zoom_frame(LENS_HOLD_MS + ZOOM_MS / 2, True)
+    assert 0.4 < middle.camera < 0.6 and middle.lens == 0.0
+    assert zoom_frame(zoom_total_ms(True), True).camera == 1.0
+    assert zoom_frame(0, False).lens == 0.0 and zoom_frame(zoom_total_ms(False), False).camera == 1
+    cx, cy, r = lens_circle(Region(100, 100, 40, 30), 960, 540)
+    assert (cx, cy) == (120, 115) and r > 25  # Small targets are enclosed.
+    assert lens_circle(Region(0, 100, 900, 40), 960, 540)[2] <= 0.24 * 540  # Wide: capped.
+
+
+def test_presenting_zoom_moves_the_view_while_region_is_the_target_at_once(qtbot):
+    surface = _surface(qtbot)
+    surface.animate_zoom = True
+    target = Region(100, 50, 100, 60)
+    surface.set_region(target)
+    assert surface.region == target  # Decision state never waits for the animation.
+    assert surface._display is not None and surface._lens is not None
+    qtbot.waitUntil(lambda: surface._display is None, timeout=3000)
+    assert surface.mapping() is not None
+    surface.reset()
+    assert surface.region == surface.slide.full and surface._lens is None  # Out: no glass.
+    surface.set_region(target)
+    surface.commit(surface.slide, QImage(400, 225, QImage.Format.Format_ARGB32), target)
+    assert surface._display is None  # A new slide ends any camera move at once.
+
+
+def test_validation_surfaces_still_jump_straight_to_the_region(qtbot):
+    surface = _surface(qtbot)
+    surface.set_region(Region(100, 50, 100, 60))
+    assert surface._display is None and surface._lens is None

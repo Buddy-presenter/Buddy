@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import math
 import threading
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -72,6 +74,8 @@ class MagnifierSession:
             self.mag.MagGetFullscreenTransform.restype = ctypes.c_int
         self.lock = threading.RLock()
         self.owned: ZoomPlan | None = None
+        self.screen: tuple[int, int] | None = None
+        self.gliding = False  # A glide step is ours even before it matches the final plan.
         self.initialized = False
         self.generation = 0
 
@@ -93,19 +97,63 @@ class MagnifierSession:
             abs(first.scale - second.scale) < 0.001 and first.x == second.x and first.y == second.y
         )
 
-    def release(self) -> None:
+    def _glide(self, start: ZoomPlan, end: ZoomPlan, duration_ms: int, on_step: Any = None) -> None:
+        """Ease the magnifier between two views (#270).
+
+        Each step is one MagSetFullscreenTransform call that sets scale and position
+        together, so the slide never shivers between a half-applied scale and offset. The
+        visible rectangle is interpolated, keeping the target steady as it grows.
+        """
+        from buddy_desktop.action_motion import ZOOM_FRAMES, ease_in_out
+
+        if self.screen is None or duration_ms <= 0:
+            return
+        width, height = self.screen
+        a = (start.x, start.y, width / start.scale, height / start.scale)
+        b = (end.x, end.y, width / end.scale, height / end.scale)
+        for frame in range(1, ZOOM_FRAMES):
+            t = ease_in_out(frame / ZOOM_FRAMES)
+            x, y, w, _h = (p + (q - p) * t for p, q in zip(a, b, strict=True))
+            scale = width / w
+            self._set(
+                ZoomPlan(
+                    scale,
+                    max(0, min(round(width - width / scale), round(x))),
+                    max(0, min(round(height - height / scale), round(y))),
+                )
+            )
+            if on_step is not None:
+                with contextlib.suppress(Exception):
+                    on_step(frame / ZOOM_FRAMES)
+            time.sleep(duration_ms / 1000 / ZOOM_FRAMES)
+
+    def release(self, *, animate: bool = False) -> None:
         with self.lock:
             self.generation += 1
             try:
-                if self.owned is not None and self._matches(self._get(), self.owned):
+                if self.owned is not None and (
+                    self.gliding or self._matches(self._get(), self.owned)
+                ):
+                    if animate:
+                        from buddy_desktop.action_motion import ZOOM_OUT_MS
+
+                        with contextlib.suppress(PowerPointError):
+                            self._glide(self.owned, ZoomPlan(1.0, 0, 0), ZOOM_OUT_MS)
                     self._set(ZoomPlan(1.0, 0, 0))
             finally:
                 self.owned = None
+                self.gliding = False
                 if self.initialized:
                     self.mag.MagUninitialize()
                     self.initialized = False
 
-    def apply(self, hwnd: int, plan: ZoomPlan) -> None:
+    def apply(
+        self,
+        hwnd: int,
+        plan: ZoomPlan,
+        screen: tuple[int, int] | None = None,
+        on_step: Any = None,
+    ) -> None:
         with self.lock:
             self.release()
             if not self.mag.MagInitialize():
@@ -117,13 +165,26 @@ class MagnifierSession:
                     raise PowerPointError(
                         "Another screen magnifier is active. Close it before zooming."
                     )
+                self.screen = screen
+                if screen is not None:
+                    from buddy_desktop.action_motion import ZOOM_MS
+
+                    self.owned = plan  # Owned from the first step, so cleanup always resets.
+                    self.gliding = True
+                    try:
+                        self._glide(ZoomPlan(1.0, 0, 0), plan, ZOOM_MS, on_step)
+                    finally:
+                        if on_step is not None:
+                            with contextlib.suppress(Exception):
+                                on_step(1.0)
                 self._set(plan)
                 self.owned = plan
+                self.gliding = False  # Only after the final view is set (see release).
                 if not self._matches(self._get(), plan):
                     raise PowerPointError("Windows did not confirm the requested magnification.")
                 self.generation += 1
                 generation = self.generation
-            except Exception:
+            except BaseException:  # Even an interrupted glide must not leave the screen zoomed.
                 self.release()
                 raise
 

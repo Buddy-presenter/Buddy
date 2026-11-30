@@ -132,3 +132,61 @@ def pen_lift(elapsed_ms: float) -> tuple[float, float]:
     if elapsed_ms <= PEN_DURATION_MS:
         return stroke, 1.0
     return stroke, max(0.0, 1 - (elapsed_ms - PEN_DURATION_MS) / PEN_LIFT_MS)
+
+
+# Zoom (#270): a magnifying glass marks the target, then the view eases into it.
+LENS_IN_MS = 120  # Glass fades in (PDF; PowerPoint shows it at once).
+LENS_HOLD_MS = 320  # Glass rests on the target before the zoom starts (includes fade-in).
+ZOOM_MS = 560  # Smooth zoom into the region.
+ZOOM_OUT_MS = 420  # Smooth zoom back out to the full slide.
+LENS_FADE_FRACTION = 0.4  # The glass is gone by this fraction of the zoom.
+ZOOM_FRAMES = 24  # PowerPoint magnifier steps for a zoom (one atomic call each).
+
+
+def lerp_region(start: Region, end: Region, t: float) -> Region:
+    return Region(
+        start.x + (end.x - start.x) * t,
+        start.y + (end.y - start.y) * t,
+        start.width + (end.width - start.width) * t,
+        start.height + (end.height - start.height) * t,
+    )
+
+
+def lens_circle(
+    region: Region, slide_width: float, slide_height: float
+) -> tuple[float, float, float]:
+    """The glass hugs the target, but never grows past a hand-held size on the slide.
+
+    Small targets are fully enclosed; a wide one (a whole text line) gets a glass centred
+    on it that marks the spot rather than swallowing the slide.
+    """
+    radius = 0.5 * math.hypot(region.width, region.height) * 1.08
+    radius = min(radius, 0.24 * min(slide_width, slide_height))
+    return region.x + region.width / 2, region.y + region.height / 2, max(radius, 8.0)
+
+
+@dataclass(frozen=True)
+class ZoomFrame:
+    camera: float  # 0..1 progress of the view from start to target (already eased)
+    lens: float  # 0..1 glass opacity
+
+
+def zoom_frame(elapsed_ms: float, with_lens: bool) -> ZoomFrame:
+    """Camera progress and glass opacity ``elapsed_ms`` after a zoom action started."""
+    hold = LENS_HOLD_MS if with_lens else 0
+    if with_lens and elapsed_ms < hold:
+        return ZoomFrame(0.0, min(1.0, elapsed_ms / LENS_IN_MS))
+    duration = ZOOM_MS if with_lens else ZOOM_OUT_MS
+    t = min(1.0, max(0.0, (elapsed_ms - hold) / duration))
+    lens = max(0.0, 1 - t / LENS_FADE_FRACTION) if with_lens else 0.0
+    return ZoomFrame(ease_in_out(t), lens)
+
+
+def zoom_total_ms(with_lens: bool) -> int:
+    return LENS_HOLD_MS + ZOOM_MS if with_lens else ZOOM_OUT_MS
+
+
+def ease_in_out(t: float) -> float:
+    """Gentle start and settle for camera moves (no overshoot)."""
+    t = min(1.0, max(0.0, t))
+    return 4 * t**3 if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2

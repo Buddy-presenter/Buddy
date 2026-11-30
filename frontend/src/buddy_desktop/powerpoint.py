@@ -1011,9 +1011,18 @@ class PowerPointAutomation:
                     view.PointerType = 1
                     # Retain cleanup ownership even if confirmation fails after input.
                     self._zoom_window_id = info.window_id
-                    self._zoom_driver().zoom(info, action.region, verified_window)
+                    driver = self._zoom_driver()
+                    lens = self._show_lens(
+                        window.Presentation.Slides.Item(info.slide_index), info, action.region
+                    )
+                    try:
+                        driver.on_zoom_step = lambda t: self._drop_lens(lens, t)
+                        driver.zoom(info, action.region, verified_window)
+                    finally:
+                        self._drop_lens(lens, 1.0)
                 else:
-                    self.release_zoom()
+                    if self._magnifier_session is not None:
+                        self._magnifier_session.release(animate=True)  # Ease back out.
                     view.GotoSlide(info.slide_index, 0)
                     self._zoom_window_id = None
             elif action.kind in {"next_slide", "previous_slide", "go_to_slide"}:
@@ -1109,6 +1118,46 @@ class PowerPointAutomation:
             else:
                 driver.magnifier = self._magnifier_session
         return driver
+
+    @staticmethod
+    def _show_lens(slide: Any, info: PresentationInfo, region: Region) -> list[Any]:
+        """Place Buddy's magnifying glass on the target and let it rest before zooming.
+
+        One full-slide picture appears at once (no moving parts, so nothing shivers). It is
+        decoration only: if PowerPoint cannot show it, the zoom simply goes ahead.
+        """
+        from buddy_desktop.action_motion import LENS_HOLD_MS, lens_circle
+        from buddy_desktop.zoom_lens import magnifier_png
+
+        try:
+            circle = lens_circle(region, info.slide_width, info.slide_height)
+            path = magnifier_png(info.slide_width, info.slide_height, circle, 1920)
+            try:
+                picture = slide.Shapes.AddPicture(
+                    str(path), 0, -1, 0, 0, info.slide_width, info.slide_height
+                )
+            finally:
+                with contextlib.suppress(OSError):
+                    path.unlink()
+            picture.Name = "BuddyLens_" + uuid.uuid4().hex
+        except Exception:
+            return []
+        time.sleep(LENS_HOLD_MS / 1000)
+        return [picture]
+
+    @staticmethod
+    def _drop_lens(lens: list[Any], progress: float) -> None:
+        """Remove the glass once the zoom is under way (it never stays on the slide)."""
+        from buddy_desktop.action_motion import LENS_FADE_FRACTION
+
+        if lens and progress >= LENS_FADE_FRACTION:
+            picture = lens.pop()
+            for _attempt in range(20):
+                try:
+                    picture.Delete()
+                    return
+                except Exception:
+                    time.sleep(0.05)
 
     def release_zoom(self) -> None:
         if self._magnifier_session is not None:

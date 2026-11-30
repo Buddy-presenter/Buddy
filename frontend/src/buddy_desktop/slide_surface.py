@@ -12,15 +12,20 @@ from buddy_desktop.action_motion import (
     PEN_RGB,
     PEN_TOTAL_MS,
     PenBand,
+    lens_circle,
+    lerp_region,
     pen_bands,
     pen_lift,
     pen_tip,
     seed_for,
     stroke_outline,
     trimmed,
+    zoom_frame,
+    zoom_total_ms,
 )
 from buddy_desktop.pen_tool import paint_highlighter
 from buddy_desktop.slide_contract import Region, Slide
+from buddy_desktop.zoom_lens import paint_magnifier
 
 # Buddy orange, multiplied onto the slide so text under the stroke stays crisp.
 PEN_COLOR = QColor(*PEN_RGB, round(255 * PEN_OPACITY))
@@ -79,7 +84,52 @@ class SlideSurface(QWidget):
         self._pen.setDuration(PEN_TOTAL_MS)
         self._pen.setEasingCurve(QEasingCurve.Type.Linear)  # Each stroke eases on its own.
         self._pen.valueChanged.connect(self._pen_frame)
+        # Live presenting eases the view between regions, and marks a zoom target with a
+        # magnifying glass first (#270). ``region`` is always the decided target at once;
+        # only what is on screen (``_display``) moves.
+        self.animate_zoom = False
+        self._display: Region | None = None
+        self._camera_from: Region | None = None
+        self._lens: tuple[float, float, float] | None = None
+        self._lens_opacity = 0.0
+        self._camera = QVariantAnimation(self)
+        self._camera.setStartValue(0.0)
+        self._camera.setEndValue(1.0)
+        self._camera.setEasingCurve(QEasingCurve.Type.Linear)  # Phases ease on their own.
+        self._camera.valueChanged.connect(self._camera_frame)
         self.setAutoFillBackground(False)
+
+    def _camera_frame(self, value: object) -> None:
+        if self._camera_from is None or self._region is None:
+            return
+        with_lens = self._lens is not None
+        frame = zoom_frame(float(value) * zoom_total_ms(with_lens), with_lens)  # type: ignore[arg-type]
+        self._display = lerp_region(self._camera_from, self._region, frame.camera)
+        self._lens_opacity = frame.lens
+        if float(value) >= 1.0:  # type: ignore[arg-type]
+            self._finish_camera()
+        self.update()
+
+    def _finish_camera(self) -> None:
+        """Rest at the decided view; a new action never waits for a camera move."""
+        self._camera.stop()
+        self._display = self._camera_from = self._lens = None
+        self._lens_opacity = 0.0
+
+    def _move_camera(self, target: Region) -> None:
+        start = self._display or self._region
+        self._finish_camera()
+        self._region = target
+        if not self.animate_zoom or self._slide is None or start is None or start == target:
+            return
+        zooming_in = target.width * target.height < start.width * start.height
+        self._camera_from = start
+        self._display = start
+        self._lens = (
+            lens_circle(target, self._slide.width, self._slide.height) if zooming_in else None
+        )
+        self._camera.setDuration(zoom_total_ms(self._lens is not None))
+        self._camera.start()
 
     def _pen_frame(self, value: object) -> None:
         self._pen_progress, self._pen_opacity = pen_lift(
@@ -112,6 +162,7 @@ class SlideSurface(QWidget):
     def commit(self, slide: Slide, image: QImage, region: Region) -> None:
         self.check_thread()
         self._finish_pen()
+        self._finish_camera()
         self._slide, self._image, self._region = slide, image, region
         self._highlight = None
         self.setAccessibleDescription(f"Slide {slide.slide_id}")
@@ -121,13 +172,14 @@ class SlideSurface(QWidget):
         self.check_thread()
         if self._slide is not None:
             self._finish_pen()
-            self._region = self._slide.full
+            self._move_camera(self._slide.full)
             self._highlight = None
             self.update()
 
     def clear(self) -> None:
         self.check_thread()
         self._finish_pen()
+        self._finish_camera()
         self._image = QImage()
         self._slide = self._region = self._highlight = None
         self.update()
@@ -147,13 +199,15 @@ class SlideSurface(QWidget):
     def set_region(self, region: Region) -> None:
         self.check_thread()
         self._finish_pen()
-        self._region = region
+        self._move_camera(region)
         self.update()
 
     def mapping(self) -> Mapping | None:
-        if self._region is None or self.width() <= 0 or self.height() <= 0:
+        """The view on screen now (mid-move while the camera eases)."""
+        shown = self._display or self._region
+        if shown is None or self.width() <= 0 or self.height() <= 0:
             return None
-        return viewport_mapping(self._region, self.width(), self.height(), self.devicePixelRatioF())
+        return viewport_mapping(shown, self.width(), self.height(), self.devicePixelRatioF())
 
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
@@ -173,6 +227,11 @@ class SlideSurface(QWidget):
             color.setAlpha(90)
             painter.fillRect(
                 QRectF(highlight.x, highlight.y, highlight.width, highlight.height), color
+            )
+        if self._lens is not None and self._lens_opacity > 0:
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+            paint_magnifier(
+                painter, self._slide.width, self._slide.height, self._lens, self._lens_opacity
             )
 
     def _paint_pen(self, painter: QPainter, highlight: Region) -> None:

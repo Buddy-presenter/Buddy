@@ -87,7 +87,7 @@ def native_driver():
     )
     driver._physical_pixels = nullcontext
     driver.magnifier = SimpleNamespace(
-        release=lambda: None, apply=lambda hwnd, plan: state["plans"].append((hwnd, plan))
+        release=lambda: None, apply=lambda hwnd, plan, *_glide: state["plans"].append((hwnd, plan))
     )
     return driver, state
 
