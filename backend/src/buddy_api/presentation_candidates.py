@@ -231,30 +231,32 @@ class CandidateAnalyses:
 
     @staticmethod
     async def revision(db: AsyncSession, record: AnalysisVersion, owner: UUID) -> int:
-        """Append-only decision histories identify one eligibility snapshot."""
-        validations = int(
-            await db.scalar(
-                select(func.count())
-                .select_from(ActionValidation)
-                .where(
-                    ActionValidation.analysis_id == record.id,
-                    ActionValidation.owner_id == owner,
+        """Append-only decision histories identify one eligibility snapshot.
+
+        Both histories are counted in one round trip (#270): live decisions read this on every
+        check, and each separate query costs a network trip to the database.
+        """
+        validations, approvals = (
+            await db.execute(
+                select(
+                    select(func.count())
+                    .select_from(ActionValidation)
+                    .where(
+                        ActionValidation.analysis_id == record.id,
+                        ActionValidation.owner_id == owner,
+                    )
+                    .scalar_subquery(),
+                    select(func.count())
+                    .select_from(ActionApproval)
+                    .where(
+                        ActionApproval.analysis_id == record.id,
+                        ActionApproval.owner_id == owner,
+                    )
+                    .scalar_subquery(),
                 )
             )
-            or 0
-        )
-        approvals = int(
-            await db.scalar(
-                select(func.count())
-                .select_from(ActionApproval)
-                .where(
-                    ActionApproval.analysis_id == record.id,
-                    ActionApproval.owner_id == owner,
-                )
-            )
-            or 0
-        )
-        return validations + approvals
+        ).one()
+        return int(validations or 0) + int(approvals or 0)
 
     async def read(
         self,
@@ -262,9 +264,12 @@ class CandidateAnalyses:
         record: AnalysisVersion,
         owner: UUID,
         runtime_context: dict[str, Any] | None = None,
+        revision: int | None = None,
     ) -> AnalysisResult | PowerPointAnalysisResult:
-        # Both callers use REPEATABLE READ.
-        revision = await self.revision(db, record, owner)
+        # Both callers use REPEATABLE READ, so a revision the caller just read in the same
+        # transaction is current; reading it again would only repeat the same query.
+        if revision is None:
+            revision = await self.revision(db, record, owner)
         key = (owner, record.id, record.content_sha256 or "", revision)
         now = time.monotonic()
         self._entries = OrderedDict(

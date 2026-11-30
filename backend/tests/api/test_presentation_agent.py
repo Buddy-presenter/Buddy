@@ -1216,3 +1216,30 @@ def test_unfinished_speech_is_sent_without_an_ongoing_speech_note():
     from buddy_api import presentation_agent
 
     assert "speech is ongoing" not in inspect.getsource(presentation_agent.decision_passage)
+
+
+@pytest.mark.postgres
+def test_a_live_decision_makes_few_database_round_trips(agent_api):
+    """#270: each query is a network trip to the database on the real server (about 4 ms on
+    staging), and live presenting checks several times a second. A decision used 22 queries;
+    the sign-in lookup is now remembered, the validation history is counted once, and the
+    post-decision recheck is one query when nothing changed."""
+    from sqlalchemy import event
+
+    client, ids, _provider = agent_api
+    engine = client.app.state.database.engine.sync_engine
+    queries: list[str] = []
+
+    def record(conn, cursor, statement, params, context, executemany):
+        queries.append(statement)
+
+    path = f"/api/v1/sessions/{ids['sessions']}/agent"
+    headers = {"Authorization": "Bearer owner"}
+    assert client.post(path, headers=headers, json=payload()).status_code == 200
+    event.listen(engine, "after_cursor_execute", record)
+    try:
+        assert client.post(path, headers=headers, json=payload()).status_code == 200
+    finally:
+        event.remove(engine, "after_cursor_execute", record)
+    assert len(queries) <= 12, len(queries)
+    assert not any("FROM users" in q or "INTO users" in q for q in queries)

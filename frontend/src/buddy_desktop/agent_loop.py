@@ -13,6 +13,7 @@ from PySide6.QtCore import QObject, Signal
 from buddy_desktop.agent_service import AgentService
 from buddy_desktop.library_service import AccessProvider, access_provider
 from buddy_desktop.presentation_session_service import PresentationSession
+from buddy_desktop.speech_guards import wait_for_end
 from buddy_desktop.tasks import TaskRunner
 from buddy_desktop.transcript_context import ContextSnapshot
 
@@ -26,6 +27,45 @@ MAX_PARTIAL_CHECKS = 60  # Safety bound for one very long unbroken utterance.
 # Two checks may be in flight, so a new check need not wait for a slow answer. The newest
 # answer wins: an older one is dropped once a newer one has been delivered.
 DECISION_CAPACITY = 2
+# Acting on an unfinished sentence (#270). Confirmation: an action Jev picks mid-sentence runs
+# only when the next answer for the same sentence agrees, unless Jev is at least this sure.
+# Guards: a sentence that looks like a question, preview, hedge or recollection is acted on
+# only once finished. An answer for a finished sentence is never delayed by either.
+CONFIRM_MID_SENTENCE = True
+CONFIRM_UNLESS_CONFIDENCE: float | None = 0.85
+GUARD_MID_SENTENCE = True
+
+
+# One spoken sentence moves the slide at most once (#270). "Next slide" is matched on this
+# device and acted on at once, while the same words also reach Jev (already in flight, or on
+# the next check as the sentence grows); Jev then answered "next slide" again from the new
+# slide and the presenter jumped two slides. Zoom/highlight on the same sentence still work.
+SLIDE_MOVES = frozenset({"next_slide", "previous_slide", "go_to_slide"})
+
+
+def _sentence_key(context: ContextSnapshot) -> tuple[object, ...] | None:
+    segments = context.decision_segments
+    if not segments:
+        return None
+    return (context.epoch, context.stream_id, segments[-1].segment_id)
+
+
+def _tool(result: object) -> object:
+    target = result.get("target") if isinstance(result, dict) else None
+    return target.get("tool") if isinstance(target, dict) else None
+
+
+def _actionable(result: object) -> bool:
+    if not isinstance(result, dict) or result.get("search") or result.get("panel"):
+        return False
+    target = result.get("target")
+    return isinstance(target, dict) and target.get("tool") not in (None, "no_action")
+
+
+def _action_key(result: dict[str, object]) -> tuple[object, ...]:
+    target = result.get("target")
+    assert isinstance(target, dict)
+    return (target.get("tool"), target.get("slide_id"), target.get("action_id"))
 
 
 @dataclass(frozen=True)
@@ -85,6 +125,10 @@ class AgentLoop(QObject):
         self._requests: dict[int, _Request] = {}
         self._order = 0
         self._delivered_order = -1
+        # (sentence id, action) of a mid-sentence answer waiting for the next one to agree.
+        self._candidate: tuple[object, ...] | None = None
+        # The sentence that already moved the slide (see SLIDE_MOVES).
+        self._moved_for: tuple[object, ...] | None = None
         self.enabled = False
         self._generation = 0
         self._current: ContextSnapshot | None = None
@@ -217,6 +261,12 @@ class AgentLoop(QObject):
             else self.local_navigation
         )
         local = local_navigation(session, context) if local_navigation else None
+        if local is not None and _tool(local) in SLIDE_MOVES:
+            if _sentence_key(context) == self._moved_for:
+                # This sentence already moved the slide; its later words repeat the command.
+                self._last_revision = revision
+                return
+            self._moved_for = _sentence_key(context)
         if local is not None:
             self._generation += 1
             self._last_revision = revision
@@ -437,6 +487,13 @@ class AgentLoop(QObject):
                     self.proposed.emit(None)
                     self.status.emit("Waiting for the next suggestion…")
                     return
+            if self._hold_mid_sentence(submitted, result):
+                return
+            if _tool(result) in SLIDE_MOVES:
+                if _sentence_key(submitted) == self._moved_for:
+                    logger.info("presentation_speech event=repeated_slide_move_ignored")
+                    return
+                self._moved_for = _sentence_key(submitted)
             if isinstance(result, dict):
                 result = {
                     **result,
@@ -453,6 +510,38 @@ class AgentLoop(QObject):
                 if reason == "deadline"
                 else "Suggestion ready • slide controls remain manual"
             )
+
+    def _hold_mid_sentence(self, submitted: ContextSnapshot, result: object) -> bool:
+        """Whether a mid-sentence action must wait (see CONFIRM_* and GUARD_MID_SENTENCE)."""
+        latest = submitted.decision_segments[-1] if submitted.decision_segments else None
+        if latest is None or not _actionable(result):
+            self._candidate = None
+            return False
+        assert isinstance(result, dict)
+        if latest.final:
+            self._candidate = None
+            return False
+        reason = wait_for_end(latest.text) if GUARD_MID_SENTENCE else None
+        if reason is not None:
+            logger.info("presentation_speech event=mid_sentence_wait reason=%s", reason)
+            self.status.emit("Waiting for the end of the sentence…")
+            return True
+        if not CONFIRM_MID_SENTENCE:
+            return False
+        key = (latest.segment_id, *_action_key(result))
+        confidence = result.get("confidence")
+        sure = (
+            CONFIRM_UNLESS_CONFIDENCE is not None
+            and isinstance(confidence, (int, float))
+            and confidence >= CONFIRM_UNLESS_CONFIDENCE
+        )
+        if self._candidate == key or sure:
+            self._candidate = None
+            return False
+        self._candidate = key
+        logger.info("presentation_speech event=mid_sentence_confirming")
+        self.status.emit("Confirming…")
+        return True
 
     def _failed(self, identifier: int, message: str) -> None:
         request = self._take(identifier)
