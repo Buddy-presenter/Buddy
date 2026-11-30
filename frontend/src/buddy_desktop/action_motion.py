@@ -12,6 +12,11 @@ from buddy_desktop.slide_contract import Region
 
 # A marker sweep reads as "drawn" at roughly 0.4 s; longer starts to feel slow next to speech.
 PEN_DURATION_MS = 420
+# After the last stroke, the pen lifts away (fades) over this long.
+PEN_LIFT_MS = 200
+PEN_TOTAL_MS = PEN_DURATION_MS + PEN_LIFT_MS
+# Pen length (tip to cap) as a multiple of the line height it is marking.
+PEN_LENGTH_LINES = 3.4
 # Fraction of the slide height treated as one line of body text when lines are unknown.
 _LINE_FRACTION = 0.055
 MAX_PEN_LINES = 6
@@ -105,3 +110,25 @@ def stroke_outline(band: Region, progress: float, seed: int) -> list[tuple[float
 
 def seed_for(region: Region) -> int:
     return int(region.x * 31 + region.y * 17 + region.width * 7 + region.height) % 997
+
+
+def pen_tip(bands: tuple[PenBand, ...], t: float) -> tuple[float, float, float] | None:
+    """Where the pen's ink tip is at stroke time ``t``: (x, y, line height), or None.
+
+    The tip rides the leading edge of the stroke being drawn, at the lower part of the line
+    as a hand-held highlighter would. Between lines it jumps to the next line's start.
+    """
+    if not bands:
+        return None
+    active = next((band for band in bands if t < band.end), bands[-1])
+    region = active.region
+    x = region.x + region.width * active.progress(t)
+    return x, region.y + region.height * 0.72, region.height
+
+
+def pen_lift(elapsed_ms: float) -> tuple[float, float]:
+    """(stroke progress 0..1, pen opacity 0..1) at ``elapsed_ms`` since the stroke began."""
+    stroke = min(1.0, max(0.0, elapsed_ms / PEN_DURATION_MS))
+    if elapsed_ms <= PEN_DURATION_MS:
+        return stroke, 1.0
+    return stroke, max(0.0, 1 - (elapsed_ms - PEN_DURATION_MS) / PEN_LIFT_MS)

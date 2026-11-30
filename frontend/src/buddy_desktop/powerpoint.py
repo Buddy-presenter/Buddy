@@ -238,10 +238,12 @@ class PowerPointAutomation:
 
         from buddy_desktop.action_motion import (
             PEN_DURATION_MS,
+            PEN_LIFT_MS,
             PEN_OPACITY,
             PEN_RGB,
             PenBand,
             line_bands,
+            pen_tip,
         )
 
         # Text gets one stroke per measured line; a free area (picture, chart) gets one stroke.
@@ -269,13 +271,60 @@ class PowerPointAutomation:
                 source = text_range.Parent.Parent
                 while shape.ZOrderPosition > source.ZOrderPosition:
                     shape.ZOrder(3)  # msoSendBackward
+        pen = cls._pen_picture(shapes, bands)
         frames = 14
-        for frame in range(1, frames + 1):
-            moment = frame / frames
-            for (shape, width), band in zip(strokes, bands, strict=True):
-                shape.Width = max(1.0, width * band.progress(moment))
-            time.sleep(PEN_DURATION_MS / 1000 / frames)
+        try:
+            for frame in range(1, frames + 1):
+                moment = frame / frames
+                for (shape, width), band in zip(strokes, bands, strict=True):
+                    progress = band.progress(moment)
+                    shape.Width = max(1.0, width * progress)
+                    with contextlib.suppress(Exception):
+                        shape.Visible = -1 if progress > 0 else 0  # No sliver before its turn.
+                cls._move_pen(pen, pen_tip(bands, moment))
+                time.sleep(PEN_DURATION_MS / 1000 / frames)
+            if pen is not None:
+                # Lift the pen away: up and to the right, fading where Office supports it.
+                lift_frames = 5
+                for frame in range(1, lift_frames + 1):
+                    with contextlib.suppress(Exception):
+                        pen.Left += pen.Width * 0.04
+                        pen.Top -= pen.Height * 0.04
+                        pen.PictureFormat.Transparency = frame / lift_frames
+                    time.sleep(PEN_LIFT_MS / 1000 / lift_frames)
+        finally:
+            if pen is not None:
+                with contextlib.suppress(Exception):
+                    pen.Delete()  # The pen is never left on the slide or tracked as ink.
         return names
+
+    @classmethod
+    def _pen_picture(cls, shapes: Any, bands: tuple[Any, ...]) -> Any:
+        """Place Buddy's highlighter image at the first stroke; None if it cannot be shown."""
+        from buddy_desktop.action_motion import PEN_LENGTH_LINES, pen_tip
+        from buddy_desktop.pen_tool import highlighter_png
+
+        tip = pen_tip(bands, 0.0)
+        if tip is None:
+            return None
+        try:
+            size = tip[2] * PEN_LENGTH_LINES / 1.05  # The image's pen spans 1.05x its size.
+            pen = shapes.AddPicture(str(highlighter_png()), 0, -1, tip[0], tip[1], size, size)
+            pen.Name = "BuddyPen_" + uuid.uuid4().hex
+            cls._move_pen(pen, tip)
+            return pen
+        except Exception:
+            return None  # The stroke still draws; only the decorative pen is skipped.
+
+    @staticmethod
+    def _move_pen(pen: Any, tip: tuple[float, float, float] | None) -> None:
+        from buddy_desktop.pen_tool import TIP_FRACTION
+
+        if pen is None or tip is None:
+            return
+        with contextlib.suppress(Exception):
+            pen.Left = tip[0] - pen.Width * TIP_FRACTION[0]
+            pen.Top = tip[1] - pen.Height * TIP_FRACTION[1]
 
     @classmethod
     def _create_annotation_shapes(

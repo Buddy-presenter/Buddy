@@ -7,15 +7,19 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPaintEvent, Q
 from PySide6.QtWidgets import QWidget
 
 from buddy_desktop.action_motion import (
-    PEN_DURATION_MS,
+    PEN_LENGTH_LINES,
     PEN_OPACITY,
     PEN_RGB,
+    PEN_TOTAL_MS,
     PenBand,
     pen_bands,
+    pen_lift,
+    pen_tip,
     seed_for,
     stroke_outline,
     trimmed,
 )
+from buddy_desktop.pen_tool import paint_highlighter
 from buddy_desktop.slide_contract import Region, Slide
 
 # Buddy orange, multiplied onto the slide so text under the stroke stays crisp.
@@ -67,23 +71,27 @@ class SlideSurface(QWidget):
         # preflight keep the classic translucent box their pixel checks expect.
         self.pen_highlights = False
         self._pen_progress = 1.0
+        self._pen_opacity = 0.0
         self._pen_bands: tuple[PenBand, ...] = ()
         self._pen = QVariantAnimation(self)
         self._pen.setStartValue(0.0)
         self._pen.setEndValue(1.0)
-        self._pen.setDuration(PEN_DURATION_MS)
+        self._pen.setDuration(PEN_TOTAL_MS)
         self._pen.setEasingCurve(QEasingCurve.Type.Linear)  # Each stroke eases on its own.
         self._pen.valueChanged.connect(self._pen_frame)
         self.setAutoFillBackground(False)
 
     def _pen_frame(self, value: object) -> None:
-        self._pen_progress = float(value)  # type: ignore[arg-type]
+        self._pen_progress, self._pen_opacity = pen_lift(
+            float(value) * PEN_TOTAL_MS  # type: ignore[arg-type]
+        )
         self.update()
 
     def _finish_pen(self) -> None:
         """Any new action ends a running stroke in its final state."""
         self._pen.stop()
         self._pen_progress = 1.0
+        self._pen_opacity = 0.0
 
     def check_thread(self) -> None:
         if QThread.currentThread() != self.thread():
@@ -132,7 +140,7 @@ class SlideSurface(QWidget):
             self._pen_bands = tuple(
                 self._ink_trimmed(band) for band in pen_bands(region, self._slide.height)
             )
-            self._pen_progress = 0.0
+            self._pen_progress, self._pen_opacity = 0.0, 1.0
             self._pen.start()
         self.update()
 
@@ -179,6 +187,11 @@ class SlideSurface(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Multiply)
         painter.fillPath(path, PEN_COLOR)
+        tip = pen_tip(self._pen_bands, self._pen_progress)
+        if tip is not None and self._pen_opacity > 0:
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+            x, y, line = tip
+            paint_highlighter(painter, QPointF(x, y), line * PEN_LENGTH_LINES, self._pen_opacity)
 
     def _ink_trimmed(self, band: PenBand) -> PenBand:
         """Shorten a stroke to the text on its line, sampling the slide raster sparsely."""

@@ -3,9 +3,13 @@
 from PySide6.QtGui import QColor, QImage
 
 from buddy_desktop.action_motion import (
+    PEN_DURATION_MS,
+    PEN_LIFT_MS,
     ease_out,
     line_bands,
     pen_bands,
+    pen_lift,
+    pen_tip,
     seed_for,
     stroke_outline,
 )
@@ -76,3 +80,39 @@ def test_pen_animates_then_rests_and_any_new_action_finishes_it(qtbot):
     assert surface._pen_progress < 1.0
     surface.reset()  # Interrupt mid-stroke.
     assert surface._pen_progress == 1.0 and surface.highlight is None
+
+
+def test_pen_rides_the_leading_edge_line_by_line_then_lifts_away():
+    bands = pen_bands(Region(0, 0, 200, 60), 520)  # Two lines.
+    x, y, line = pen_tip(bands, 0.25)
+    assert 0 < x < 200 and 0 <= y <= 30 and line == 30
+    x, y, _ = pen_tip(bands, 0.75)
+    assert 30 <= y <= 60  # Moved on to the second line.
+    assert pen_tip(bands, 1.0)[0] == 200
+    assert pen_tip((), 0.5) is None
+    assert pen_lift(0) == (0.0, 1.0)
+    assert pen_lift(PEN_DURATION_MS) == (1.0, 1.0)
+    assert pen_lift(PEN_DURATION_MS + PEN_LIFT_MS / 2) == (1.0, 0.5)
+    assert pen_lift(PEN_DURATION_MS + PEN_LIFT_MS * 2) == (1.0, 0.0)
+
+
+def test_presenting_surface_shows_the_pen_only_while_drawing(qtbot):
+    surface = _surface(qtbot)
+    surface.pen_highlights = True
+    surface.set_highlight(Region(10, 10, 200, 20))
+    assert surface._pen_opacity == 1.0
+    qtbot.waitUntil(lambda: surface._pen_opacity == 0.0, timeout=2000)
+    assert surface._pen_progress == 1.0
+    surface.grab()  # Paints the finished stroke without the pen.
+
+
+def test_highlighter_image_renders_with_a_transparent_background(qtbot):
+    from buddy_desktop.pen_tool import TIP_FRACTION, highlighter_png
+
+    image = QImage(str(highlighter_png()))
+    assert not image.isNull()
+    assert image.pixelColor(image.width() - 2, image.height() - 2).alpha() == 0
+    tip = image.pixelColor(
+        int(image.width() * TIP_FRACTION[0]) + 6, int(image.height() * TIP_FRACTION[1]) - 4
+    )
+    assert tip.alpha() > 0  # Ink is drawn right at the tip.
