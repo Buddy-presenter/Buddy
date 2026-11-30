@@ -286,13 +286,15 @@ class PowerPointAutomation:
                 time.sleep(PEN_DURATION_MS / 1000 / frames)
             cls._settle_strokes(strokes)
             if pen is not None:
-                # Lift the pen away: up and to the right, fading where Office supports it.
-                lift_frames = 5
+                # Moving a picture takes two separate PowerPoint updates (Left, then Top), which
+                # shows as a shiver, so the pen stays still and only fades where Office can
+                # fade pictures; otherwise it is simply removed.
+                lift_frames = 6
                 for frame in range(1, lift_frames + 1):
-                    with contextlib.suppress(Exception):
-                        pen.Left += pen.Width * 0.04
-                        pen.Top -= pen.Height * 0.04
+                    try:
                         pen.PictureFormat.Transparency = frame / lift_frames
+                    except Exception:
+                        break
                     time.sleep(PEN_LIFT_MS / 1000 / lift_frames)
         finally:
             if pen is not None:
