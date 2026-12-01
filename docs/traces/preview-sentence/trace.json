@@ -1,0 +1,163 @@
+{
+  "checks": [
+    {
+      "check": "desktop_received_backend_tool",
+      "detail": "desktop no_action / backend no_action",
+      "ok": true
+    },
+    {
+      "check": "server_time_matches",
+      "detail": "desktop saw 344 ms / backend 344 ms",
+      "ok": true
+    },
+    {
+      "check": "langfuse_matches_backend",
+      "detail": "langfuse no_action/stay / backend no_action/stay",
+      "ok": true
+    }
+  ],
+  "decision": {
+    "confidence": 0.61,
+    "decision_source": "model",
+    "failure_detail": null,
+    "model": "jev-1.14.0",
+    "panel": null,
+    "reason": "stay",
+    "search": null,
+    "tool": "no_action"
+  },
+  "decision_id": "c5710dd1-567b-4286-8aaf-fd2462c7a604",
+  "executed": null,
+  "missing": [],
+  "player_state": {
+    "logged_at": "2026-12-02 01:11:48,402",
+    "outcome": "rejected",
+    "reason": "no_action",
+    "region": null,
+    "slide": "slide-a",
+    "source_format": "pdf",
+    "target_slide": "slide-a",
+    "view": "slide"
+  },
+  "policy": [
+    {
+      "event": "proposal_rejected",
+      "logged_at": "2026-12-02 01:11:48,402",
+      "reason": "no_action",
+      "request_age_ms": 641,
+      "state_version": 5
+    }
+  ],
+  "protocol": "buddy-decision-trace.v1",
+  "records": {
+    "backend": {
+      "decision_id": "c5710dd1-567b-4286-8aaf-fd2462c7a604",
+      "decision_source": "model",
+      "elapsed_ms": 344,
+      "event": "presentation_agent_decision",
+      "failure_detail": null,
+      "model": "jev-1.14.0",
+      "panel": null,
+      "phase": "validation",
+      "phase_timings_ms": {
+        "admission": 0,
+        "quota_reservation": 32,
+        "retrieval": 0,
+        "selection": 234,
+        "session": 62,
+        "validation": 16
+      },
+      "reason": "stay",
+      "request_id": "54ca9f84-7bdd-440b-afd1-f75f81be28dc",
+      "search": null,
+      "tool": "no_action"
+    },
+    "desktop": [
+      {
+        "capture_to_proposal_ms": 641,
+        "capture_to_submit_ms": 219,
+        "event": "proposal_received",
+        "logged_at": "2026-12-02 01:11:48,402",
+        "reason": "stay",
+        "server_elapsed_ms": 344,
+        "submit_to_proposal_ms": 422,
+        "tool": "no_action"
+      },
+      {
+        "event": "proposal_rejected",
+        "logged_at": "2026-12-02 01:11:48,402",
+        "reason": "no_action",
+        "request_age_ms": 641,
+        "state_version": 5
+      },
+      {
+        "event": "player_state",
+        "logged_at": "2026-12-02 01:11:48,402",
+        "outcome": "rejected",
+        "reason": "no_action",
+        "region": null,
+        "slide": "slide-a",
+        "source_format": "pdf",
+        "target_slide": "slide-a",
+        "view": "slide"
+      }
+    ],
+    "langfuse": {
+      "duration_ms": 344,
+      "environment": "development",
+      "metadata": {
+        "confidence": 0.61,
+        "decision_source": "model",
+        "elapsed_ms": 344,
+        "model": "jev-1.14.0",
+        "phase_timings_ms": {
+          "admission": 0,
+          "quota_reservation": 32,
+          "retrieval": 0,
+          "selection": 234,
+          "session": 62,
+          "validation": 16
+        },
+        "reason": "stay"
+      },
+      "name": "live-decision",
+      "output": {
+        "outcome": "stay",
+        "tool": "no_action"
+      },
+      "service": "buddy-api",
+      "session_id": "680e3f06-cb1a-4afe-ac05-ce0f55c5304e",
+      "source": "otlp",
+      "tags": [
+        "stay",
+        "jev-1.14.0"
+      ],
+      "trace_id": "c5710dd1567b42868aaffd2462c7a604"
+    }
+  },
+  "sources": [
+    "desktop.log:1",
+    "desktop.log:2",
+    "desktop.log:3",
+    "backend.log:1",
+    "langfuse-otlp.jsonl:1"
+  ],
+  "timings": {
+    "capture_to_action_ms": null,
+    "capture_to_proposal_ms": 641,
+    "capture_to_submit_ms": 219,
+    "executor_ms": null,
+    "preflight_ms": null,
+    "server_elapsed_ms": 344,
+    "server_phases_ms": {
+      "admission": 0,
+      "quota_reservation": 32,
+      "retrieval": 0,
+      "selection": 234,
+      "session": 62,
+      "validation": 16
+    },
+    "submit_to_proposal_ms": 422
+  },
+  "verdict": "no_action"
+}

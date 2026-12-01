@@ -13,6 +13,7 @@ from pathlib import Path
 from queue import Empty
 from threading import Event
 from typing import Any, cast
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
 from PySide6.QtCore import QPointF, QRectF, QSettings, Qt, QTimer, Signal, Slot
@@ -1497,6 +1498,7 @@ class PresentWidget(Page):
         completed_ns: int,
         outcome: str,
     ) -> None:
+        self._log_player_state(prediction.decision_id, outcome, "-", prediction.target.slide_id)
         timing = self._policy_latency.pop(prediction.decision_id, None)
         segments = context.decision_segments if context is not None else ()
         capture_end_ns = (timing.get("capture_end_ns") if timing is not None else None) or (
@@ -1527,6 +1529,32 @@ class PresentWidget(Page):
                 0,
                 (completed_ns - timing.get("execution_started_ns", completed_ns)) // 1_000_000,
             ),
+        )
+
+    def _log_player_state(
+        self, decision_id: str, outcome: str, reason: str, target_slide: str | None
+    ) -> None:
+        """What the player shows once a decision has finished (#274).
+
+        Read from the player itself, never from the proposal, so a decision trace can show
+        where the presenter actually ended up. Only opaque slide IDs, the view kind and
+        region coordinates are logged: no speech, slide text or purpose.
+        """
+        state = self._current_local_state()
+        region = state.focus_region if state is not None else None
+        logger.info(
+            "presentation_latency event=player_state decision_id=%s source_format=%s "
+            "outcome=%s reason=%s target_slide=%s slide=%s view=%s region=%s",
+            decision_id,
+            "pptx" if self._powerpoint_binding is not None else "pdf",
+            outcome,
+            reason,
+            quote(target_slide, safe=":/") if target_slide else "-",
+            quote(state.active_slide_id, safe=":/") if state is not None else "-",
+            state.focus_view if state is not None else "-",
+            ",".join(f"{float(region[k]):g}" for k in ("x", "y", "width", "height"))
+            if region
+            else "-",
         )
 
     def _consider_native_policy(self, value: dict[str, Any]) -> None:
@@ -1689,6 +1717,9 @@ class PresentWidget(Page):
                     "Suggestion found; waiting for PowerPoint/session sync to finish."
                 )
                 return
+            self._log_player_state(
+                prediction.decision_id, "rejected", reason, prediction.target.slide_id
+            )
             self._policy_latency.pop(prediction.decision_id, None)
             self.policy.completed(prediction.decision_id, success=False, now_ns=time.monotonic_ns())
             self.policy_status.setText(self._policy_rejection_status(reason))
@@ -2015,6 +2046,11 @@ class PresentWidget(Page):
             decision if isinstance(decision, str) else "-",
             reason,
         )
+        if isinstance(decision, str):
+            slide = target.get("slide_id") if isinstance(target, dict) else None
+            self._log_player_state(
+                decision, "dropped", reason, slide if isinstance(slide, str) else None
+            )
         self.policy.clear_pending()
         self.policy_status.setText(message or self._policy_rejection_message(reason))
 
@@ -2197,9 +2233,8 @@ class PresentWidget(Page):
         }
         return labels.get(reason, "Suggestion found, but it was not run; continue manually.")
 
-    @staticmethod
     def _log_policy_rejection(
-        prediction: Prediction, context: ContextSnapshot, reason: str
+        self, prediction: Prediction, context: ContextSnapshot, reason: str
     ) -> None:
         segments = context.decision_segments
         request_age_ms = (
@@ -2214,6 +2249,9 @@ class PresentWidget(Page):
             reason,
             request_age_ms,
             prediction.state_version,
+        )
+        self._log_player_state(
+            prediction.decision_id, "rejected", reason, prediction.target.slide_id
         )
 
     @Slot(int, object)
@@ -2246,6 +2284,9 @@ class PresentWidget(Page):
                     "Suggestion found; waiting for the slide/session sync to finish."
                 )
                 return
+            self._log_player_state(
+                prediction.decision_id, "rejected", reason, prediction.target.slide_id
+            )
             self._policy_latency.pop(prediction.decision_id, None)
             self.policy.completed(prediction.decision_id, success=False, now_ns=time.monotonic_ns())
             self.policy_status.setText(self._policy_rejection_status(reason))

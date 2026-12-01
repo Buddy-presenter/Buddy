@@ -27,6 +27,9 @@ Desktop records use the `presentation_latency` prefix:
   bounded cache size. Prefetch only renders the already selected target and never
   changes the active slide.
 - `proposal_failed`: capture-to-failure and submission-to-failure durations.
+- `player_state`: what the player shows once a decision has finished (completed, failed,
+  rejected or dropped): slide, view and region. Join it with the other records of one
+  decision using [decision traces](decision-traces.md).
 
 The backend writes `presentation_agent_decision` JSON events to stdout. `elapsed_ms`
 is the complete API decision time; `phase_timings_ms` separates session reads, admission,
@@ -121,3 +124,20 @@ It is now **12 queries**:
 - The post-decision recheck is one query that compares every value the input depends on, and falls back to the full re-read on any change.
 
 What remains is the read before Jev and the Jev budget's four queries. A test keeps a decision at 12 queries or fewer.
+
+The same test, `test_a_live_decision_makes_few_database_round_trips`, counts **22** queries
+on the code before the change (`5e39586`) and **12** after it (`5ffbda6`), on local
+PostgreSQL 18. It prints the count; to repeat both runs from the repository root with
+`BUDDY_TEST_DATABASE_URL` set to a disposable `_test` database:
+
+```powershell
+git worktree add --detach ..\buddy-before-270 5e39586
+$env:PYTHONPATH = "..\buddy-before-270\backend\src;..\buddy-before-270\shared\src"
+python -m pytest -p no:pytest-qt -rA backend/tests/api/test_presentation_agent.py -k few_database_round_trips
+Remove-Item Env:PYTHONPATH
+python -m pytest -p no:pytest-qt -rA backend/tests/api/test_presentation_agent.py -k few_database_round_trips
+git worktree remove ..\buddy-before-270
+```
+
+The first run fails its `<= 12` assertion and prints `database queries per decision: 22`;
+the second passes with `12`.
