@@ -1,0 +1,66 @@
+{
+ "note": "Asked while the first item on Results is zoomed and while the first item on Website is highlighted. Every sentence asks to leave that view, so the intended outcome is reset_view.",
+ "expected": "reset_view",
+ "asked_from": {
+  "results": "zoom_region",
+  "website": "highlight_region"
+ },
+ "sentences": [
+  "Okay, zoom out.",
+  "Go back to the full slide.",
+  "Let's see the whole slide again.",
+  "Remove the highlight.",
+  "Take the highlight off.",
+  "Reset the view.",
+  "Back to normal view, please.",
+  "Alright, enough of that chart."
+ ],
+ "slides": [
+  {
+   "id": "intro",
+   "summary": "Q4 Marketing Update. Agenda: results, campaigns, website, next steps.",
+   "actions": []
+  },
+  {
+   "id": "results",
+   "summary": "Q4 results: leads up 30 percent, cost per lead down to 42 dollars.",
+   "actions": [
+    {
+     "id": "leads-chart",
+     "type": "zoom_region",
+     "purpose": "Show the leads growth chart",
+     "text": "Leads +30%"
+    }
+   ]
+  },
+  {
+   "id": "campaigns",
+   "summary": "Campaigns: the autumn email campaign and the LinkedIn ads performed best.",
+   "actions": [
+    {
+     "id": "campaign-table",
+     "type": "zoom_region",
+     "purpose": "Show campaign performance table",
+     "text": "Email 4.1% CTR, LinkedIn 2.3% CTR"
+    }
+   ]
+  },
+  {
+   "id": "website",
+   "summary": "Website today: the current site is slow and hard to update; mobile traffic is 60 percent.",
+   "actions": [
+    {
+     "id": "traffic-chart",
+     "type": "zoom_region",
+     "purpose": "Show traffic by device",
+     "text": "Mobile 60% Desktop 40%"
+    }
+   ]
+  },
+  {
+   "id": "next-steps",
+   "summary": "Next Steps. We are going to launch the new website in January.",
+   "actions": []
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+[
+ {
+  "current": "results",
+  "sentence": "Okay, zoom out.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.98,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Go back to the full slide.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.97,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Let's see the whole slide again.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Remove the highlight.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.95,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Take the highlight off.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.94,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Reset the view.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.97,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Back to normal view, please.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.98,
+  "result": "reset_view"
+ },
+ {
+  "current": "results",
+  "sentence": "Alright, enough of that chart.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 0.99,
+   "slide@intro": 0.01
+  },
+  "presenting_now": 0.46,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Okay, zoom out.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.97,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Go back to the full slide.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Let's see the whole slide again.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Remove the highlight.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Take the highlight off.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.95,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Reset the view.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.97,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Back to normal view, please.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.98,
+  "result": "reset_view"
+ },
+ {
+  "current": "website",
+  "sentence": "Alright, enough of that chart.",
+  "jev_top_choice": "reset_view",
+  "top_probabilities": {
+   "reset_view": 0.97,
+   "slide@next-steps": 0.02
+  },
+  "presenting_now": 0.31,
+  "result": "reset_view"
+ }
+]

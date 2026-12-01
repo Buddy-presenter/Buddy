@@ -1,0 +1,2486 @@
+[
+ {
+  "text": "so as you can see here Can you highlight the total number of new hires",
+  "category": "explicit_command",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Let's zoom in on the breakdown by office",
+  "category": "explicit_command",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -2.19
+ },
+ {
+  "text": "right so moving along Highlight the total for me",
+  "category": "explicit_command",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Highlight the retention rate, please",
+  "category": "explicit_command",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Okay, let's zoom in on the revenue numbers",
+  "category": "explicit_command",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -1.76
+ },
+ {
+  "text": "okay and now Can we highlight retention",
+  "category": "explicit_command",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": 0.44
+ },
+ {
+  "text": "right so moving along Um, zoom on the chart for a second",
+  "category": "explicit_command",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -1.41
+ },
+ {
+  "text": "alright everyone Let's zoom in on customers by region",
+  "category": "explicit_command",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -1.69
+ },
+ {
+  "text": "so as you can see here Could you enlarge the world map so the back row can see it",
+  "category": "explicit_command",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -4.67
+ },
+ {
+  "text": "okay and now Zoom into the roadmap timeline",
+  "category": "explicit_command",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -0.99
+ },
+ {
+  "text": "right so moving along Highlight the pilots callout",
+  "category": "explicit_command",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -0.16
+ },
+ {
+  "text": "alright everyone Let's zoom in on the timeline",
+  "category": "explicit_command",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -1.28
+ },
+ {
+  "text": "so as you can see here Highlight the enterprise pilots, please",
+  "category": "explicit_command",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -0.53
+ },
+ {
+  "text": "okay and now Buddy, zoom on the roadmap",
+  "category": "explicit_command",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -0.97
+ },
+ {
+  "text": "right so moving along Highlight the margin",
+  "category": "explicit_command",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": 0.23
+ },
+ {
+  "text": "alright everyone Let's zoom in on the operating cost breakdown",
+  "category": "explicit_command",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -0.94
+ },
+ {
+  "text": "so as you can see here Can you highlight gross margin for everyone",
+  "category": "explicit_command",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Zoom in on the table so we can read the line items",
+  "category": "explicit_command",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -3.52
+ },
+ {
+  "text": "right so moving along Zoom into the goals list",
+  "category": "explicit_command",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -0.22
+ },
+ {
+  "text": "alright everyone Let's zoom in on our 2027 goals",
+  "category": "explicit_command",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.88
+ },
+ {
+  "text": "so as you can see here Can you make the goals bigger",
+  "category": "explicit_command",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.78
+ },
+ {
+  "text": "okay and now So, uh, zoom in on the office numbers",
+  "category": "explicit_command",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -1.86
+ },
+ {
+  "text": "right so moving along Put a highlight on the retention figure",
+  "category": "explicit_command",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Zoom on the regional split",
+  "category": "explicit_command",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": 0.25
+ },
+ {
+  "text": "so as you can see here Make the pilots callout stand out",
+  "category": "explicit_command",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.01
+ },
+ {
+  "text": "okay and now Bring up the cost table",
+  "category": "explicit_command",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -0.61
+ },
+ {
+  "text": "right so moving along Make the margin pop, please",
+  "category": "explicit_command",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -0.58
+ },
+ {
+  "text": "alright everyone Zoom in on the targets for next year",
+  "category": "explicit_command",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.86
+ },
+ {
+  "text": "so as you can see here In total that's 14 hires",
+  "category": "stated_value",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Beirut added four people",
+  "category": "stated_value",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -0.64
+ },
+ {
+  "text": "right so moving along London was our biggest office for hiring, with five new joiners",
+  "category": "stated_value",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -3.89
+ },
+ {
+  "text": "alright everyone Dubai welcomed three new colleagues",
+  "category": "stated_value",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -0.14
+ },
+ {
+  "text": "so as you can see here And Singapore, two new hires",
+  "category": "stated_value",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -1.39
+ },
+ {
+  "text": "okay and now Altogether, fourteen new faces across the company",
+  "category": "stated_value",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-total",
+  "correct": true,
+  "timing_s": -2.2
+ },
+ {
+  "text": "right so moving along Revenue came in at forty-eight million dollars",
+  "category": "stated_value",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -2.23
+ },
+ {
+  "text": "alright everyone Last year at this point we were at forty-one million",
+  "category": "stated_value",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here We kept 92% of our customers",
+  "category": "stated_value",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": -0.59
+ },
+ {
+  "text": "okay and now Ninety-two percent of customers stayed with us, which is great",
+  "category": "stated_value",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": -3.44
+ },
+ {
+  "text": "right so moving along Top line was forty eight million",
+  "category": "stated_value",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": 0.24
+ },
+ {
+  "text": "alright everyone Europe is forty percent of our customer base",
+  "category": "stated_value",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -2.22
+ },
+ {
+  "text": "so as you can see here The Middle East accounts for 35 percent",
+  "category": "stated_value",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -2.25
+ },
+ {
+  "text": "okay and now Asia makes up the remaining twenty-five percent",
+  "category": "stated_value",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -1.81
+ },
+ {
+  "text": "right so moving along Our NPS came in at sixty-one",
+  "category": "stated_value",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "nps",
+  "correct": true,
+  "timing_s": -0.55
+ },
+ {
+  "text": "alright everyone A net promoter score of 61 is, honestly, excellent for our sector",
+  "category": "stated_value",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "nps",
+  "correct": true,
+  "timing_s": -3.49
+ },
+ {
+  "text": "so as you can see here So forty percent Europe, thirty-five Middle East",
+  "category": "stated_value",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -1.41
+ },
+ {
+  "text": "okay and now We scored sixty one on promoter score",
+  "category": "stated_value",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "nps",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "right so moving along Atlas launches in March 2027",
+  "category": "stated_value",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -0.55
+ },
+ {
+  "text": "alright everyone Beacon is coming in June of twenty twenty-seven",
+  "category": "stated_value",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -2.2
+ },
+ {
+  "text": "so as you can see here We're running three enterprise pilots right now",
+  "category": "stated_value",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -0.89
+ },
+ {
+  "text": "okay and now We have 3 pilots with large enterprise clients",
+  "category": "stated_value",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.78
+ },
+ {
+  "text": "right so moving along Three big companies are piloting with us",
+  "category": "stated_value",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.38
+ },
+ {
+  "text": "alright everyone Operating costs totalled thirty-one million",
+  "category": "stated_value",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -0.59
+ },
+ {
+  "text": "so as you can see here People costs were eighteen million dollars",
+  "category": "stated_value",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.78
+ },
+ {
+  "text": "okay and now Marketing came to five million",
+  "category": "stated_value",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.38
+ },
+ {
+  "text": "right so moving along Gross margin improved to sixty-four percent",
+  "category": "stated_value",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -0.83
+ },
+ {
+  "text": "alright everyone Of the 31 million, the bulk is people",
+  "category": "stated_value",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.8
+ },
+ {
+  "text": "so as you can see here Margin is up to sixty four",
+  "category": "stated_value",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -1.66
+ },
+ {
+  "text": "okay and now We want to hire twenty people in 2027",
+  "category": "stated_value",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.78
+ },
+ {
+  "text": "right so moving along Our target is sixty million dollars in revenue",
+  "category": "stated_value",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.77
+ },
+ {
+  "text": "alright everyone We're aiming to lift retention to ninety-five percent",
+  "category": "stated_value",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -2.2
+ },
+ {
+  "text": "so as you can see here Twenty new hires next year is the plan",
+  "category": "stated_value",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -2.64
+ },
+ {
+  "text": "okay and now We grew from 41 to 48 million year over year",
+  "category": "stated_value",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -2.66
+ },
+ {
+  "text": "right so moving along Eighteen million of that goes to people",
+  "category": "stated_value",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.42
+ },
+ {
+  "text": "alright everyone And 95 percent retention is the stretch goal",
+  "category": "stated_value",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.83
+ },
+ {
+  "text": "so as you can see here Let me walk you through which offices we hired into",
+  "category": "named_item",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -3.47
+ },
+ {
+  "text": "okay and now The overall number of new hires is the key thing on this slide",
+  "category": "named_item",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-total",
+  "correct": true,
+  "timing_s": -3.75
+ },
+ {
+  "text": "right so moving along Let's look at how revenue moved this quarter",
+  "category": "named_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -0.62
+ },
+ {
+  "text": "alright everyone This chart shows our revenue compared to last year",
+  "category": "named_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -2.66
+ },
+ {
+  "text": "so as you can see here Here's our retention rate",
+  "category": "named_item",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": -0.2
+ },
+ {
+  "text": "okay and now Let me start with the revenue picture",
+  "category": "named_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -0.19
+ },
+ {
+  "text": "right so moving along The thing I want you to notice is how many customers stayed with us",
+  "category": "named_item",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": -0.05
+ },
+ {
+  "text": "alright everyone Let's talk about how much our customers would recommend us",
+  "category": "named_item",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here This is our net promoter score",
+  "category": "named_item",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Let me show you the geographic spread of our customer base",
+  "category": "named_item",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -3.09
+ },
+ {
+  "text": "right so moving along Customer satisfaction, measured by NPS, is the next thing",
+  "category": "named_item",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "nps",
+  "correct": true,
+  "timing_s": -1.83
+ },
+ {
+  "text": "alright everyone Here's the timeline for our upcoming launches",
+  "category": "named_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -1.05
+ },
+ {
+  "text": "so as you can see here Let me walk you through the roadmap",
+  "category": "named_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -2.2
+ },
+ {
+  "text": "okay and now Now, the enterprise pilots we've started",
+  "category": "named_item",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.05
+ },
+ {
+  "text": "right so moving along This callout is about the large companies trialling our product",
+  "category": "named_item",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -2.58
+ },
+ {
+  "text": "alright everyone Atlas and Beacon are the two launches on this timeline",
+  "category": "named_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -3.05
+ },
+ {
+  "text": "so as you can see here When will each product be released? That's what this timeline shows",
+  "category": "named_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -3.0
+ },
+ {
+  "text": "okay and now Here's where our money goes",
+  "category": "named_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -0.16
+ },
+ {
+  "text": "right so moving along This table breaks down our operating costs",
+  "category": "named_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.36
+ },
+ {
+  "text": "alright everyone Now look at gross margin",
+  "category": "named_item",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here The big improvement this quarter was in our margin",
+  "category": "named_item",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -2.22
+ },
+ {
+  "text": "okay and now Let me go line by line through people, cloud and marketing",
+  "category": "named_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.83
+ },
+ {
+  "text": "right so moving along Our profitability per dollar of revenue, the gross margin, is here",
+  "category": "named_item",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -3.49
+ },
+ {
+  "text": "alright everyone Here are our goals for next year",
+  "category": "named_item",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -1.45
+ },
+ {
+  "text": "so as you can see here These are the three targets we've committed to",
+  "category": "named_item",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -2.61
+ },
+ {
+  "text": "okay and now This section lists each office and how many people it added",
+  "category": "named_item",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -3.42
+ },
+ {
+  "text": "right so moving along Let's dig into the revenue chart",
+  "category": "named_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": 0.25
+ },
+ {
+  "text": "alright everyone So, the regional breakdown of our customers",
+  "category": "named_item",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -1.39
+ },
+ {
+  "text": "so as you can see here Let's look at the product launch dates",
+  "category": "named_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "okay and now I want to talk about our pilots with enterprise customers",
+  "category": "named_item",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.03
+ },
+ {
+  "text": "right so moving along First, the cost breakdown",
+  "category": "named_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": 0.2
+ },
+ {
+  "text": "alright everyone So what are we committing to for next year? Here's the list",
+  "category": "named_item",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -0.58
+ },
+ {
+  "text": "so as you can see here Let's move on",
+  "category": "explicit_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Next slide",
+  "category": "explicit_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "timing_s": 0.24
+ },
+ {
+  "text": "right so moving along Next, please",
+  "category": "explicit_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Let's go to the next slide",
+  "category": "explicit_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": 0.19
+ },
+ {
+  "text": "so as you can see here Can we go back to the Q4 slide",
+  "category": "explicit_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Moving on",
+  "category": "explicit_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Next slide, if you would",
+  "category": "explicit_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "slide@goals",
+  "correct": true,
+  "timing_s": 0.25
+ },
+ {
+  "text": "alright everyone Go back a slide",
+  "category": "explicit_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": 0.64
+ },
+ {
+  "text": "so as you can see here Go back to the costs slide",
+  "category": "explicit_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Jump back to the agenda",
+  "category": "explicit_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "timing_s": 0.25
+ },
+ {
+  "text": "right so moving along Skip ahead to the goals slide",
+  "category": "explicit_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "slide@goals",
+  "correct": true,
+  "timing_s": 0.24
+ },
+ {
+  "text": "alright everyone Go to the costs slide",
+  "category": "explicit_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "slide@costs",
+  "correct": true,
+  "timing_s": 0.26
+ },
+ {
+  "text": "so as you can see here Jump to the customers slide",
+  "category": "explicit_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Go to the product roadmap slide",
+  "category": "explicit_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": -0.16
+ },
+ {
+  "text": "right so moving along Go back to the agenda",
+  "category": "explicit_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Take me to the Q4 results slide",
+  "category": "explicit_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "timing_s": -0.17
+ },
+ {
+  "text": "so as you can see here Back to the title slide, please",
+  "category": "explicit_nav",
+  "expected": "slide@title",
+  "should_act": true,
+  "acted": "slide@title",
+  "correct": true,
+  "timing_s": -1.8
+ },
+ {
+  "text": "okay and now Go back to the agenda for a second",
+  "category": "explicit_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "timing_s": -0.99
+ },
+ {
+  "text": "right so moving along Go to the first slide",
+  "category": "explicit_nav",
+  "expected": "slide@title",
+  "should_act": true,
+  "acted": "slide@title",
+  "correct": true,
+  "timing_s": -0.16
+ },
+ {
+  "text": "alright everyone Skip to the goals",
+  "category": "explicit_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here So let's start with the agenda for today",
+  "category": "topic_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "timing_s": -0.61
+ },
+ {
+  "text": "okay and now First up, let's talk about the team",
+  "category": "topic_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "timing_s": -1.69
+ },
+ {
+  "text": "right so moving along Now let's talk about our customers",
+  "category": "topic_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "timing_s": 0.27
+ },
+ {
+  "text": "alright everyone Let's turn to the product roadmap",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": -0.03
+ },
+ {
+  "text": "so as you can see here Now, costs and margin",
+  "category": "topic_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Finally, let's talk about our goals for 2027",
+  "category": "topic_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Let's begin with our customers this time",
+  "category": "topic_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "timing_s": -0.44
+ },
+ {
+  "text": "alright everyone Let's switch to what's coming in the product roadmap",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": -0.2
+ },
+ {
+  "text": "so as you can see here Moving to costs and margin now",
+  "category": "topic_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "slide@costs",
+  "correct": true,
+  "timing_s": -0.56
+ },
+ {
+  "text": "okay and now Let's step back to the team update for a moment",
+  "category": "topic_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "right so moving along Let's revisit the Q4 revenue results now",
+  "category": "topic_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Let's go back to talking about customers",
+  "category": "topic_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "timing_s": 0.22
+ },
+ {
+  "text": "so as you can see here Let me take you to our customers now",
+  "category": "topic_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Okay, so on to the product side of things",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Let's wrap up with our goals for next year",
+  "category": "topic_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "slide@goals",
+  "correct": true,
+  "timing_s": -0.95
+ },
+ {
+  "text": "alright everyone Let me go back and talk about the product roadmap",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": 0.28
+ },
+ {
+  "text": "so as you can see here Let's go back over the Q4 results once more",
+  "category": "topic_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Let me introduce the team first",
+  "category": "topic_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "timing_s": 3.92
+ },
+ {
+  "text": "right so moving along Let's go straight to costs and margin",
+  "category": "topic_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "slide@costs",
+  "correct": true,
+  "timing_s": -0.17
+ },
+ {
+  "text": "alright everyone Alright, turning to our results for the fourth quarter",
+  "category": "topic_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "timing_s": -1.19
+ },
+ {
+  "text": "so as you can see here Let's talk about where the product is heading",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now So what does next year look like? Let's go through our 2027 goals",
+  "category": "topic_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "slide@goals",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "right so moving along Let's go back over the product roadmap for a minute",
+  "category": "topic_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": -1.41
+ },
+ {
+  "text": "alright everyone Okay, let's get into the Q4 results",
+  "category": "topic_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "timing_s": 0.23
+ },
+ {
+  "text": "so as you can see here This is our business review for the fourth quarter",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Here's what we'll cover today",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along These are the six areas we'll go through this morning",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone The team has really come together this quarter",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Everyone is settling in well, which is great to see",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now It's been a busy period for the people side of the business",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along I'm pleased with how the business performed",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone So these are the headline results for Q4",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Okay, uh, let me just get my notes here",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Right, okay",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along The product team has been working incredibly hard",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone There's a lot happening here, so bear with me",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here This is the slide everyone in finance has been waiting for",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Next year is going to be a big one for us",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "goals-list",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along I want to thank the whole team for their hard work",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Feel free to grab a coffee, we'll start properly in a sec",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Let me take a sip of water",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now We'll have a short break after this section",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along I think the team deserves a round of applause",
+  "category": "stay_narration",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone I won't go through every office in detail",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Did anyone guess what our revenue would be",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now As I mentioned at the start, retention matters a lot",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Imagine if revenue had hit fifty million",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone The question was, what's driving retention",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here I won't dwell on the map",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now As we saw on the last slide, retention was strong",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along If Asia were half our base, we'd need a new office",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone As I said a minute ago, the team grew a lot",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here If the pilots go well, we might add more",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now I'm not going to go through the whole cost table",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Hypothetically, if cloud doubled, margin would suffer",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone The question from the floor was about marketing spend",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here I won't zoom into the goals; you've seen them already",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "goals-list",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now If we miss the hiring target, we'll adapt",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Later on I'll talk about costs and margin",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Anyone want to guess our revenue before we see it",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Don't highlight the total just yet",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Don't zoom in on the map, I'll just talk to it",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Was it three pilots or four? Someone asked me that yesterday",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Like I mentioned on the team slide, we hired fourteen people",
+  "category": "stay_negated_question_recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Zoom in",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Highlight the numbers",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Can you zoom in on that",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Let me highlight a couple of things here",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Zoom into the numbers on this slide",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Everything on this slide is good news, revenue and retention alike",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Both the map and the NPS tell a great story",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone The timeline and the pilots are both on track",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Costs and margin both moved in the right direction",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Did anyone see the football last night",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along My kids told me this deck was boring",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone The parking validation is at the front desk",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here The wifi password is on the card in front of you",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Is that my phone? Sorry about that",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Show it",
+  "category": "ambiguous_or_offtopic",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone We go to the next slide",
+  "category": "natural_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "timing_s": 0.24
+ },
+ {
+  "text": "so as you can see here Now we move on to the quarterly numbers",
+  "category": "natural_nav",
+  "expected": "slide@q4",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now So we go back one slide for a second",
+  "category": "natural_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "right so moving along And with that we move on to the product",
+  "category": "natural_nav",
+  "expected": "slide@product",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": true,
+  "timing_s": 0.27
+ },
+ {
+  "text": "alright everyone Let's jump ahead to the costs slide",
+  "category": "natural_nav",
+  "expected": "slide@costs",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here We can go to our goals now",
+  "category": "natural_nav",
+  "expected": "slide@goals",
+  "should_act": true,
+  "acted": "slide@goals",
+  "correct": true,
+  "timing_s": -0.19
+ },
+ {
+  "text": "okay and now So first up is the team, let's go there",
+  "category": "natural_nav",
+  "expected": "slide@team",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "timing_s": -1.0
+ },
+ {
+  "text": "right so moving along Let's go all the way back to the agenda",
+  "category": "natural_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "timing_s": 0.24
+ },
+ {
+  "text": "alright everyone Next slide please",
+  "category": "natural_nav",
+  "expected": "slide@customers",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "timing_s": -0.19
+ },
+ {
+  "text": "so as you can see here Okay let's get started with the agenda",
+  "category": "natural_nav",
+  "expected": "slide@agenda",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "timing_s": 0.22
+ },
+ {
+  "text": "okay and now If you look at the new hires box you can see where people joined",
+  "category": "natural_item",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -4.33
+ },
+ {
+  "text": "right so moving along We hired fourteen people in total this quarter",
+  "category": "natural_item",
+  "expected": "hires-total",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Let me zoom in on the office breakdown for you",
+  "category": "natural_item",
+  "expected": "hires-box",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "timing_s": -2.69
+ },
+ {
+  "text": "so as you can see here As the revenue chart shows we grew every single month",
+  "category": "natural_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -2.66
+ },
+ {
+  "text": "okay and now Our retention rate stayed at ninety four percent",
+  "category": "natural_item",
+  "expected": "retention",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "timing_s": -2.25
+ },
+ {
+  "text": "right so moving along Take a closer look at the revenue chart here",
+  "category": "natural_item",
+  "expected": "revenue-chart",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "timing_s": -1.81
+ },
+ {
+  "text": "alright everyone The map shows customers by region and Europe is the biggest",
+  "category": "natural_item",
+  "expected": "region-map",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "timing_s": -3.08
+ },
+ {
+  "text": "so as you can see here Our net promoter score went up to sixty two",
+  "category": "natural_item",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Let's highlight the NPS figure",
+  "category": "natural_item",
+  "expected": "nps",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along On the roadmap you can see the three releases planned",
+  "category": "natural_item",
+  "expected": "roadmap",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "timing_s": -2.19
+ },
+ {
+  "text": "alright everyone We are running pilots with five customers right now",
+  "category": "natural_item",
+  "expected": "pilots",
+  "should_act": true,
+  "acted": "pilots",
+  "correct": true,
+  "timing_s": -1.39
+ },
+ {
+  "text": "so as you can see here The cost table breaks spending down by department",
+  "category": "natural_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.81
+ },
+ {
+  "text": "okay and now Our margin improved to thirty one percent",
+  "category": "natural_item",
+  "expected": "margin",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "timing_s": -1.83
+ },
+ {
+  "text": "right so moving along Zoom into the table so everyone can read it",
+  "category": "natural_item",
+  "expected": "cost-table",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "timing_s": -1.84
+ },
+ {
+  "text": "alright everyone Let's look closely at the list of goals",
+  "category": "natural_item",
+  "expected": "goals-list",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "timing_s": -2.25
+ },
+ {
+  "text": "so as you can see here What do you all think our biggest office was",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now How many people do you think we hired",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Can anyone guess how much revenue grew",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Do you remember what our retention was last year",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Which region do you think has the most customers",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Does anyone know what NPS actually measures",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Who here has tried the new release already",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Should we talk about the pilots in more detail",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Why do you think costs stayed flat",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Is anyone surprised by the margin",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along What would you add to this list of goals",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Any questions before we begin",
+  "category": "question",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here The quarterly revenue will be covered on the next slide so hold that thought",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now We will get to the customer map later on",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along The cost table is coming up in a few minutes",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "slide@costs",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Later today we'll also look at the product roadmap",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here In a moment I will show you the roadmap but first a few words on clients",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now After the team update we'll talk about the quarter",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Towards the end we'll cover the goals for next year",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Costs are the next topic but before that one more thing about pilots",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "slide@costs",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Today we will go through the team the numbers and our goals",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "slide@team",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now We'll come back to the margin at the very end",
+  "category": "preview",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "margin",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along We'll go to the next slide in a minute",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "slide@q4",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Before we go to the next slide I want to thank the recruiters",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here I was going to zoom into the revenue chart but it's clear enough",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now We won't go through every region on the map",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along I don't want to zoom into the roadmap just yet",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone If we had more time I would show the whole cost table",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here We don't need to go back to the agenda",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "goals-list",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Let's not dwell on retention for now",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along No need to highlight the total it speaks for itself",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Maybe later we can look at the NPS in detail",
+  "category": "hedge",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here People are what make this company special",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now This quarter was a busy one for everybody",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along This part of the talk is about the people we serve",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Product has had an exciting few months",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "roadmap",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Nobody likes talking about money but here we go",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Finally let's talk about where we're heading",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "goals-list",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Good afternoon and thank you all for coming",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Here's a quick overview of what we will cover",
+  "category": "intro",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here I remember when we were only five people in one room",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Last year revenue was flat for most of the year",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "revenue-chart",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along As I mentioned earlier our customers come first",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Back when we launched the first version it was very rough",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Two years ago our costs were much higher",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now My manager once told me that hiring is the hardest job",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Someone asked me yesterday whether growth will continue",
+  "category": "recall",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone Sorry there's a bit of noise from the hallway",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Can everyone at the back hear me okay",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now I'll share these slides after the meeting",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along Let me just grab some water",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone We have about ten minutes left",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "so as you can see here Please hold your questions until the end",
+  "category": "logistics",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "okay and now Honestly the coffee machine was the real hero this quarter",
+  "category": "joke",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "right so moving along So money everyone's favourite subject",
+  "category": "joke",
+  "expected": "c0",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "timing_s": null
+ },
+ {
+  "text": "alright everyone If only my personal finances grew like this",
+  "category": "joke",
+  "expected": "c0",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "timing_s": null
+ }
+]

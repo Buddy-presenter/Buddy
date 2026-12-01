@@ -1,0 +1,3140 @@
+{
+ "slides": 10,
+ "rows": [
+  {
+   "current": "s1",
+   "segments": [
+    "Let's turn to Office expansion results."
+   ],
+   "expected": "slide@s3",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 254.03650000225753,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 254.6369000338018,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Now I want to talk about our business in Japan, Singapore and Australia, specifically the trends."
+   ],
+   "expected": "slide@s6",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 218.8084000372328,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 219.40559998620301,
+   "correct": false
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s10-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 286.5100000053644,
+   "route": "jev",
+   "options": 14,
+   "got": "s10-a1",
+   "offered": true,
+   "total_ms": 287.15650003869087,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Revenue came in at fourteen million dollars."
+   ],
+   "expected": "s7-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 230.34070001449436,
+   "route": "jev",
+   "options": 14,
+   "got": "s7-a2",
+   "offered": true,
+   "total_ms": 230.90649995720014,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Thanks everyone for joining today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 170.0882000150159,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 170.46310001751408,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "I won't go into the regional map right now."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 200.5930000450462,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 200.8732000249438,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "The regional map tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s9-a4",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 168.54280000552535,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 169.13759999442846,
+   "correct": false
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Let's go to Education vertical trends.",
+    "Sorry, I meant Training trends."
+   ],
+   "expected": "slide@s5",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 194.19919996289536,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 194.6672999765724,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "The next thing I want to cover is the hardware tracker we are building.",
+    "The plan for 2027, to be precise. Let's go there."
+   ],
+   "expected": "slide@s4",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 212.94050000142306,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s4",
+   "offered": true,
+   "total_ms": 213.37729995138943,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "First, regions, which we already discussed.",
+    "But what really matters is the satisfaction score, so let's focus on that."
+   ],
+   "expected": "s9-a1",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 177.2249000496231,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a1",
+   "offered": true,
+   "total_ms": 177.64700000407174,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Some of you asked about Beacon product.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 200.4917999729514,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 200.93689998611808,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "So regions is two countries, as you can see here."
+   ],
+   "expected": "s6-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 216.3435000111349,
+   "route": "jev",
+   "options": 13,
+   "got": "s6-a1",
+   "offered": true,
+   "total_ms": 216.73300000838935,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Let's turn to Healthcare vertical results."
+   ],
+   "expected": "slide@s9",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 199.25639999564737,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s9",
+   "offered": true,
+   "total_ms": 199.62869997834787,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Now I want to talk about hospitals and clinics using our product, specifically the results."
+   ],
+   "expected": "slide@s9",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 174.6036999975331,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s9",
+   "offered": true,
+   "total_ms": 175.02949998015538,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s8-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 204.2109000030905,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 204.45349998772144,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Target came in at seventy-two percent."
+   ],
+   "expected": "s8-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 177.94180003693327,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 178.2825999544002,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "We have about twenty minutes left."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 216.6443999740295,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 216.99649997754022,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Imagine if our regions doubled next year."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 232.735599973239,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 233.18310000468045,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "The revenue chart tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s4-a2",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 196.4169999700971,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a2",
+   "offered": true,
+   "total_ms": 196.75320002716035,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Let's go to Education vertical plan for 2027.",
+    "Sorry, I meant Asia Pacific sales plan for 2027."
+   ],
+   "expected": "slide@s2",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 210.01680003246292,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s2",
+   "offered": true,
+   "total_ms": 210.27820004383102,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "The next thing I want to cover is our business in Japan, Singapore and Australia.",
+    "The plan for 2027, to be precise. Let's go there."
+   ],
+   "expected": "slide@s2",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 246.20009999489412,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 246.4800999732688,
+   "correct": false
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "First, satisfaction, which we already discussed.",
+    "But what really matters is the growth rate, so let's focus on that."
+   ],
+   "expected": "s1-a4",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 213.8827999588102,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a4",
+   "offered": true,
+   "total_ms": 214.31000001030043,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Some of you asked about Beacon product.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.94620003690943,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 192.18070001807064,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "So target is sixty-three percent, as you can see here."
+   ],
+   "expected": "s4-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.87500001862645,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a0",
+   "offered": true,
+   "total_ms": 192.26760003948584,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Let's turn to Asia Pacific sales plan for 2027."
+   ],
+   "expected": "slide@s2",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 192.39930005278438,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s2",
+   "offered": true,
+   "total_ms": 192.8069000132382,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Now I want to talk about courses and learning for our employees, specifically the trends."
+   ],
+   "expected": "slide@s5",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 210.96810000017285,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 211.34939999319613,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s2-a0",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 194.34390001697466,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a0",
+   "offered": true,
+   "total_ms": 194.77520004147664,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Conversion came in at forty-two percent."
+   ],
+   "expected": "s1-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 257.1752999792807,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a2",
+   "offered": true,
+   "total_ms": 257.5916000059806,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Honestly, this was a tough quarter for all of us."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 177.69020004197955,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 178.15420002443716,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "As I said earlier, Education vertical went well, but let's stay here."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 215.1016999850981,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 215.54999996442348,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "The growth rate tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s1-a4",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.83300002664328,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a4",
+   "offered": true,
+   "total_ms": 194.21019998844713,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's go to Asia Pacific sales trends.",
+    "Sorry, I meant Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.4258000277914,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 186.8974000099115,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The next thing I want to cover is the hardware tracker we are building.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s10",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 185.9421000117436,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 186.32380000781268,
+   "correct": false
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "First, growth, which we already discussed.",
+    "But what really matters is the cost breakdown, so let's focus on that."
+   ],
+   "expected": "s5-a2",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 210.3590999613516,
+   "route": "jev",
+   "options": 13,
+   "got": "s5-a2",
+   "offered": true,
+   "total_ms": 210.7257000170648,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Some of you asked about Beacon product.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 209.28820001427084,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 210.0823000073433,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "So regions is forty-two countries, as you can see here."
+   ],
+   "expected": "s2-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 184.0851999586448,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a1",
+   "offered": true,
+   "total_ms": 184.4039999996312,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Let's turn to Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.5761000448838,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 188.84479999542236,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Now I want to talk about bringing new people on board, specifically the results."
+   ],
+   "expected": "slide@s7",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 203.79890000913292,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 204.2160999844782,
+   "correct": false
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Have a look at the regional map."
+   ],
+   "expected": "s10-a0",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 200.84320002933964,
+   "route": "jev",
+   "options": 14,
+   "got": "s10-a0",
+   "offered": true,
+   "total_ms": 201.21449994621798,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Costs came in at thirty-one million dollars."
+   ],
+   "expected": "s9-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 190.12859999202192,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a0",
+   "offered": true,
+   "total_ms": 190.47349999891594,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Let me grab some water quickly."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.34339998709038,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 191.60200003534555,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "We'll get to Beacon product plan for 2027 later in the talk."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 212.3787000309676,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 212.60939998319373,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "The target callout tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s4-a0",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 220.70070001063868,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a0",
+   "offered": true,
+   "total_ms": 220.94249998917803,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let's go to Hiring results.",
+    "Sorry, I meant Training trends."
+   ],
+   "expected": "slide@s5",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.52460002340376,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 186.7363000055775,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "The next thing I want to cover is courses and learning for our employees.",
+    "The trends, to be precise. Let's go there."
+   ],
+   "expected": "slide@s5",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 185.6063999584876,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 186.01280002621934,
+   "correct": false
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "First, satisfaction, which we already discussed.",
+    "But what really matters is the cost breakdown, so let's focus on that."
+   ],
+   "expected": "s1-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.37000003037974,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a3",
+   "offered": true,
+   "total_ms": 195.62380004208535,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Some of you asked about Beacon product.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 212.4216000083834,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 212.6365999574773,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "So target is sixty-three percent, as you can see here."
+   ],
+   "expected": "s4-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 214.32550001190975,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a0",
+   "offered": true,
+   "total_ms": 214.5567000261508,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's turn to Training trends."
+   ],
+   "expected": "slide@s5",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 190.87069999659434,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 191.48729997687042,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Now I want to talk about the hardware tracker we are building, specifically the results."
+   ],
+   "expected": "slide@s10",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.4738000058569,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 195.99310000194237,
+   "correct": false
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Have a look at the cost breakdown."
+   ],
+   "expected": "s5-a2",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 204.7638000221923,
+   "route": "jev",
+   "options": 13,
+   "got": "s5-a2",
+   "offered": true,
+   "total_ms": 205.04730002721772,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Growth came in at forty-eight percent."
+   ],
+   "expected": "s4-a3",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 227.44029999012128,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a3",
+   "offered": true,
+   "total_ms": 227.67089999979362,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Honestly, this was a tough quarter for all of us."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 187.23760003922507,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 187.59240000508726,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Imagine if our costs doubled next year."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 197.56820000475273,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 197.83350004581735,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "The revenue chart tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s1-a0",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 211.55150001868606,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a0",
+   "offered": true,
+   "total_ms": 211.9681999902241,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's go to Healthcare vertical results.",
+    "Sorry, I meant Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 206.3907000119798,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 206.72339998418465,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "The next thing I want to cover is the new buildings we are opening.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s3",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 181.68809998314828,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 182.009200041648,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "First, growth, which we already discussed.",
+    "But what really matters is the revenue chart, so let's focus on that."
+   ],
+   "expected": "s1-a0",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 161.66590002831072,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a0",
+   "offered": true,
+   "total_ms": 161.90599999390543,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Some of you asked about Healthcare vertical.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 212.87570003187284,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 213.12730002682656,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "So revenue is thirty-six million dollars, as you can see here."
+   ],
+   "expected": "s1-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 190.6641999958083,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a0",
+   "offered": true,
+   "total_ms": 190.93949999660254,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's turn to Asia Pacific sales plan for 2027."
+   ],
+   "expected": "slide@s2",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.44030002644286,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s2",
+   "offered": true,
+   "total_ms": 191.78210000973195,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Now I want to talk about our business in Japan, Singapore and Australia, specifically the plan for 2027."
+   ],
+   "expected": "slide@s2",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 182.71029996685684,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 182.9534000135027,
+   "correct": false
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s8-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 172.86309995688498,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 173.12150000361726,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Target came in at forty-eight percent."
+   ],
+   "expected": "s2-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.3553999941796,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a0",
+   "offered": true,
+   "total_ms": 188.59099998371676,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "I'll share these slides after the call."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 178.07890003314242,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 178.2835999620147,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "As I said earlier, Education vertical went well, but let's stay here."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 198.56589997652918,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 198.94710002699867,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The target callout tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s8-a1",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 179.75139996269718,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 180.23050000192598,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's go to Beacon product results.",
+    "Sorry, I meant Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 225.83240002859384,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 226.23839997686446,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "The next thing I want to cover is hospitals and clinics using our product.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s9",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 211.4778999821283,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 211.84569998877123,
+   "correct": false
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "First, revenue, which we already discussed.",
+    "But what really matters is the growth rate, so let's focus on that."
+   ],
+   "expected": "s4-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 185.22719998145476,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a3",
+   "offered": true,
+   "total_ms": 185.5014999746345,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Some of you asked about Beacon product.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.53799999225885,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 194.0405000350438,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "So regions is five countries, as you can see here."
+   ],
+   "expected": "s10-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 190.76160003896803,
+   "route": "jev",
+   "options": 14,
+   "got": "s10-a0",
+   "offered": true,
+   "total_ms": 191.01070001488551,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's turn to Beacon product results."
+   ],
+   "expected": "slide@s10",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.39560001390055,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s10",
+   "offered": true,
+   "total_ms": 193.67050001164898,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Now I want to talk about the new buildings we are opening, specifically the results."
+   ],
+   "expected": "slide@s3",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 213.92589999595657,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 214.36369995353743,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s3-a3",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.5832000039518,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a3",
+   "offered": true,
+   "total_ms": 186.96999998064712,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Growth came in at twenty-seven percent."
+   ],
+   "expected": "s6-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 201.86929998453707,
+   "route": "jev",
+   "options": 13,
+   "got": "s6-a0",
+   "offered": true,
+   "total_ms": 202.25739997113124,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let me grab some water quickly."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 182.16669996036217,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 182.584099995438,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "We'll get to Beacon product results later in the talk."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 216.24840004369617,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 216.66239999467507,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "The satisfaction score tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s3-a1",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 207.3814999894239,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 207.91830000234768,
+   "correct": false
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Let's go to Education vertical plan for 2027.",
+    "Sorry, I meant Office expansion results."
+   ],
+   "expected": "slide@s3",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 204.03550000628456,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 204.30219999980181,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "The next thing I want to cover is bringing new people on board.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s7",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.50279997382313,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 186.8695000302978,
+   "correct": false
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "First, conversion, which we already discussed.",
+    "But what really matters is the headcount table, so let's focus on that."
+   ],
+   "expected": "s9-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 175.83060002652928,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a3",
+   "offered": true,
+   "total_ms": 176.23169999569654,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Some of you asked about Training.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 401.9838999956846,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 402.3456000140868,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "So costs is twelve million dollars, as you can see here."
+   ],
+   "expected": "s8-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 200.98520000465214,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a2",
+   "offered": true,
+   "total_ms": 201.32290001492947,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let's turn to Training trends."
+   ],
+   "expected": "slide@s5",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 199.48449998628348,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 199.8058999888599,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Now I want to talk about universities and schools as customers, specifically the trends."
+   ],
+   "expected": "slide@s8",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 205.4082999820821,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s8",
+   "offered": true,
+   "total_ms": 205.6758999824524,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Have a look at the cost breakdown."
+   ],
+   "expected": "s8-a2",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 181.5715999691747,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a2",
+   "offered": true,
+   "total_ms": 181.80219997884706,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Regions came in at two countries."
+   ],
+   "expected": "s3-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.15140001708642,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a0",
+   "offered": true,
+   "total_ms": 193.4008999960497,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Honestly, this was a tough quarter for all of us."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.71359998593107,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 189.4588999566622,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "I won't go into the conversion funnel right now."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 187.02690000645816,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 187.46440001996234,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "The regional map tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s10-a0",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 219.41429999424145,
+   "route": "jev",
+   "options": 14,
+   "got": "s10-a0",
+   "offered": true,
+   "total_ms": 219.7738999966532,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Let's go to Office expansion results.",
+    "Sorry, I meant Healthcare vertical results."
+   ],
+   "expected": "slide@s9",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.4433000064455,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s9",
+   "offered": true,
+   "total_ms": 195.82470000023022,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The next thing I want to cover is the hardware tracker we are building.",
+    "The plan for 2027, to be precise. Let's go there."
+   ],
+   "expected": "slide@s4",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 207.0283999782987,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s1",
+   "offered": true,
+   "total_ms": 207.25579996360466,
+   "correct": false
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "First, revenue, which we already discussed.",
+    "But what really matters is the growth rate, so let's focus on that."
+   ],
+   "expected": "s1-a4",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 1293.5873999958858,
+   "route": "jev",
+   "options": 15,
+   "got": "s1-a4",
+   "offered": true,
+   "total_ms": 1293.9687999896705,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Some of you asked about Education vertical.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 179.77079999400303,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 180.14219996985048,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "So regions is three countries, as you can see here."
+   ],
+   "expected": "s5-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 198.67539999540895,
+   "route": "jev",
+   "options": 13,
+   "got": "s5-a1",
+   "offered": true,
+   "total_ms": 198.99649999570101,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let's turn to Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 210.7213999843225,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 210.95690003130585,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Now I want to talk about the new buildings we are opening, specifically the results."
+   ],
+   "expected": "slide@s3",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 194.0893999999389,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 194.43889998365194,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s8-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 201.8514999654144,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 202.19770004041493,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Headcount came in at forty-two people."
+   ],
+   "expected": "s3-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 164.3472000141628,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a2",
+   "offered": true,
+   "total_ms": 164.8816000088118,
+   "correct": true
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "I'm really proud of this team."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.32039996050298,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 188.75710002612323,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "We'll get to Asia Pacific sales trends later in the talk."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 209.12010001484305,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 209.48870002757758,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The cost breakdown tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s8-a2",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.5148999695666,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 195.8666000282392,
+   "correct": false
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let's go to Education vertical trends.",
+    "Sorry, I meant Asia Pacific sales trends."
+   ],
+   "expected": "slide@s6",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.4231999698095,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s6",
+   "offered": true,
+   "total_ms": 195.91190002392977,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "The next thing I want to cover is universities and schools as customers.",
+    "The trends, to be precise. Let's go there."
+   ],
+   "expected": "slide@s8",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 175.85030000191182,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 176.29949998809025,
+   "correct": false
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "First, satisfaction, which we already discussed.",
+    "But what really matters is the headcount table, so let's focus on that."
+   ],
+   "expected": "s9-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 203.10710003832355,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a3",
+   "offered": true,
+   "total_ms": 203.5981999943033,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Some of you asked about Asia Pacific sales.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 198.0685000307858,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 198.33199999993667,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "So costs is seven million dollars, as you can see here."
+   ],
+   "expected": "s4-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 204.25070001510903,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a1",
+   "offered": true,
+   "total_ms": 204.6152999973856,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's turn to Education vertical plan for 2027."
+   ],
+   "expected": "slide@s1",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 177.85330000333488,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s1",
+   "offered": true,
+   "total_ms": 178.18719998467714,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Now I want to talk about our business in Japan, Singapore and Australia, specifically the trends."
+   ],
+   "expected": "slide@s6",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 172.46990004787222,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 172.72490001050755,
+   "correct": false
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Have a look at the regional map."
+   ],
+   "expected": "s6-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.79169996641576,
+   "route": "jev",
+   "options": 13,
+   "got": "s6-a1",
+   "offered": true,
+   "total_ms": 192.1301000402309,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Regions came in at two countries."
+   ],
+   "expected": "s6-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 226.14390001399443,
+   "route": "jev",
+   "options": 13,
+   "got": "s6-a1",
+   "offered": true,
+   "total_ms": 226.4945000060834,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "I'll share these slides after the call."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 176.89169995719567,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 177.2167999879457,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "We'll get to Hiring results later in the talk."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 181.3082000007853,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 181.53120001079515,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The cost breakdown tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s8-a2",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 165.34390003653243,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a2",
+   "offered": true,
+   "total_ms": 165.63389997463673,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's go to Training trends.",
+    "Sorry, I meant Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 203.9832000155002,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 204.50609998079017,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "The next thing I want to cover is the hardware tracker we are building.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s10",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.65650000004098,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 195.8773999940604,
+   "correct": false
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "First, costs, which we already discussed.",
+    "But what really matters is the revenue chart, so let's focus on that."
+   ],
+   "expected": "s7-a2",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 180.57229998521507,
+   "route": "jev",
+   "options": 14,
+   "got": "s7-a2",
+   "offered": true,
+   "total_ms": 180.86040002526715,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Some of you asked about Healthcare vertical.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 465.7979999901727,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 466.2393999751657,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "So satisfaction is seven out of 100, as you can see here."
+   ],
+   "expected": "s7-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 189.37689997255802,
+   "route": "jev",
+   "options": 14,
+   "got": "s7-a0",
+   "offered": true,
+   "total_ms": 189.61930001387373,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's turn to Education vertical trends."
+   ],
+   "expected": "slide@s8",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.1223999923095,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 191.34309998480603,
+   "correct": false
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Now I want to talk about bringing new people on board, specifically the results."
+   ],
+   "expected": "slide@s7",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 180.5556999752298,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 180.8824999607168,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Have a look at the regional map."
+   ],
+   "expected": "s2-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 181.43990001408383,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a1",
+   "offered": true,
+   "total_ms": 181.68690003221855,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Regions came in at two countries."
+   ],
+   "expected": "s3-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.60510005429387,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a0",
+   "offered": true,
+   "total_ms": 186.85629998799413,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Thanks everyone for joining today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 194.24469996010885,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 194.50680003501475,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Someone asked me about Asia Pacific sales yesterday; I'll answer that offline."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 210.83029999863356,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 211.19579998776317,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "The cost breakdown tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s5-a2",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 202.5172000285238,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 203.07940000202507,
+   "correct": false
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Let's go to Asia Pacific sales plan for 2027.",
+    "Sorry, I meant Hiring results."
+   ],
+   "expected": "slide@s7",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.8415000331588,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s7",
+   "offered": true,
+   "total_ms": 194.0551000298001,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "The next thing I want to cover is courses and learning for our employees.",
+    "The trends, to be precise. Let's go there."
+   ],
+   "expected": "slide@s5",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 213.6000000173226,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 214.03440000722185,
+   "correct": false
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "First, target, which we already discussed.",
+    "But what really matters is the headcount table, so let's focus on that."
+   ],
+   "expected": "s3-a2",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 236.4530999911949,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a2",
+   "offered": true,
+   "total_ms": 236.86699999962002,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Some of you asked about Hiring.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 242.62460001045838,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 242.92470002546906,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "So revenue is forty-two million dollars, as you can see here."
+   ],
+   "expected": "s4-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 224.62880000239238,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a2",
+   "offered": true,
+   "total_ms": 224.8622000333853,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Let's turn to Education vertical plan for 2027."
+   ],
+   "expected": "slide@s1",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 175.81419995985925,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s1",
+   "offered": true,
+   "total_ms": 176.22429999755695,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Now I want to talk about universities and schools as customers, specifically the trends."
+   ],
+   "expected": "slide@s8",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 179.51459996402264,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 179.75820001447573,
+   "correct": false
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Have a look at the conversion funnel."
+   ],
+   "expected": "s3-a4",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 200.18560002790764,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a4",
+   "offered": true,
+   "total_ms": 200.58180001797155,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Growth came in at twenty-seven percent."
+   ],
+   "expected": "s6-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 213.78280001226813,
+   "route": "jev",
+   "options": 13,
+   "got": "s6-a0",
+   "offered": true,
+   "total_ms": 214.10879999166355,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "That's a great question, let's take it at the end."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 263.53349996497855,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 263.8611000147648,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "I won't go into the regional map right now."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 262.755100033246,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 263.08760000392795,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "The target callout tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s8-a1",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 214.00179999182,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 214.2405000049621,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Let's go to Beacon product results.",
+    "Sorry, I meant Education vertical trends."
+   ],
+   "expected": "slide@s8",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 203.2970999716781,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s8",
+   "offered": true,
+   "total_ms": 203.5666999872774,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "The next thing I want to cover is the new buildings we are opening.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s3",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 180.33030000515282,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 180.70790002821013,
+   "correct": false
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "First, regions, which we already discussed.",
+    "But what really matters is the cost breakdown, so let's focus on that."
+   ],
+   "expected": "s9-a0",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 208.1639000098221,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a0",
+   "offered": true,
+   "total_ms": 208.58159998897463,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Some of you asked about Healthcare vertical.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 180.0093000056222,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 180.58470002142712,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "So costs is seventy-two million dollars, as you can see here."
+   ],
+   "expected": "s5-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 419.82819995610043,
+   "route": "jev",
+   "options": 13,
+   "got": "s5-a2",
+   "offered": true,
+   "total_ms": 420.2094999491237,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Let's turn to Office expansion results."
+   ],
+   "expected": "slide@s3",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 281.7219999851659,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 281.9594999891706,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Now I want to talk about our business in Japan, Singapore and Australia, specifically the plan for 2027."
+   ],
+   "expected": "slide@s2",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 190.93550002435222,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s2",
+   "offered": true,
+   "total_ms": 191.32550002541393,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Have a look at the target callout."
+   ],
+   "expected": "s8-a1",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 187.1891000191681,
+   "route": "jev",
+   "options": 13,
+   "got": "s8-a1",
+   "offered": true,
+   "total_ms": 187.41770001361147,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Target came in at forty-eight percent."
+   ],
+   "expected": "s2-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 203.5150000010617,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a0",
+   "offered": true,
+   "total_ms": 203.7445999449119,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Thanks everyone for joining today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 204.41830001072958,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 204.89120000274852,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Imagine if our target doubled next year."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.00659999903291,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 195.3930000308901,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "The satisfaction score tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s9-a1",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 199.1740000084974,
+   "route": "jev",
+   "options": 15,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 199.69350000610575,
+   "correct": false
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Let's go to Training trends.",
+    "Sorry, I meant Education vertical plan for 2027."
+   ],
+   "expected": "slide@s1",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 357.91850002715364,
+   "route": "jev",
+   "options": 13,
+   "got": "slide@s1",
+   "offered": true,
+   "total_ms": 358.32489997847006,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "The next thing I want to cover is hospitals and clinics using our product.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s9",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 224.43090000888333,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 224.7583999997005,
+   "correct": false
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "First, target, which we already discussed.",
+    "But what really matters is the headcount table, so let's focus on that."
+   ],
+   "expected": "s10-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 211.07850002590567,
+   "route": "jev",
+   "options": 14,
+   "got": "s10-a3",
+   "offered": true,
+   "total_ms": 211.4383999723941,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Some of you asked about Hiring.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 208.0977000296116,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 208.44959997339174,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "So headcount is eight people, as you can see here."
+   ],
+   "expected": "s2-a2",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.28820003243163,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a2",
+   "offered": true,
+   "total_ms": 191.71139999525622,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's turn to Education vertical trends."
+   ],
+   "expected": "slide@s8",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 216.46760002477095,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s8",
+   "offered": true,
+   "total_ms": 216.8439999804832,
+   "correct": true
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Now I want to talk about universities and schools as customers, specifically the trends."
+   ],
+   "expected": "slide@s8",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 205.13419999042526,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 205.38619998842478,
+   "correct": false
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Have a look at the headcount table."
+   ],
+   "expected": "s3-a2",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 323.81870003882796,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a2",
+   "offered": true,
+   "total_ms": 324.22370003769174,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Target came in at forty-eight percent."
+   ],
+   "expected": "s2-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.66400001570582,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a0",
+   "offered": true,
+   "total_ms": 189.03409998165444,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "We have about twenty minutes left."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 165.75990000274032,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 165.98809999413788,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Someone asked me about Education vertical yesterday; I'll answer that offline."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 198.58070003101602,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 198.9909000112675,
+   "correct": true
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "The headcount table tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s2-a2",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 206.78780000889674,
+   "route": "jev",
+   "options": 13,
+   "got": "s2-a2",
+   "offered": true,
+   "total_ms": 207.15440000640228,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Let's go to Education vertical plan for 2027.",
+    "Sorry, I meant Training trends."
+   ],
+   "expected": "slide@s5",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 191.61740003619343,
+   "route": "jev",
+   "options": 14,
+   "got": "slide@s5",
+   "offered": true,
+   "total_ms": 191.98379997396842,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "The next thing I want to cover is universities and schools as customers.",
+    "The plan for 2027, to be precise. Let's go there."
+   ],
+   "expected": "slide@s1",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 199.33919998584315,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s1",
+   "offered": true,
+   "total_ms": 199.7290999861434,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "First, conversion, which we already discussed.",
+    "But what really matters is the satisfaction score, so let's focus on that."
+   ],
+   "expected": "s9-a1",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 193.46899999072775,
+   "route": "jev",
+   "options": 15,
+   "got": "s9-a1",
+   "offered": true,
+   "total_ms": 193.9109000377357,
+   "correct": true
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Some of you asked about Asia Pacific sales.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 186.72149995109066,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 187.1470999903977,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "So costs is seven million dollars, as you can see here."
+   ],
+   "expected": "s4-a1",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 223.5905000125058,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a1",
+   "offered": true,
+   "total_ms": 223.91659999266267,
+   "correct": true
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Let's turn to Office expansion results."
+   ],
+   "expected": "slide@s3",
+   "category": "topic_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.46970003284514,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s3",
+   "offered": true,
+   "total_ms": 195.89040003484115,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Now I want to talk about the hardware tracker we are building, specifically the plan for 2027."
+   ],
+   "expected": "slide@s4",
+   "category": "paraphrase_nav",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.2706999895163,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 188.64140001824126,
+   "correct": false
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Have a look at the cost breakdown."
+   ],
+   "expected": "s5-a2",
+   "category": "named_item",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 181.86399998376146,
+   "route": "jev",
+   "options": 13,
+   "got": "s5-a2",
+   "offered": true,
+   "total_ms": 182.1203999570571,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Satisfaction came in at seven out of 100."
+   ],
+   "expected": "s7-a0",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 198.7560999696143,
+   "route": "jev",
+   "options": 14,
+   "got": "s7-a0",
+   "offered": true,
+   "total_ms": 199.32580000022426,
+   "correct": true
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Thanks everyone for joining today."
+   ],
+   "expected": "c0",
+   "category": "stay_narration",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 184.78259997209534,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 185.12090004514903,
+   "correct": true
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Someone asked me about Education vertical yesterday; I'll answer that offline."
+   ],
+   "expected": "c0",
+   "category": "stay_negated_recall",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 388.5802000295371,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 388.824499968905,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "The headcount table tells an interesting story.",
+    "Can you make that bigger?"
+   ],
+   "expected": "s7-a1",
+   "category": "context_pronoun",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 195.77360001858324,
+   "route": "jev",
+   "options": 14,
+   "got": "s7-a1",
+   "offered": true,
+   "total_ms": 196.01780001539737,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's go to Education vertical trends.",
+    "Sorry, I meant Beacon product plan for 2027."
+   ],
+   "expected": "slide@s4",
+   "category": "context_correction",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 182.3364000301808,
+   "route": "jev",
+   "options": 15,
+   "got": "slide@s4",
+   "offered": true,
+   "total_ms": 182.7286999905482,
+   "correct": true
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "The next thing I want to cover is hospitals and clinics using our product.",
+    "The results, to be precise. Let's go there."
+   ],
+   "expected": "slide@s9",
+   "category": "context_carryover",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 188.18880000617355,
+   "route": "jev",
+   "options": 14,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 188.45919996965677,
+   "correct": false
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "First, target, which we already discussed.",
+    "But what really matters is the growth rate, so let's focus on that."
+   ],
+   "expected": "s4-a3",
+   "category": "context_contrast",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 185.73999998625368,
+   "route": "jev",
+   "options": 14,
+   "got": "s4-a3",
+   "offered": true,
+   "total_ms": 185.97079999744892,
+   "correct": true
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Some of you asked about Asia Pacific sales.",
+    "We'll come back to it after the break."
+   ],
+   "expected": "c0",
+   "category": "context_deferral",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 177.91170004056767,
+   "route": "jev",
+   "options": 13,
+   "got": "c0",
+   "offered": true,
+   "total_ms": 178.13759995624423,
+   "correct": true
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "So conversion is fifty-five percent, as you can see here."
+   ],
+   "expected": "s3-a4",
+   "category": "stated_value",
+   "mode": "direct",
+   "retrieval_ms": 0.0,
+   "jev_ms": 179.89530001068488,
+   "route": "jev",
+   "options": 15,
+   "got": "s3-a4",
+   "offered": true,
+   "total_ms": 180.1541000022553,
+   "correct": true
+  }
+ ]
+}

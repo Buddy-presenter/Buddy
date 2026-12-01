@@ -90,6 +90,10 @@ For feature-specific contracts, read the linked guide before editing. Keep tests
 their owning component unless a test intentionally crosses a component boundary; those
 belong in `tests/integration/`.
 
+Live-decision evaluation records and the offline re-score command
+(`python scripts/rescore_evaluations.py --check`) are described in
+[evaluation](../evaluation/README.md).
+
 The offline agent replay commands, frozen contract gates, captured policy trace schema,
 release evidence requirements and recording retention are documented in
 [presentation replay evaluation](presentation-replay.md).
