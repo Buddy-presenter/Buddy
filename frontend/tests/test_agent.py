@@ -309,7 +309,7 @@ class Service:
     def prepare(self, access, session):
         self.prepares.append(session.id)
 
-    def propose(self, access, session, context, *, current_context):
+    def propose(self, access, session, context, *, current_context, memory=None):
         self.calls.append(context)
         self.release.wait(2)
         return {"sequence": context.segments[-1].sequence}
@@ -831,7 +831,7 @@ def test_unspent_admission_is_deferred_without_losing_latest_input(
     )
 
     class Paced(Service):
-        def propose(self, access, session, snapshot, *, current_context):
+        def propose(self, access, session, snapshot, *, current_context, memory=None):
             self.calls.append(snapshot)
             if always_paced or len(self.calls) == 1:
                 return {"reason": "paced", "retry_after_ms": 100}
@@ -872,7 +872,7 @@ def test_new_command_does_not_inherit_previous_input_pacing(qtbot, monkeypatch):
     monkeypatch.setattr("buddy_desktop.agent_loop.time.monotonic", lambda: 100.0)
 
     class Paced(Service):
-        def propose(self, access, session, snapshot, *, current_context):
+        def propose(self, access, session, snapshot, *, current_context, memory=None):
             self.calls.append(snapshot)
             return {"reason": "paced", "retry_after_ms": 3200}
 
@@ -1079,7 +1079,7 @@ def test_an_older_answer_never_overrides_a_newer_one(qtbot):
             super().__init__()
             self.gates = [threading.Event(), threading.Event()]
 
-        def propose(self, access, session, context, *, current_context):
+        def propose(self, access, session, context, *, current_context, memory=None):
             index = len(self.calls)
             self.calls.append(context)
             self.gates[min(index, 1)].wait(2)
@@ -1109,15 +1109,24 @@ def test_an_older_answer_never_overrides_a_newer_one(qtbot):
         loop.wait_for_shutdown()
 
 
-def _actionable_service(answers):
-    """A Jev stand-in answering from a list: (tool, confidence) per call."""
+def _actionable_service(answers, gate=None):
+    """A Jev stand-in answering from a list: (tool, confidence) per call, recording memory."""
 
     class Answers(Service):
-        def propose(self, access, session, context, *, current_context):
+        def __init__(self):
+            super().__init__()
+            self.memories = []
+
+        def propose(self, access, session, context, *, current_context, memory=None):
             self.calls.append(context)
-            tool, confidence = answers[min(len(self.calls) - 1, len(answers) - 1)]
+            self.memories.append(memory)
+            index = len(self.calls) - 1
+            if gate is not None and index == 0:
+                gate.wait(2)
+            tool, confidence = answers[min(index, len(answers) - 1)]
             return {
-                "target": {"tool": tool, "slide_id": "s1", "action_id": "a1"},
+                "decision_id": f"d{index}",
+                "target": {"tool": tool, "slide_id": "s2", "action_id": "a1"},
                 "confidence": confidence,
                 "sequence": context.segments[-1].sequence,
             }
@@ -1139,142 +1148,120 @@ def _speak(qtbot, loop, session, final, texts, final_last=False):
         loop.current_context = lambda current=current: current
         loop.update("token", session, current)
         qtbot.waitUntil(lambda: not loop.runner.busy)
+    return current
 
 
-def test_a_mid_sentence_action_waits_for_a_second_agreeing_answer(qtbot):
+def _loop(service, **kwargs):
     session, final = inputs()
-    loop = AgentLoop(_actionable_service([("zoom_region", 0.7)]))
+    loop = AgentLoop(service, **kwargs)
     loop._prepared_for = session.id
     loop.set_enabled(True)
     acted = []
-    loop.proposed.connect(lambda value: value is not None and acted.append(value))
-    try:
-        _speak(qtbot, loop, session, final, ["so let us zoom into the table"])
-        assert acted == []  # One mid-sentence answer is not enough.
-        _speak(
-            qtbot,
-            loop,
-            session,
-            final,
-            ["so let us zoom into the table", "so let us zoom into the table right now"],
+    loop.proposed.connect(
+        lambda value: (
+            value is not None and value["target"]["tool"] != "no_action" and acted.append(value)
         )
-        assert len(acted) == 1  # The next answer agreed.
-    finally:
-        loop.wait_for_shutdown()
+    )
+    return loop, session, final, acted
 
 
-def test_a_very_confident_or_finished_answer_acts_at_once(qtbot):
-    session, final = inputs()
-    loop = AgentLoop(_actionable_service([("zoom_region", 0.95)]))
-    loop._prepared_for = session.id
-    loop.set_enabled(True)
-    acted = []
-    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+def test_a_mid_sentence_action_runs_at_once(qtbot):
+    """#280: no device-side confirmation or guards; Jev's answer acts as soon as it lands."""
+    loop, session, final, acted = _loop(_actionable_service([("zoom_region", 0.6)]))
     try:
         _speak(qtbot, loop, session, final, ["so let us zoom into the table"])
-        assert len(acted) == 1  # 95% sure: no confirmation wait.
-    finally:
-        loop.wait_for_shutdown()
-    loop = AgentLoop(_actionable_service([("zoom_region", 0.6)]))
-    loop._prepared_for = session.id
-    loop.set_enabled(True)
-    acted = []
-    loop.proposed.connect(lambda value: value is not None and acted.append(value))
-    try:
-        _speak(qtbot, loop, session, final, ["zoom into the table please"], final_last=True)
-        assert len(acted) == 1  # A finished sentence is never held.
+        assert [value["target"]["tool"] for value in acted] == ["zoom_region"]
     finally:
         loop.wait_for_shutdown()
 
 
-def test_a_question_mid_sentence_waits_for_the_end_of_the_sentence(qtbot):
-    session, final = inputs()
-    loop = AgentLoop(_actionable_service([("highlight_region", 0.99)]))
-    loop._prepared_for = session.id
-    loop.set_enabled(True)
-    acted = []
-    loop.proposed.connect(lambda value: value is not None and acted.append(value))
+def test_each_check_tells_jev_what_the_sentence_already_did(qtbot):
+    service = _actionable_service([("zoom_region", 0.9), ("no_action", 0.9)])
+    loop, session, final, acted = _loop(service)
     try:
-        words = ["what do you think our NPS is", "what do you think our NPS is right now"]
-        _speak(qtbot, loop, session, final, words)
-        assert acted == []  # Even a confident answer waits while it looks like a question.
         _speak(
             qtbot,
             loop,
             session,
             final,
-            [*words, "what do you think our NPS is right now"],
+            ["zoom into the revenue chart", "zoom into the revenue chart because it matters"],
+        )
+        assert len(acted) == 1
+        first, second = service.memories
+        assert first["done_this_sentence"] == [] and first["acted_on_text"] is None
+        assert second["done_this_sentence"] == ["zoom_region:s2:a1"]
+        assert second["acted_on_text"] == "zoom into the revenue chart"
+    finally:
+        loop.wait_for_shutdown()
+
+
+def test_a_completed_step_checks_the_same_sentence_again(qtbot):
+    """'Go to the next slide and zoom into the chart': after the move runs, Buddy asks again
+    about the same words from the new slide, and Jev picks the zoom there."""
+    service = _actionable_service([("next_slide", 0.9), ("zoom_region", 0.9), ("no_action", 0.9)])
+    loop, session, final, acted = _loop(service)
+    try:
+        current = _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["go to the next slide and zoom into the chart"],
             final_last=True,
         )
-        assert len(acted) == 1  # Once finished, Buddy decides on it normally.
+        assert [value["target"]["tool"] for value in acted] == ["next_slide"]
+        loop.action_completed({"decision_id": "d0"})
+        qtbot.waitUntil(lambda: len(service.calls) == 2 and not loop.runner.busy)
+        assert [value["target"]["tool"] for value in acted] == ["next_slide", "zoom_region"]
+        assert service.calls[1].decision_segments[-1].text == current.decision_segments[-1].text
+        assert service.memories[1]["done_this_sentence"] == ["next_slide:s2"]
+        loop.action_completed({"decision_id": "d1"})
+        qtbot.waitUntil(lambda: len(service.calls) == 3 and not loop.runner.busy)
+        assert len(acted) == 2  # Jev saw nothing left to do.
+        loop.action_completed({"decision_id": "unknown"})  # Not this loop's decision.
+        assert len(service.calls) == 3
     finally:
         loop.wait_for_shutdown()
 
 
-def test_one_sentence_moves_the_slide_only_once(qtbot):
-    """#270: "next slide" is acted on locally at once; Jev hearing the same sentence must not
-    move again (the presenter used to jump two slides)."""
-    session, final = inputs()
-    service = _actionable_service([("next_slide", 0.99)])
-    local_calls = []
+def test_an_answer_asked_before_a_slide_move_cannot_move_again(qtbot):
+    """#270: "next slide" moves at once on this device while a Jev check that started before
+    the move is still running; that answer did not know about the move and must not move the
+    presenter a second slide."""
+    gate = threading.Event()
+    service = _actionable_service([("next_slide", 0.99), ("no_action", 0.9)], gate=gate)
 
     def local(_session, context):
-        text = context.decision_segments[-1].text
-        if "next slide" in text and not local_calls:
-            local_calls.append(text)
+        if "next slide" in context.decision_segments[-1].text:
             return {"target": {"tool": "next_slide", "slide_id": "s2"}, "decision_id": "local"}
         return None
 
-    loop = AgentLoop(service, local_navigation=local)
-    loop._prepared_for = session.id
-    loop.set_enabled(True)
-    moves = []
-    loop.proposed.connect(lambda value: value is not None and moves.append(value["target"]["tool"]))
+    loop, session, final, acted = _loop(service, local_navigation=local)
+    segment = replace(final.segments[0], final=False, text="", stable_text="")
     try:
-        _speak(qtbot, loop, session, final, ["so now we go to the next slide"])
-        assert moves == ["next_slide"]  # The instant local move.
-        _speak(
-            qtbot,
-            loop,
-            session,
+        early = replace(
             final,
-            ["so now we go to the next slide", "so now we go to the next slide where we see"],
+            segments=(
+                replace(segment, sequence=1, text="so now we go to", stable_text="so now we go to"),
+            ),
         )
-        assert moves == ["next_slide"]  # Jev's repeat for the same sentence was ignored.
-        later = replace(
-            final.segments[0],
-            segment_id="b",
-            sequence=9,
-            final=True,
-            text="Okay next slide please.",
-            stable_text="Okay next slide please.",
+        loop.current_context = lambda: early
+        loop.update("token", session, early)
+        qtbot.waitUntil(lambda: len(service.calls) == 1)  # Jev is still deciding.
+        words = "so now we go to the next slide"
+        moved = replace(
+            final, segments=(replace(segment, sequence=2, text=words, stable_text=words),)
         )
-        context = replace(final, segments=(later,))
-        loop.current_context = lambda: context
-        loop.update("token", session, context)
+        loop.current_context = lambda: moved
+        loop.update("token", session, moved)
+        assert [value["target"]["tool"] for value in acted] == ["next_slide"]  # Instant move.
+        gate.set()
         qtbot.waitUntil(lambda: not loop.runner.busy)
-        assert moves == ["next_slide", "next_slide"]  # A new sentence may move again.
+        assert [value["target"]["tool"] for value in acted] == ["next_slide"]
+        later = "so now we go to the next slide where we see the results"
+        _speak(qtbot, loop, session, final, [words, later])
+        assert [value["target"]["tool"] for value in acted] == ["next_slide"]  # Not matched again.
+        assert service.memories[-1]["done_this_sentence"] == ["next_slide:s2"]
     finally:
-        loop.wait_for_shutdown()
-
-
-def test_a_zoom_in_the_same_sentence_as_a_slide_move_still_runs(qtbot):
-    session, final = inputs()
-    answers = [("next_slide", 0.99), ("zoom_region", 0.99)]
-    service = _actionable_service(answers)
-    loop = AgentLoop(service)
-    loop._prepared_for = session.id
-    loop.set_enabled(True)
-    acted = []
-    loop.proposed.connect(lambda value: value is not None and acted.append(value["target"]["tool"]))
-    try:
-        _speak(
-            qtbot,
-            loop,
-            session,
-            final,
-            ["go to the next slide", "go to the next slide and zoom into the chart"],
-        )
-        assert acted == ["next_slide", "zoom_region"]
-    finally:
+        gate.set()
         loop.wait_for_shutdown()
