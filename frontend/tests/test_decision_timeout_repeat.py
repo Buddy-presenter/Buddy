@@ -228,13 +228,16 @@ def test_a_timeout_on_the_next_sentence_keeps_one_move_per_request(
     if decided_by == "jev":
         api.answers.append("next_slide")
 
-    # 1. The command moves the slide once.
+    # 1. The command moves the slide once. Buddy then checks the same words once more from
+    #    the new slide (#280), telling Jev the move is done; Jev sees nothing left to do.
     say(qtbot, page, "command", 1, command)
-    qtbot.waitUntil(lambda: len(moves) == 1 and settled(page))
+    asked = 2 if decided_by == "jev" else 1
+    qtbot.waitUntil(lambda: len(moves) == 1 and len(api.decisions) == asked and settled(page))
     assert page.executor.current_index == 1
     original = moves[0]["decision_id"]
-    asked = len(api.decisions)
-    assert asked == (1 if decided_by == "jev" else 0)
+    follow_up = api.decisions[-1]
+    assert follow_up["done_this_sentence"] == [f"next_slide:{slides[1]}"]
+    assert follow_up["active_slide_id"] == slides[1]
 
     # 2. The next decision call hits the provider deadline.
     api.answers.append("deadline")
@@ -249,48 +252,46 @@ def test_a_timeout_on_the_next_sentence_keeps_one_move_per_request(
         api.answers.append("next_slide")
     say(qtbot, page, "repeat", 3, command)
     assert_repeat_moved_once(qtbot, page, moves, original)
-    if decided_by == "jev":
-        assert len(api.decisions) == asked + 2
-        assert api.decisions[-1]["latest_utterance"] == command
-        assert api.decisions[-1]["active_slide_id"] == slides[1]
-    else:
-        assert len(api.decisions) == asked + 1  # Resolved on the device again.
+    repeat = [d for d in api.decisions[asked + 1 :] if d["latest_utterance"] == command]
+    # Jev decides the repeat (asked from slide 2) or the device does; either way the
+    # follow-up check after the move asks from slide 3, with the move recorded.
+    assert repeat and repeat[-1]["active_slide_id"] == slides[2]
+    assert repeat[-1]["done_this_sentence"] == [f"next_slide:{slides[2]}"]
 
 
 def test_a_timeout_on_the_sentence_that_moved_the_slide_never_moves_it_twice(presenting, qtbot):
     """Continuous listening keeps checking the sentence that already moved the slide."""
     page, api, moves, statuses = presenting
+    slides = [slide.slide_id for slide in page.executor.manifest.slides]
     command = "Let us continue with the next slide"
     longer = command + " where our results are"
 
-    # 1. Jev acts on the stable start of the sentence while the presenter keeps talking.
-    api.answers.append("next_slide")
+    # 1. Jev acts on the stable start of the sentence while the presenter keeps talking. The
+    #    check Buddy then makes from the new slide (#280) hits the provider deadline.
+    api.answers.extend(["next_slide", "deadline"])
+    statuses.clear()
     say(qtbot, page, "command", 1, command, final=False)
     say(qtbot, page, "command", 2, command, final=False)  # A second hypothesis: now stable.
-    qtbot.waitUntil(lambda: len(moves) == 1 and settled(page))
+    qtbot.waitUntil(lambda: len(moves) == 1 and len(api.decisions) == 2 and settled(page))
     original = moves[0]["decision_id"]
-    assert len(api.decisions) == 1 and api.decisions[0]["provisional"] is True
-
-    # 2. The next check of the same, longer sentence hits the provider deadline.
-    api.answers.append("deadline")
-    statuses.clear()
-    say(qtbot, page, "command", 3, longer, final=False)
-    say(qtbot, page, "command", 4, longer, final=False)
-    qtbot.waitUntil(lambda: len(api.decisions) == 2 and settled(page))
-    assert api.decisions[1]["latest_utterance"] == longer
+    assert api.decisions[0]["provisional"] is True
+    follow_up = api.decisions[1]
+    assert follow_up["sentence_start_slide_id"] == slides[0]
+    assert follow_up["done_this_sentence"] == [f"next_slide:{slides[1]}"]
+    assert follow_up["acted_on_text"] == command
     assert_timed_out_without_moving(qtbot, page, moves, original, statuses, speaking=True)
 
-    # 3. The sentence ends. Jev, now looking at the new slide, answers "next slide" again:
-    #    the timeout in between must not let this sentence move the slide a second time.
-    api.answers.append("next_slide")
-    say(qtbot, page, "command", 5, longer + ".")
-    qtbot.waitUntil(lambda: len(api.decisions) == 3 and settled(page))
+    # 2. The sentence goes on and ends; Jev, told about the move, keeps the view.
+    say(qtbot, page, "command", 3, longer, final=False)
+    say(qtbot, page, "command", 4, longer + ".")
+    qtbot.waitUntil(lambda: api.decisions[-1]["latest_utterance"] == longer + "." and settled(page))
     qtbot.wait(300)
     assert [move["decision_id"] for move in moves] == [original]
     assert page.executor.current_index == 1
+    assert api.decisions[-1]["done_this_sentence"] == [f"next_slide:{slides[1]}"]
 
-    # 4. The presenter repeats the command in a new sentence: decided and applied once.
+    # 3. The presenter repeats the command in a new sentence: decided and applied once.
     api.answers.append("next_slide")
-    say(qtbot, page, "repeat", 6, command + ".")
+    say(qtbot, page, "repeat", 5, command + ".")
     assert_repeat_moved_once(qtbot, page, moves, original)
-    assert len(api.decisions) == 4 and api.decisions[-1]["latest_utterance"] == command + "."
+    assert any(d["latest_utterance"] == command + "." for d in api.decisions)
