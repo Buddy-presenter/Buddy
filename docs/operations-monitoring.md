@@ -184,6 +184,7 @@ path: decisions, speech, web search and slide images.
 | Alarm emails | SNS topic `buddy-staging-live-alerts` | The recipient must confirm the subscription email |
 | Errors with stack traces (API, worker, desktop) | Sentry | `BUDDY_SENTRY_DSN` on the API/worker tasks and in the desktop deployment file |
 | One decision in detail (outcome, confidence, phase timings, model) | Langfuse | `BUDDY_LANGFUSE_PUBLIC_KEY` / `BUDDY_LANGFUSE_SECRET_KEY` (optional `BUDDY_LANGFUSE_HOST`) on the API |
+| One decision end to end, with what the player showed | `scripts/decision_trace.py` ([decision traces](decision-traces.md)) | The desktop log, the API log and Langfuse keys in the environment |
 | Nightly AI quality | GitHub Actions → "Quality canary", plus the dashboard's canary panel | Repository secret `TYPESAFE_API_KEY`; optional variable `BUDDY_CANARY_ROLE_ARN` (an AWS role allowed `cloudwatch:PutMetricData`) to publish scores |
 
 ### What is measured
