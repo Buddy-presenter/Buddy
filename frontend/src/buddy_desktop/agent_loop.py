@@ -66,6 +66,31 @@ def _actionable(result: object) -> bool:
     return isinstance(target, dict) and target.get("tool") not in (None, "no_action")
 
 
+def _event_view(event: object) -> tuple[object, object]:
+    """(tool, slide) of a completed step; PDF events carry an object, PowerPoint a dict."""
+    target = event.get("target") if isinstance(event, dict) else None
+    if isinstance(target, dict):
+        return target.get("tool"), target.get("slide_id")
+    return getattr(target, "tool", None), getattr(target, "slide_id", None)
+
+
+def _shows(session: PresentationSession, view: tuple[object, object] | None) -> bool:
+    """Whether the session state already shows a completed step."""
+    state = session.state
+    if view is None:
+        return True
+    if state is None:
+        return False
+    tool, slide_id = view
+    if tool in SLIDE_MOVES:
+        return state.active_slide_id == slide_id
+    if tool in {"zoom_region", "highlight_region"}:
+        return state.focus_view == tool
+    if tool == "reset_view":
+        return state.focus_view == "slide"
+    return True
+
+
 def _done_label(target: object) -> str | None:
     """The step as the server describes it back to Jev: tool:slide[:item]."""
     if not isinstance(target, dict) or target.get("tool") in (None, "no_action"):
@@ -139,8 +164,11 @@ class AgentLoop(QObject):
         self._sentences: dict[tuple[object, ...], _Sentence] = {}
         # Delivered decisions, to find their sentence when the action completes.
         self._decisions: dict[str, tuple[object, ...]] = {}
-        # A sentence to check again after one of its steps completed.
+        # A sentence to check again after one of its steps completed, the view that step
+        # produced, and how long to wait for the session to show it.
         self._follow_up: tuple[object, ...] | None = None
+        self._follow_up_view: tuple[object, object] | None = None
+        self._follow_up_until = 0.0
         self.enabled = False
         self._generation = 0
         self._current: ContextSnapshot | None = None
@@ -210,6 +238,16 @@ class AgentLoop(QObject):
             self.proposed.emit(None)
             self.status.emit("Listening for a clear phrase…")
             return
+        if (
+            self._follow_up is not None
+            and self._follow_up == _sentence_key(context)
+            and not _shows(session, self._follow_up_view)
+        ):
+            if time.monotonic() < self._follow_up_until:
+                # Ask about the next step only from the view the last step produced; asked
+                # from the old view, the answer would be rejected as stale.
+                return
+            self._follow_up = None
         revision = (
             context.session_id,
             context.state_version,
@@ -413,6 +451,8 @@ class AgentLoop(QObject):
             return
         sentence.follow_ups += 1
         self._follow_up = key
+        self._follow_up_view = _event_view(event)
+        self._follow_up_until = time.monotonic() + 2.0
         self._last_revision = None
         if self.enabled and self._current is not None:
             self.update(self._latest_access, self._latest_session, self._current)
