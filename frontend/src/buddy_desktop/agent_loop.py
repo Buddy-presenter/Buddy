@@ -6,14 +6,13 @@ import re
 import time
 import weakref
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from PySide6.QtCore import QObject, Signal
 
 from buddy_desktop.agent_service import AgentService
 from buddy_desktop.library_service import AccessProvider, access_provider
 from buddy_desktop.presentation_session_service import PresentationSession
-from buddy_desktop.speech_guards import wait_for_end
 from buddy_desktop.tasks import TaskRunner
 from buddy_desktop.transcript_context import ContextSnapshot
 
@@ -27,20 +26,25 @@ MAX_PARTIAL_CHECKS = 60  # Safety bound for one very long unbroken utterance.
 # Two checks may be in flight, so a new check need not wait for a slow answer. The newest
 # answer wins: an older one is dropped once a newer one has been delivered.
 DECISION_CAPACITY = 2
-# Acting on an unfinished sentence (#270). Confirmation: an action Jev picks mid-sentence runs
-# only when the next answer for the same sentence agrees, unless Jev is at least this sure.
-# Guards: a sentence that looks like a question, preview, hedge or recollection is acted on
-# only once finished. An answer for a finished sentence is never delayed by either.
-CONFIRM_MID_SENTENCE = True
-CONFIRM_UNLESS_CONFIDENCE: float | None = 0.85
-GUARD_MID_SENTENCE = True
-
-
-# One spoken sentence moves the slide at most once (#270). "Next slide" is matched on this
-# device and acted on at once, while the same words also reach Jev (already in flight, or on
-# the next check as the sentence grows); Jev then answered "next slide" again from the new
-# slide and the presenter jumped two slides. Zoom/highlight on the same sentence still work.
+# The live operator (#280). Jev decides like the person running the slides: it is told which
+# slide the sentence began on, what Buddy already did for it and the words it acted on, so it
+# neither repeats a step nor needs device-side confirmation or guards. After each step Buddy
+# asks again about the same words, so "go to slide 4 and zoom into the chart" finishes on the
+# new slide; at most this many follow-up checks per sentence.
+MAX_FOLLOW_UPS = 3
 SLIDE_MOVES = frozenset({"next_slide", "previous_slide", "go_to_slide"})
+
+
+@dataclass
+class _Sentence:
+    """What Buddy did for one spoken sentence (#280)."""
+
+    start_slide_id: str | None
+    done: list[str] = field(default_factory=list)
+    acted_on: str | None = None
+    moves: int = 0
+    local_moved: bool = False
+    follow_ups: int = 0
 
 
 def _sentence_key(context: ContextSnapshot) -> tuple[object, ...] | None:
@@ -62,10 +66,39 @@ def _actionable(result: object) -> bool:
     return isinstance(target, dict) and target.get("tool") not in (None, "no_action")
 
 
-def _action_key(result: dict[str, object]) -> tuple[object, ...]:
-    target = result.get("target")
-    assert isinstance(target, dict)
-    return (target.get("tool"), target.get("slide_id"), target.get("action_id"))
+def _event_view(event: object) -> tuple[object, object]:
+    """(tool, slide) of a completed step; PDF events carry an object, PowerPoint a dict."""
+    target = event.get("target") if isinstance(event, dict) else None
+    if isinstance(target, dict):
+        return target.get("tool"), target.get("slide_id")
+    return getattr(target, "tool", None), getattr(target, "slide_id", None)
+
+
+def _shows(session: PresentationSession, view: tuple[object, object] | None) -> bool:
+    """Whether the session state already shows a completed step."""
+    state = session.state
+    if view is None:
+        return True
+    if state is None:
+        return False
+    tool, slide_id = view
+    if tool in SLIDE_MOVES:
+        return state.active_slide_id == slide_id
+    if tool in {"zoom_region", "highlight_region"}:
+        return state.focus_view == tool
+    if tool == "reset_view":
+        return state.focus_view == "slide"
+    return True
+
+
+def _done_label(target: object) -> str | None:
+    """The step as the server describes it back to Jev: tool:slide[:item]."""
+    if not isinstance(target, dict) or target.get("tool") in (None, "no_action"):
+        return None
+    parts = [str(target.get("tool")), str(target.get("slide_id"))]
+    if target.get("action_id") and target.get("tool") in {"zoom_region", "highlight_region"}:
+        parts.append(str(target["action_id"]))
+    return ":".join(parts)[:200]
 
 
 @dataclass(frozen=True)
@@ -75,6 +108,8 @@ class _Request:
     capture_end_ns: int
     generation: int
     order: int
+    # Slide moves already made for this sentence when the check was sent (#280).
+    moves_known: int = 0
 
 
 def _incomplete_numbered_navigation(text: str) -> bool:
@@ -125,10 +160,15 @@ class AgentLoop(QObject):
         self._requests: dict[int, _Request] = {}
         self._order = 0
         self._delivered_order = -1
-        # (sentence id, action) of a mid-sentence answer waiting for the next one to agree.
-        self._candidate: tuple[object, ...] | None = None
-        # The sentence that already moved the slide (see SLIDE_MOVES).
-        self._moved_for: tuple[object, ...] | None = None
+        # What Buddy did per spoken sentence, newest last (#280).
+        self._sentences: dict[tuple[object, ...], _Sentence] = {}
+        # Delivered decisions, to find their sentence when the action completes.
+        self._decisions: dict[str, tuple[object, ...]] = {}
+        # A sentence to check again after one of its steps completed, the view that step
+        # produced, and how long to wait for the session to show it.
+        self._follow_up: tuple[object, ...] | None = None
+        self._follow_up_view: tuple[object, object] | None = None
+        self._follow_up_until = 0.0
         self.enabled = False
         self._generation = 0
         self._current: ContextSnapshot | None = None
@@ -198,6 +238,16 @@ class AgentLoop(QObject):
             self.proposed.emit(None)
             self.status.emit("Listening for a clear phrase…")
             return
+        if (
+            self._follow_up is not None
+            and self._follow_up == _sentence_key(context)
+            and not _shows(session, self._follow_up_view)
+        ):
+            if time.monotonic() < self._follow_up_until:
+                # Ask about the next step only from the view the last step produced; asked
+                # from the old view, the answer would be rejected as stale.
+                return
+            self._follow_up = None
         revision = (
             context.session_id,
             context.state_version,
@@ -240,6 +290,7 @@ class AgentLoop(QObject):
                         attempts,
                     )
             prior_length, attempts = self._partial_attempts.get(partial_key, (0, 0))
+            follow_up = self._follow_up == _sentence_key(context)
             if (
                 partial_length < 12
                 or attempts >= MAX_PARTIAL_CHECKS
@@ -247,6 +298,7 @@ class AgentLoop(QObject):
                     attempts
                     and partial_length - prior_length < PARTIAL_GROWTH_CHARS
                     and not correction_since_previous
+                    and not follow_up
                 )
             ):
                 self.status.emit("Waiting for the next stable word…")
@@ -261,12 +313,15 @@ class AgentLoop(QObject):
             else self.local_navigation
         )
         local = local_navigation(session, context) if local_navigation else None
+        sentence = self._sentence(context, session)
         if local is not None and _tool(local) in SLIDE_MOVES:
-            if _sentence_key(context) == self._moved_for:
-                # This sentence already moved the slide; its later words repeat the command.
-                self._last_revision = revision
-                return
-            self._moved_for = _sentence_key(context)
+            if sentence.local_moved:
+                # This sentence's command was already matched here; its later words repeat it,
+                # and Jev, told about the move, decides anything further.
+                local = None
+            else:
+                sentence.local_moved = True
+                self._record(sentence, local, context)
         if local is not None:
             self._generation += 1
             self._last_revision = revision
@@ -334,8 +389,17 @@ class AgentLoop(QObject):
             # Never call a widget or TranscriptContext from this worker.
             return self._current if self._current is not None else replace(context, fresh=False)
 
+        if self._follow_up == _sentence_key(context):
+            self._follow_up = None
+        memory: dict[str, object] = {
+            "sentence_start_slide_id": sentence.start_slide_id,
+            "done_this_sentence": list(sentence.done[-8:]),
+            "acted_on_text": sentence.acted_on,
+        }
         identifier = self.runner.submit(
-            lambda: self.service.propose(access(), session, context, current_context=current)
+            lambda: self.service.propose(
+                access(), session, context, current_context=current, memory=memory
+            )
         )
         self._order += 1
         self._requests[identifier] = _Request(
@@ -344,7 +408,54 @@ class AgentLoop(QObject):
             submitted_segment.capture_end_ns,
             self._request_generation,
             self._order,
+            sentence.moves,
         )
+
+    def _sentence(self, context: ContextSnapshot, session: PresentationSession) -> _Sentence:
+        key = _sentence_key(context)
+        assert key is not None
+        sentence = self._sentences.get(key)
+        if sentence is None:
+            state = session.state
+            sentence = _Sentence(state.active_slide_id if state is not None else None)
+            self._sentences[key] = sentence
+            while len(self._sentences) > 32:
+                del self._sentences[next(iter(self._sentences))]
+        return sentence
+
+    def _record(
+        self, sentence: _Sentence, result: dict[str, object], context: ContextSnapshot
+    ) -> None:
+        label = _done_label(result.get("target"))
+        if label is None:
+            return
+        sentence.done.append(label)
+        if _tool(result) in SLIDE_MOVES:
+            sentence.moves += 1
+        segments = context.decision_segments
+        if segments:
+            sentence.acted_on = segments[-1].text
+        decision_id = result.get("decision_id")
+        key = _sentence_key(context)
+        if isinstance(decision_id, str) and key is not None:
+            self._decisions[decision_id] = key
+            while len(self._decisions) > 64:
+                del self._decisions[next(iter(self._decisions))]
+
+    def action_completed(self, event: object) -> None:
+        """Check the same sentence again once one of its steps ran (#280)."""
+        decision_id = event.get("decision_id") if isinstance(event, dict) else None
+        key = self._decisions.get(decision_id) if isinstance(decision_id, str) else None
+        sentence = self._sentences.get(key) if key is not None else None
+        if sentence is None or sentence.follow_ups >= MAX_FOLLOW_UPS:
+            return
+        sentence.follow_ups += 1
+        self._follow_up = key
+        self._follow_up_view = _event_view(event)
+        self._follow_up_until = time.monotonic() + 2.0
+        self._last_revision = None
+        if self.enabled and self._current is not None:
+            self.update(self._latest_access, self._latest_session, self._current)
 
     def _extends_submitted_decision(self, context: ContextSnapshot) -> bool:
         if self._submitted is None:
@@ -487,13 +598,19 @@ class AgentLoop(QObject):
                     self.proposed.emit(None)
                     self.status.emit("Waiting for the next suggestion…")
                     return
-            if self._hold_mid_sentence(submitted, result):
+            key = _sentence_key(submitted)
+            sentence = self._sentences.get(key) if key is not None else None
+            if (
+                sentence is not None
+                and _tool(result) in SLIDE_MOVES
+                and sentence.moves > request.moves_known
+            ):
+                # Asked before this sentence moved the slide, so Jev did not know about that
+                # move; acting would move a second time for the same words (#270).
+                logger.info("presentation_speech event=stale_slide_move_ignored")
                 return
-            if _tool(result) in SLIDE_MOVES:
-                if _sentence_key(submitted) == self._moved_for:
-                    logger.info("presentation_speech event=repeated_slide_move_ignored")
-                    return
-                self._moved_for = _sentence_key(submitted)
+            if sentence is not None and isinstance(result, dict) and _actionable(result):
+                self._record(sentence, result, submitted)
             if isinstance(result, dict):
                 result = {
                     **result,
@@ -510,38 +627,6 @@ class AgentLoop(QObject):
                 if reason == "deadline"
                 else "Suggestion ready • slide controls remain manual"
             )
-
-    def _hold_mid_sentence(self, submitted: ContextSnapshot, result: object) -> bool:
-        """Whether a mid-sentence action must wait (see CONFIRM_* and GUARD_MID_SENTENCE)."""
-        latest = submitted.decision_segments[-1] if submitted.decision_segments else None
-        if latest is None or not _actionable(result):
-            self._candidate = None
-            return False
-        assert isinstance(result, dict)
-        if latest.final:
-            self._candidate = None
-            return False
-        reason = wait_for_end(latest.text) if GUARD_MID_SENTENCE else None
-        if reason is not None:
-            logger.info("presentation_speech event=mid_sentence_wait reason=%s", reason)
-            self.status.emit("Waiting for the end of the sentence…")
-            return True
-        if not CONFIRM_MID_SENTENCE:
-            return False
-        key = (latest.segment_id, *_action_key(result))
-        confidence = result.get("confidence")
-        sure = (
-            CONFIRM_UNLESS_CONFIDENCE is not None
-            and isinstance(confidence, (int, float))
-            and confidence >= CONFIRM_UNLESS_CONFIDENCE
-        )
-        if self._candidate == key or sure:
-            self._candidate = None
-            return False
-        self._candidate = key
-        logger.info("presentation_speech event=mid_sentence_confirming")
-        self.status.emit("Confirming…")
-        return True
 
     def _failed(self, identifier: int, message: str) -> None:
         request = self._take(identifier)

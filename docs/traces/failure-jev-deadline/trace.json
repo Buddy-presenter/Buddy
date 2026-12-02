@@ -1,0 +1,159 @@
+{
+  "checks": [
+    {
+      "check": "desktop_received_backend_tool",
+      "detail": "desktop no_action / backend no_action",
+      "ok": true
+    },
+    {
+      "check": "server_time_matches",
+      "detail": "desktop saw 94 ms / backend 94 ms",
+      "ok": true
+    },
+    {
+      "check": "langfuse_matches_backend",
+      "detail": "langfuse no_action/deadline / backend no_action/deadline",
+      "ok": true
+    }
+  ],
+  "decision": {
+    "confidence": null,
+    "decision_source": "fallback",
+    "failure_detail": null,
+    "model": "command-a-03-2025",
+    "panel": null,
+    "reason": "deadline",
+    "search": null,
+    "tool": "no_action"
+  },
+  "decision_id": "8c15e38a-8534-40c5-8fdb-f1aaa079737a",
+  "executed": null,
+  "missing": [],
+  "player_state": {
+    "logged_at": "2026-12-02 01:11:40,640",
+    "outcome": "rejected",
+    "reason": "no_action",
+    "region": null,
+    "slide": "slide-a",
+    "source_format": "pdf",
+    "target_slide": "slide-a",
+    "view": "slide"
+  },
+  "policy": [
+    {
+      "event": "proposal_rejected",
+      "logged_at": "2026-12-02 01:11:40,640",
+      "reason": "no_action",
+      "request_age_ms": 407,
+      "state_version": 5
+    }
+  ],
+  "protocol": "buddy-decision-trace.v1",
+  "records": {
+    "backend": {
+      "decision_id": "8c15e38a-8534-40c5-8fdb-f1aaa079737a",
+      "decision_source": "fallback",
+      "elapsed_ms": 94,
+      "event": "presentation_agent_decision",
+      "failure_detail": null,
+      "model": "command-a-03-2025",
+      "panel": null,
+      "phase": "selection",
+      "phase_timings_ms": {
+        "admission": 0,
+        "quota_reservation": 31,
+        "retrieval": 0,
+        "selection": 16,
+        "session": 47
+      },
+      "reason": "deadline",
+      "request_id": "49c09658-c823-4910-8023-dc4a53ff22cd",
+      "search": null,
+      "tool": "no_action"
+    },
+    "desktop": [
+      {
+        "capture_to_proposal_ms": 407,
+        "capture_to_submit_ms": 250,
+        "event": "proposal_received",
+        "logged_at": "2026-12-02 01:11:40,638",
+        "reason": "deadline",
+        "server_elapsed_ms": 94,
+        "submit_to_proposal_ms": 157,
+        "tool": "no_action"
+      },
+      {
+        "event": "proposal_rejected",
+        "logged_at": "2026-12-02 01:11:40,640",
+        "reason": "no_action",
+        "request_age_ms": 407,
+        "state_version": 5
+      },
+      {
+        "event": "player_state",
+        "logged_at": "2026-12-02 01:11:40,640",
+        "outcome": "rejected",
+        "reason": "no_action",
+        "region": null,
+        "slide": "slide-a",
+        "source_format": "pdf",
+        "target_slide": "slide-a",
+        "view": "slide"
+      }
+    ],
+    "langfuse": {
+      "duration_ms": 94,
+      "environment": "development",
+      "metadata": {
+        "decision_source": "fallback",
+        "elapsed_ms": 94,
+        "model": "command-a-03-2025",
+        "phase_timings_ms": {
+          "admission": 0,
+          "quota_reservation": 31,
+          "retrieval": 0,
+          "selection": 16,
+          "session": 47
+        },
+        "reason": "deadline"
+      },
+      "name": "live-decision",
+      "output": {
+        "outcome": "deadline",
+        "tool": "no_action"
+      },
+      "service": "buddy-api",
+      "session_id": "96652a82-38cb-47a4-8bf9-e515c0f3d412",
+      "source": "otlp",
+      "tags": [
+        "deadline",
+        "command-a-03-2025"
+      ],
+      "trace_id": "8c15e38a853440c58fdbf1aaa079737a"
+    }
+  },
+  "sources": [
+    "desktop.log:1",
+    "desktop.log:2",
+    "desktop.log:3",
+    "backend.log:1",
+    "langfuse-otlp.jsonl:1"
+  ],
+  "timings": {
+    "capture_to_action_ms": null,
+    "capture_to_proposal_ms": 407,
+    "capture_to_submit_ms": 250,
+    "executor_ms": null,
+    "preflight_ms": null,
+    "server_elapsed_ms": 94,
+    "server_phases_ms": {
+      "admission": 0,
+      "quota_reservation": 31,
+      "retrieval": 0,
+      "selection": 16,
+      "session": 47
+    },
+    "submit_to_proposal_ms": 157
+  },
+  "verdict": "decision_failed"
+}

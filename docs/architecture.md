@@ -42,6 +42,7 @@ flowchart LR
 | `scripts/` | Repository-wide quality/test runners and GitHub Project automation. |
 | `infra/` | Terraform, container definitions, and infrastructure tests. |
 | `docs/` | Architecture, setup, feature, security, and operations guides. |
+| `evaluation/` | Live-decision evaluation inputs, per-case records, harnesses and offline scoring. |
 | `.github/workflows/` | CI, security, infrastructure, deployment, release, and Project workflows. |
 
 ## Runtime and dependency boundaries

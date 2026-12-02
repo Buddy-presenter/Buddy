@@ -38,6 +38,7 @@ corpus (PDF and PowerPoint, three repeats, including Deepgram-recognized speech)
 was 98.0% correct with no false triggers; PDF executed 42/43 chosen actions and PowerPoint
 37/43. The weakest areas are topic carry-over across sentences and paraphrased slide names.
 Synthetic decks and text replay, not human microphone recordings, produced these numbers.
+Per-case records and offline re-scoring: [Jev only at scale](../evaluation/jev-only-at-scale/README.md) (including the 220/210 pairing) and [native execution](../evaluation/native-execution/README.md).
 
 ## Reproduce the paired evaluation
 

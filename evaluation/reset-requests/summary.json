@@ -1,0 +1,47 @@
+{
+ "expected": "reset_view",
+ "runs": {
+  "results": {
+   "title": "Before #258 (main at the time)",
+   "n": 16,
+   "intended": 1,
+   "jev_top_choice_intended": 1,
+   "presenting_now_at_least_0_4": 14,
+   "results": {
+    "do nothing": 14,
+    "reset_view": 1,
+    "slide@intro": 1
+   }
+  },
+  "results-after-fix": {
+   "title": "#258, first run",
+   "n": 16,
+   "intended": 16,
+   "jev_top_choice_intended": 16,
+   "presenting_now_at_least_0_4": 15,
+   "results": {
+    "reset_view": 16
+   }
+  },
+  "results-after-fix-b": {
+   "title": "#258, second run",
+   "n": 16,
+   "intended": 16,
+   "jev_top_choice_intended": 16,
+   "presenting_now_at_least_0_4": 15,
+   "results": {
+    "reset_view": 16
+   }
+  },
+  "results-ctx1": {
+   "title": "#262, earlier sentences carry the topic",
+   "n": 16,
+   "intended": 16,
+   "jev_top_choice_intended": 16,
+   "presenting_now_at_least_0_4": 15,
+   "results": {
+    "reset_view": 16
+   }
+  }
+ }
+}

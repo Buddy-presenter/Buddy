@@ -9,7 +9,7 @@ import pytest
 from backend.tests.support.database import database_settings as database_settings
 from backend.tests.support.database import migrate
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 from starlette.exceptions import HTTPException
 
 from buddy_api import authorization, presentation_sessions
@@ -643,3 +643,121 @@ def test_validation_schema_matches_actual_body_and_uuid_errors(private_api):
             schema = operation["responses"]["422"]["content"]["application/json"]["schema"]
             assert schema == {"$ref": "#/components/schemas/ErrorResponse"}
             assert operation["responses"]["422"]["description"] == "Request validation failed."
+
+
+STORED_MODELS = {
+    "decks": Deck,
+    "analyses": AnalysisVersion,
+    "assets": RenderedAsset,
+    "sessions": PresentationSession,
+    "jobs": ProcessingJob,
+}
+
+
+def stored_row(client, model, identifier):
+    """Re-read every column of one row from PostgreSQL in a new database session."""
+
+    async def read():
+        async with client.app.state.database.sessions() as db:
+            record = await db.get(model, identifier)
+            if record is None:
+                return None
+            return {
+                column.key: getattr(record, column.key)
+                for column in inspect(model).mapper.column_attrs
+            }
+
+    return client.portal.call(read)
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("kind", list(STORED_MODELS))
+def test_denied_cross_account_changes_leave_the_stored_row_unchanged(private_api, kind):
+    client, ids, _, _ = private_api
+    model, path = STORED_MODELS[kind], f"/api/v1/resources/{kind}/{ids[kind]}"
+    before = stored_row(client, model, ids[kind])
+    assert before is not None
+    other = {"Authorization": "Bearer other"}
+    for method, kwargs in [
+        ("patch", {"json": {"title": "stolen"}}),
+        ("patch", {"json": {"status": "ended"}}),
+        ("delete", {}),
+    ]:
+        assert getattr(client, method)(path, headers=other, **kwargs).status_code == 403
+        assert stored_row(client, model, ids[kind]) == before
+
+
+@pytest.mark.postgres
+def test_owner_rename_persists_after_another_account_is_denied(private_api):
+    client, ids, _, _ = private_api
+    other, owner = {"Authorization": "Bearer other"}, {"Authorization": "Bearer owner"}
+    resource, library = f"/api/v1/resources/decks/{ids['decks']}", f"/api/v1/decks/{ids['decks']}"
+    before = stored_row(client, Deck, ids["decks"])
+    assert client.patch(resource, headers=other, json={"title": "stolen"}).status_code == 403
+    assert client.patch(library, headers=other, json={"title": "stolen"}).status_code == 404
+    assert stored_row(client, Deck, ids["decks"]) == before
+
+    assert (
+        client.patch(library, headers=owner, json={"title": "Quarterly review"}).status_code == 200
+    )
+    assert stored_row(client, Deck, ids["decks"]) == {**before, "title": "Quarterly review"}
+    assert client.patch(resource, headers=owner, json={"title": "Final review"}).status_code == 200
+    assert stored_row(client, Deck, ids["decks"]) == {**before, "title": "Final review"}
+
+
+@pytest.mark.postgres
+def test_owner_session_state_change_persists_after_another_account_is_denied(ready_session_api):
+    client, ids, _, _, _ = ready_session_api
+    path = f"/api/v1/sessions/{ids['sessions']}/state"
+    before = stored_row(client, PresentationSession, ids["sessions"])
+    change = {
+        "expected_state_version": before["state_version"],
+        "active_slide_id": before["active_slide_id"],
+        "focus_view": "zoom_region",
+        "focus_region": {"x": 20, "y": 30, "width": 300, "height": 180},
+        "autonomy_mode": "assisted",
+        "last_accepted_action_id": None,
+    }
+    other = {"Authorization": "Bearer other"}
+    assert client.patch(path, headers=other, json=change).status_code == 403
+    end = {"expected_state_version": before["state_version"]}
+    assert (
+        client.post(f"/api/v1/sessions/{ids['sessions']}/end", headers=other, json=end).status_code
+        == 403
+    )
+    assert stored_row(client, PresentationSession, ids["sessions"]) == before
+
+    changed = client.patch(path, headers={"Authorization": "Bearer owner"}, json=change)
+    assert changed.status_code == 200
+    after = stored_row(client, PresentationSession, ids["sessions"])
+    assert after["state_version"] == before["state_version"] + 1
+    assert after["event_sequence"] > before["event_sequence"]
+    assert (after["focus_view"], after["focus_region"], after["autonomy_mode"]) == (
+        "zoom_region",
+        change["focus_region"],
+        "assisted",
+    )
+    updated = {"state_version", "event_sequence", "focus_view", "focus_region", "autonomy_mode"}
+    assert {key: value for key, value in after.items() if key not in updated} == {
+        key: value for key, value in before.items() if key not in updated
+    }
+
+
+@pytest.mark.postgres
+def test_owner_can_delete_an_ended_session_another_account_could_not(ready_session_api):
+    client, ids, _, _, _ = ready_session_api
+    owner = {"Authorization": "Bearer owner"}
+    version = stored_row(client, PresentationSession, ids["sessions"])["state_version"]
+    ended = client.post(
+        f"/api/v1/sessions/{ids['sessions']}/end",
+        headers=owner,
+        json={"expected_state_version": version},
+    )
+    assert ended.status_code == 200
+    before = stored_row(client, PresentationSession, ids["sessions"])
+    path = f"/api/v1/resources/sessions/{ids['sessions']}"
+    assert client.delete(path, headers={"Authorization": "Bearer other"}).status_code == 403
+    assert stored_row(client, PresentationSession, ids["sessions"]) == before
+
+    assert client.delete(path, headers=owner).status_code == 200
+    assert stored_row(client, PresentationSession, ids["sessions"]) is None

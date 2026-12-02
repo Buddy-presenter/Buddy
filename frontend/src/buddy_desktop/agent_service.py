@@ -248,9 +248,22 @@ class AgentService:
         context: ContextSnapshot,
         *,
         current_context: Callable[[], ContextSnapshot],
+        memory: dict[str, object] | None = None,
     ) -> dict[str, object]:
         payload = completed_payload(session, context, current_context, allow_provisional=True)
         payload["protocol"] = "presentation-agent.v1"
+        if memory is not None:
+            # The live operator (#280): the whole deck is Jev's menu, and it is told where this
+            # sentence began, what Buddy already did for it and the words it acted on.
+            payload["operator"] = True
+            if memory.get("sentence_start_slide_id"):
+                payload["sentence_start_slide_id"] = memory["sentence_start_slide_id"]
+            done = memory.get("done_this_sentence")
+            payload["done_this_sentence"] = (
+                [str(step) for step in done][-8:] if isinstance(done, list) else []
+            )
+            if memory.get("acted_on_text"):
+                payload["acted_on_text"] = memory["acted_on_text"]
         payload["focus_view"] = session.state.focus_view if session.state else None
         payload["focus_region"] = session.state.focus_region if session.state else None
         payload["segments"] = [

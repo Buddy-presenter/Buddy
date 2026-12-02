@@ -1,0 +1,62 @@
+{
+ "old": {
+  "sentences": 80,
+  "jev_calls": 341,
+  "calls_per_sentence": 4.3,
+  "calls_per_spoken_minute": 27.1,
+  "input_tokens_per_call": 1194,
+  "cost_usd_this_test": 0.01711,
+  "cost_usd_per_presenting_hour": 0.0815,
+  "commands_acted_correctly": "32/40",
+  "median_delay_after_command_s": 2.36,
+  "p90_delay_s": 5.55,
+  "wrong_actions_on_should_not_act": "9/40",
+  "wrong_action_on_should_act": 4,
+  "wall_s": 93
+ },
+ "two_words": {
+  "sentences": 80,
+  "jev_calls": 762,
+  "calls_per_sentence": 9.5,
+  "calls_per_spoken_minute": 60.5,
+  "input_tokens_per_call": 1200,
+  "cost_usd_this_test": 0.03841,
+  "cost_usd_per_presenting_hour": 0.1831,
+  "commands_acted_correctly": "32/40",
+  "median_delay_after_command_s": -0.96,
+  "p90_delay_s": -0.06,
+  "wrong_actions_on_should_not_act": "12/40",
+  "wrong_action_on_should_act": 6,
+  "wall_s": 93
+ },
+ "every_word": {
+  "sentences": 80,
+  "jev_calls": 1728,
+  "calls_per_sentence": 21.6,
+  "calls_per_spoken_minute": 137.3,
+  "input_tokens_per_call": 1200,
+  "cost_usd_this_test": 0.0871,
+  "cost_usd_per_presenting_hour": 0.4152,
+  "commands_acted_correctly": "30/40",
+  "median_delay_after_command_s": -1.15,
+  "p90_delay_s": -0.05,
+  "wrong_actions_on_should_not_act": "14/40",
+  "wrong_action_on_should_act": 8,
+  "wall_s": 93
+ },
+ "two_words_confirm": {
+  "sentences": 80,
+  "jev_calls": 761,
+  "calls_per_sentence": 9.5,
+  "calls_per_spoken_minute": 60.5,
+  "input_tokens_per_call": 1200,
+  "cost_usd_this_test": 0.03836,
+  "cost_usd_per_presenting_hour": 0.1829,
+  "commands_acted_correctly": "37/40",
+  "median_delay_after_command_s": -0.19,
+  "p90_delay_s": 1.03,
+  "wrong_actions_on_should_not_act": "8/40",
+  "wrong_action_on_should_act": 1,
+  "wall_s": 93
+ }
+}

@@ -90,6 +90,10 @@ For feature-specific contracts, read the linked guide before editing. Keep tests
 their owning component unless a test intentionally crosses a component boundary; those
 belong in `tests/integration/`.
 
+Live-decision evaluation records and the offline re-score command
+(`python scripts/rescore_evaluations.py --check`) are described in
+[evaluation](../evaluation/README.md).
+
 The offline agent replay commands, frozen contract gates, captured policy trace schema,
 release evidence requirements and recording retention are documented in
 [presentation replay evaluation](presentation-replay.md).
@@ -141,6 +145,9 @@ are documented in [presentation agent](presentation-agent.md). How speech select
 runs verified saved zoom/highlight actions is in [speech-triggered actions](speech-actions.md).
 What a successful slide action costs in time and Jev spend is measured in
 [operating cost](operating-cost.md).
+
+To see one live decision end to end (desktop, API, Langfuse and the final player state), use
+[decision traces](decision-traces.md).
 
 Presenter-owned opt-in execution, measured calibration, undo and the remaining PowerPoint
 dependency are documented in [transition policy](transition-policy.md).

@@ -1,0 +1,194 @@
+{
+  "checks": [
+    {
+      "check": "desktop_received_backend_tool",
+      "detail": "desktop next_slide / backend next_slide",
+      "ok": true
+    },
+    {
+      "check": "server_time_matches",
+      "detail": "desktop saw 375 ms / backend 375 ms",
+      "ok": true
+    },
+    {
+      "check": "langfuse_matches_backend",
+      "detail": "langfuse next_slide/topic / backend next_slide/topic",
+      "ok": true
+    },
+    {
+      "check": "executed_decided_tool",
+      "detail": "executed next_slide / decided next_slide",
+      "ok": true
+    },
+    {
+      "check": "player_reached_target_slide",
+      "detail": "target slide-b / player shows slide-b",
+      "ok": true
+    },
+    {
+      "check": "player_view_matches_tool",
+      "detail": "next_slide expects slide / player shows slide",
+      "ok": true
+    }
+  ],
+  "decision": {
+    "confidence": 0.54,
+    "decision_source": "model",
+    "failure_detail": null,
+    "model": "jev-1.14.0",
+    "panel": null,
+    "reason": "topic",
+    "search": null,
+    "tool": "next_slide"
+  },
+  "decision_id": "ccc46456-342d-4137-ac67-8ae29def15be",
+  "executed": {
+    "action": null,
+    "outcome": "completed",
+    "source_format": "pdf",
+    "tool": "next_slide"
+  },
+  "missing": [],
+  "player_state": {
+    "logged_at": "2026-12-02 01:11:55,492",
+    "outcome": "completed",
+    "reason": null,
+    "region": null,
+    "slide": "slide-b",
+    "source_format": "pdf",
+    "target_slide": "slide-b",
+    "view": "slide"
+  },
+  "policy": [
+    {
+      "event": "preflight_skipped",
+      "logged_at": "2026-12-02 01:11:55,450",
+      "reason": "validated_navigation",
+      "source_format": "pdf"
+    }
+  ],
+  "protocol": "buddy-decision-trace.v1",
+  "records": {
+    "backend": {
+      "decision_id": "ccc46456-342d-4137-ac67-8ae29def15be",
+      "decision_source": "model",
+      "elapsed_ms": 375,
+      "event": "presentation_agent_decision",
+      "failure_detail": null,
+      "model": "jev-1.14.0",
+      "panel": null,
+      "phase": "validation",
+      "phase_timings_ms": {
+        "admission": 0,
+        "quota_reservation": 62,
+        "retrieval": 0,
+        "selection": 219,
+        "session": 79,
+        "validation": 15
+      },
+      "reason": "topic",
+      "request_id": "4bfb5f45-9083-4fc2-921a-90484c0350f0",
+      "search": null,
+      "tool": "next_slide"
+    },
+    "desktop": [
+      {
+        "capture_to_proposal_ms": 687,
+        "capture_to_submit_ms": 250,
+        "event": "proposal_received",
+        "logged_at": "2026-12-02 01:11:55,447",
+        "reason": "topic",
+        "server_elapsed_ms": 375,
+        "submit_to_proposal_ms": 437,
+        "tool": "next_slide"
+      },
+      {
+        "event": "preflight_skipped",
+        "logged_at": "2026-12-02 01:11:55,450",
+        "reason": "validated_navigation",
+        "source_format": "pdf"
+      },
+      {
+        "event": "player_state",
+        "logged_at": "2026-12-02 01:11:55,492",
+        "outcome": "completed",
+        "reason": null,
+        "region": null,
+        "slide": "slide-b",
+        "source_format": "pdf",
+        "target_slide": "slide-b",
+        "view": "slide"
+      },
+      {
+        "action": null,
+        "capture_to_action_ms": 734,
+        "event": "action_finished",
+        "executor_ms": 31,
+        "logged_at": "2026-12-02 01:11:55,492",
+        "outcome": "completed",
+        "preflight_ms": 0,
+        "proposal_to_action_ms": 47,
+        "source_format": "pdf",
+        "tool": "next_slide"
+      }
+    ],
+    "langfuse": {
+      "duration_ms": 375,
+      "environment": "development",
+      "metadata": {
+        "confidence": 0.54,
+        "decision_source": "model",
+        "elapsed_ms": 375,
+        "model": "jev-1.14.0",
+        "phase_timings_ms": {
+          "admission": 0,
+          "quota_reservation": 62,
+          "retrieval": 0,
+          "selection": 219,
+          "session": 79,
+          "validation": 15
+        },
+        "reason": "topic"
+      },
+      "name": "live-decision",
+      "output": {
+        "outcome": "action",
+        "tool": "next_slide"
+      },
+      "service": "buddy-api",
+      "session_id": "aa292b76-8b6d-4e48-97e3-888dec6686e8",
+      "source": "otlp",
+      "tags": [
+        "action",
+        "jev-1.14.0"
+      ],
+      "trace_id": "ccc46456342d4137ac678ae29def15be"
+    }
+  },
+  "sources": [
+    "desktop.log:1",
+    "desktop.log:2",
+    "desktop.log:3",
+    "desktop.log:4",
+    "backend.log:1",
+    "langfuse-otlp.jsonl:1"
+  ],
+  "timings": {
+    "capture_to_action_ms": 734,
+    "capture_to_proposal_ms": 687,
+    "capture_to_submit_ms": 250,
+    "executor_ms": 31,
+    "preflight_ms": 0,
+    "server_elapsed_ms": 375,
+    "server_phases_ms": {
+      "admission": 0,
+      "quota_reservation": 62,
+      "retrieval": 0,
+      "selection": 219,
+      "session": 79,
+      "validation": 15
+    },
+    "submit_to_proposal_ms": 437
+  },
+  "verdict": "applied"
+}

@@ -1,0 +1,3 @@
+2026-12-02 01:11:40,638 WARNING buddy_desktop.agent_loop presentation_latency event=proposal_received decision_id=8c15e38a-8534-40c5-8fdb-f1aaa079737a tool=no_action reason=deadline capture_to_submit_ms=250 submit_to_proposal_ms=157 capture_to_proposal_ms=407 server_elapsed_ms=94
+2026-12-02 01:11:40,640 WARNING buddy_desktop.present_widget presentation_policy event=proposal_rejected decision_id=8c15e38a-8534-40c5-8fdb-f1aaa079737a reason=no_action request_age_ms=407 state_version=5
+2026-12-02 01:11:40,640 INFO buddy_desktop.present_widget presentation_latency event=player_state decision_id=8c15e38a-8534-40c5-8fdb-f1aaa079737a source_format=pdf outcome=rejected reason=no_action target_slide=slide-a slide=slide-a view=slide region=-

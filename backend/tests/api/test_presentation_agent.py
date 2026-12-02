@@ -1241,5 +1241,6 @@ def test_a_live_decision_makes_few_database_round_trips(agent_api):
         assert client.post(path, headers=headers, json=payload()).status_code == 200
     finally:
         event.remove(engine, "after_cursor_execute", record)
+    print(f"database queries per decision: {len(queries)}")  # Shown with pytest -rA.
     assert len(queries) <= 12, len(queries)
     assert not any("FROM users" in q or "INTO users" in q for q in queries)
