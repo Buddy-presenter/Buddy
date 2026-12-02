@@ -965,12 +965,11 @@ def test_region_command_parser_accepts_only_clear_imperatives():
     )
     assert region_intent("highlight the total") == ("highlight_region", frozenset({"total"}))
     assert region_intent("zoom in") == ("zoom_region", frozenset())
-    # A polite request is a request, wherever it is said (#284).
-    assert region_intent("Can you zoom into the table?") == ("zoom_region", frozenset({"table"}))
     for text in (
         "Don't zoom into the table",
         "zoom into the table later",
         "we zoomed into the table",
+        "Can you zoom into the table?",
         "highlight the total, actually no",
     ):
         assert region_intent(text) is None, text
@@ -985,11 +984,11 @@ def test_reset_command_parser_accepts_only_clear_imperatives():
         "Show the whole slide",
         "go back to the full slide",
         "clear the highlight please",
-        "should we zoom out?",  # Lenient, anywhere in the sentence (#284).
     ):
         assert reset_intent(text), text
     for text in (
         "don't remove the highlight",
+        "should we zoom out?",
         "we removed the highlight",
         "next slide",
         "highlight the total",
@@ -1330,28 +1329,51 @@ def test_an_answer_asked_before_an_instant_highlight_cannot_add_another_action(q
         loop.wait_for_shutdown()
 
 
-def test_zoom_out_is_recognised_anywhere_in_the_sentence_unless_negated():
-    from buddy_desktop.navigation import reset_intent
+def test_zoom_and_highlight_commands_are_handled_like_slide_navigation():
+    """#286: the command opens the sentence (after small lead-ins) and the rest must be a safe
+    continuation; questions, negations and corrections are left to Jev."""
+    from buddy_desktop.navigation import region_intent, reset_intent
 
+    assert region_intent("okay so highlight the cat and here you can see why") == (
+        "highlight_region",
+        frozenset({"cat"}),
+    )
+    assert region_intent("zoom into the table because people ask") == (
+        "zoom_region",
+        frozenset({"table"}),
+    )
+    assert region_intent("take a closer look at the revenue chart") == (
+        "zoom_region",
+        frozenset({"revenue", "chart"}),
+    )
     for text in (
-        "zoom out",
-        "okay so zoom out",
-        "and that's the trend, zoom out, and now let's talk about the costs for a while",
-        "we saw the numbers grow a lot this year so zoom out please",
-        "could you zoom out?",
-        "remove the highlight and keep going",
-        "back to the full slide",
+        "can you zoom into the table?",
+        "highlight the total, actually no",
+        "zoom into the table or the chart",
+        "we grew a lot so highlight the espresso price",
     ):
-        assert reset_intent(text), text
-    for text in (
-        "don't zoom out",
-        "I won't zoom out yet",
-        "if we zoom out we'll see the trend",
-        "no need to zoom out",
-        "let's not zoom out",
-        "the zoom was nice",
-    ):
+        assert region_intent(text) is None, text
+    assert reset_intent("okay so zoom out and now the costs")
+    for text in ("don't zoom out", "if we zoom out", "zoom out, actually no"):
         assert not reset_intent(text), text
+
+
+def test_the_spoken_item_is_found_quickly_and_only_when_clear():
+    from buddy_desktop.navigation import resolve_item
+
+    items = [
+        ("The Cat icon: a 3D orange cat face", ""),
+        ("The Dog icon: a brown dog face", ""),
+        ("Espresso row: $2.50 per cup", "Espresso $2.50 30"),
+        ("Cappuccino row: $3.75 per cup", "Cappuccino $3.75 20"),
+        ("Operator set accuracy of 88% correct", "427 operator cases: 88% correct"),
+    ]
+    assert resolve_item(frozenset({"cat"}), items) == (0, "matched")
+    assert resolve_item(frozenset({"cappucino"}), items) == (3, "matched")  # A slip.
+    spoken = "highlight the eighty eight percent"
+    assert resolve_item(frozenset({"eighty", "eight"}), items, spoken) == (4, "matched")
+    assert resolve_item(frozenset({"icon"}), items) == (None, "ambiguous")
+    assert resolve_item(frozenset({"budget"}), items) == (None, "no_matching_words")
 
 
 def test_an_instant_command_runs_once_per_sentence(qtbot):
