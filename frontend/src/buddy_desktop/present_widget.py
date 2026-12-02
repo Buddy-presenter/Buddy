@@ -1532,6 +1532,21 @@ class PresentWidget(Page):
                 (completed_ns - timing.get("execution_started_ns", completed_ns)) // 1_000_000,
             ),
         )
+        # How long until the GUI thread is free to draw the change, with or without Buddy Mini
+        # (#284: the instant path felt slower with Mini open).
+        mini = self.mini_active
+
+        def drawn() -> None:
+            logger.info(
+                "presentation_latency event=action_drawn decision_id=%s tool=%s mini=%s "
+                "capture_to_drawn_ms=%d",
+                prediction.decision_id,
+                prediction.target.tool,
+                mini,
+                max(0, (time.monotonic_ns() - capture_end_ns) // 1_000_000),
+            )
+
+        QTimer.singleShot(0, self, drawn)
 
     def _log_player_state(
         self, decision_id: str, outcome: str, reason: str, target_slide: str | None

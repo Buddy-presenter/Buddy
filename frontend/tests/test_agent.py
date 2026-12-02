@@ -965,11 +965,12 @@ def test_region_command_parser_accepts_only_clear_imperatives():
     )
     assert region_intent("highlight the total") == ("highlight_region", frozenset({"total"}))
     assert region_intent("zoom in") == ("zoom_region", frozenset())
+    # A polite request is a request, wherever it is said (#284).
+    assert region_intent("Can you zoom into the table?") == ("zoom_region", frozenset({"table"}))
     for text in (
         "Don't zoom into the table",
         "zoom into the table later",
         "we zoomed into the table",
-        "Can you zoom into the table?",
         "highlight the total, actually no",
     ):
         assert region_intent(text) is None, text
@@ -984,11 +985,11 @@ def test_reset_command_parser_accepts_only_clear_imperatives():
         "Show the whole slide",
         "go back to the full slide",
         "clear the highlight please",
+        "should we zoom out?",  # Lenient, anywhere in the sentence (#284).
     ):
         assert reset_intent(text), text
     for text in (
         "don't remove the highlight",
-        "should we zoom out?",
         "we removed the highlight",
         "next slide",
         "highlight the total",
@@ -1326,4 +1327,51 @@ def test_an_answer_asked_before_an_instant_highlight_cannot_add_another_action(q
         assert [value["target"]["tool"] for value in acted] == ["highlight_region"]
     finally:
         gate.set()
+        loop.wait_for_shutdown()
+
+
+def test_zoom_out_is_recognised_anywhere_in_the_sentence_unless_negated():
+    from buddy_desktop.navigation import reset_intent
+
+    for text in (
+        "zoom out",
+        "okay so zoom out",
+        "and that's the trend, zoom out, and now let's talk about the costs for a while",
+        "we saw the numbers grow a lot this year so zoom out please",
+        "could you zoom out?",
+        "remove the highlight and keep going",
+        "back to the full slide",
+    ):
+        assert reset_intent(text), text
+    for text in (
+        "don't zoom out",
+        "I won't zoom out yet",
+        "if we zoom out we'll see the trend",
+        "no need to zoom out",
+        "let's not zoom out",
+        "the zoom was nice",
+    ):
+        assert not reset_intent(text), text
+
+
+def test_an_instant_command_runs_once_per_sentence(qtbot):
+    """'Zoom out' stays in the growing sentence; the instant path must not repeat it."""
+    service = _actionable_service([("no_action", 0.9)])
+
+    def local(_session, context):
+        if "zoom out" in context.decision_segments[-1].text:
+            return {"target": {"tool": "reset_view", "slide_id": "s1"}, "decision_id": "local"}
+        return None
+
+    loop, session, final, acted = _loop(service, local_navigation=local)
+    try:
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["okay zoom out", "okay zoom out and now", "okay zoom out and now the costs"],
+        )
+        assert [value["target"]["tool"] for value in acted] == ["reset_view"]
+    finally:
         loop.wait_for_shutdown()

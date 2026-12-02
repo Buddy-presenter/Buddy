@@ -224,25 +224,20 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
     return None
 
 
-# Spoken lead-ins before a command ("okay so highlight the total", "and now zoom into the
-# table"). Without them the instant path missed most natural commands and left them to the
-# slower contextual decision.
-_LEAD_IN = (
-    r"(?:(?:okay|ok|so|and|now|alright|right|well|then|um|uh|yeah|yes|good|great|"
-    r"perfect|also) )*"
-)
+# Zoom and highlight commands are recognised anywhere in the sentence (#284): "okay so
+# highlight the cat", "...and that is the trend, zoom into the table, because...". The item is
+# named by the few words right after the verb, so a long sentence after it cannot change which
+# item is meant; a negation or condition just before the verb leaves it to the contextual
+# decision.
 _REGION_COMMANDS = (
     (
         "zoom_region",
-        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
-        r"(?:zoom (?:in )?(?:into|in on|on|onto|to)|zoom in|focus on|enlarge|magnify)\b ?",
+        r"\b(?:zoom (?:back )?(?:in )?(?:into|in on|on|onto|to)|zoom in|focus on|enlarge"
+        r"|magnify)\b ?",
     ),
-    (
-        "highlight_region",
-        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
-        r"(?:highlight|emphasize|emphasise)\b ?",
-    ),
+    ("highlight_region", r"\b(?:highlight|emphasize|emphasise)\b ?"),
 )
+_NAMING_WORDS = 6
 _HEDGES = frozenset(
     [
         "if",
@@ -312,25 +307,26 @@ _FILLER = frozenset(
 
 
 def region_intent(text: str) -> tuple[str, frozenset[str]] | None:
-    """An explicit zoom/highlight command and the words naming its object, or None.
+    """A zoom/highlight command anywhere in the sentence and the words naming its object.
 
-    Like navigation, only clear imperatives qualify; questions, negations and hedged
-    phrases defer to the server's contextual decision.
+    Negated or conditional commands ("don't highlight the total", "if we zoom into the map")
+    defer to the server's contextual decision.
     """
     normalized = unicodedata.normalize("NFKC", text).casefold().strip()
-    if any(char in normalized for char in '?？"“”«»'):
+    if any(char in normalized for char in '"“”«»'):
         return None
     phrase = " ".join(_tokens(normalized))
     for tool, pattern in _REGION_COMMANDS:
-        match = re.match(pattern, phrase)
-        if not match:
-            continue
-        rest = phrase[match.end() :].split()
-        if _HEDGES.intersection(rest) or any(
-            rest[i : i + 2] == ["do", "not"] for i in range(len(rest) - 1)
-        ):
-            return None
-        return tool, frozenset(word_stem(w) for w in rest if w not in _FILLER)
+        for match in re.finditer(pattern, phrase):
+            before = phrase[: match.start()].split()[-3:]
+            if _RESET_BLOCKERS.intersection(before):
+                continue
+            rest = phrase[match.end() :].split()[:_NAMING_WORDS]
+            if _HEDGES.intersection(rest) or any(
+                rest[i : i + 2] == ["do", "not"] for i in range(len(rest) - 1)
+            ):
+                continue
+            return tool, frozenset(word_stem(w) for w in rest if w not in _FILLER)
     return None
 
 
@@ -345,16 +341,20 @@ def action_words(*texts: str) -> frozenset[str]:
     return frozenset(word_stem(w) for text in texts for w in _tokens(text) if w not in _FILLER)
 
 
+# "Zoom out" and its kin are acted on wherever they appear in the sentence (#284): "...and
+# that is the trend, zoom out, now the costs" or a long sentence after it. Only a negation or
+# condition just before it ("don't zoom out", "if we zoom out") leaves it to the contextual
+# decision.
 _RESET_COMMANDS = (
-    r"^(?:please )?(?:let us |can you |could you |now )?"
-    r"(?:remove|clear|hide|undo|turn off|get rid of) (?:the |that |this )?"
+    r"\b(?:remove|clear|hide|undo|turn off|get rid of) (?:the |that |this )?"
     r"(?:highlight|highlighting|zoom|focus)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?(?:unhighlight|zoom out|unzoom)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?(?:go )?back to the "
-    r"(?:full|whole|entire) (?:slide|page|view)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?show (?:me |us )?the "
-    r"(?:full|whole|entire) (?:slide|page)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?reset (?:the )?(?:view|zoom|slide)\b",
+    r"\b(?:unhighlight|zoom out|zoom back out|unzoom)\b",
+    r"\b(?:go )?back to the (?:full|whole|entire) (?:slide|page|view)\b",
+    r"\bshow (?:me |us )?the (?:full|whole|entire) (?:slide|page)\b",
+    r"\breset (?:the )?(?:view|zoom|slide)\b",
+)
+_RESET_BLOCKERS = frozenset(
+    ["not", "no", "never", "t", "if", "unless", "without", "dont", "wont", "cant", "shouldnt"]
 )
 # Spoken units and their usual on-slide abbreviations ("48 million" vs "$48M").
 _UNITS = {
@@ -370,19 +370,15 @@ _UNITS = {
 
 
 def reset_intent(text: str) -> bool:
-    """A clear request to show the whole slide again ("remove the highlight", "zoom out")."""
+    """A request to show the whole slide again ("remove the highlight", "zoom out"), anywhere
+    in the sentence, unless negated or conditional just before it."""
     normalized = unicodedata.normalize("NFKC", text).casefold().strip()
-    if any(char in normalized for char in '?？"“”«»'):
-        return False
     phrase = " ".join(_tokens(normalized))
     for pattern in _RESET_COMMANDS:
-        match = re.match(pattern, phrase)
-        if match:
-            rest = phrase[match.end() :].split()
-            return not (
-                _HEDGES.intersection(rest)
-                or any(rest[i : i + 2] == ["do", "not"] for i in range(len(rest) - 1))
-            )
+        for match in re.finditer(pattern, phrase):
+            before = phrase[: match.start()].split()[-3:]
+            if not _RESET_BLOCKERS.intersection(before):
+                return True
     return False
 
 
