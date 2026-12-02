@@ -42,6 +42,14 @@ A saved `autonomy_mode` never opts a new desktop instance in. Regular keyboard,
 fullscreen, reset and recovery controls remain available. No new animation is added;
 PDF changes use the existing immediate player commits and respect reduced-motion settings.
 
+### Failure cases
+
+Each row is checked end to end in the desktop tests named under "Actual".
+
+| Case | Expected | Actual | What the presenter sees |
+| --- | --- | --- | --- |
+| A spoken command moves the slide, the next decision call hits the provider deadline, and the presenter repeats the command. | The command moves the slide once. The timed-out call moves nothing and turns nothing off. The repeat is decided as a new request and moves once from the new slide. | As expected with the PDF player, whether the command was resolved on the device or by Jev, and whether the timed-out call was for the next sentence or for the rest of the sentence that moved the slide. A later "next slide" answer for that same sentence is ignored. `frontend/tests/test_decision_timeout_repeat.py` | The suggestion line says "That decision timed out; Buddy is still listening for your next phrase." The status line says "Decision timed out; Buddy is still listening.", or "Waiting for the next stable word…" while the sentence is still being spoken. Live suggestions, automatic moves and **Undo automatic move** stay available. |
+
 ## Deterministic admission and execution
 
 `buddy_desktop.transition_policy` is independent of Qt, provider calls and execution.
