@@ -224,15 +224,23 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
     return None
 
 
+# Spoken lead-ins before a command ("okay so highlight the total", "and now zoom into the
+# table"). Without them the instant path missed most natural commands and left them to the
+# slower contextual decision.
+_LEAD_IN = (
+    r"(?:(?:okay|ok|so|and|now|alright|right|well|then|um|uh|yeah|yes|good|great|"
+    r"perfect|also) )*"
+)
 _REGION_COMMANDS = (
     (
         "zoom_region",
-        r"^(?:please )?(?:let us |can you |could you |now )?"
+        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
         r"(?:zoom (?:in )?(?:into|in on|on|onto|to)|zoom in|focus on|enlarge|magnify)\b ?",
     ),
     (
         "highlight_region",
-        r"^(?:please )?(?:let us |can you |could you |now )?(?:highlight|emphasize|emphasise)\b ?",
+        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
+        r"(?:highlight|emphasize|emphasise)\b ?",
     ),
 )
 _HEDGES = frozenset(

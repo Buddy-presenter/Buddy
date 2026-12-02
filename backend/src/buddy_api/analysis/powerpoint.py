@@ -26,6 +26,7 @@ from buddy_api.analysis.contracts import (
     Summary,
 )
 from buddy_api.analysis.provider import (
+    LIVE_DESCRIPTIONS,
     MODEL_ID,
     BedrockProvider,
     ModelSummary,
@@ -248,7 +249,8 @@ class PowerPointProvider:
             "duplicates on the same target or alternatives with no meaningful benefit. "
             "Distribute the 100-action budget across substantive slides: cover distinct targets "
             "first, then useful alternatives, rather than exhausting the budget on early slides. "
-            "Keep purposes concise, and stop only when meaningful feasible coverage is exhausted "
+            + LIVE_DESCRIPTIONS
+            + "Keep purposes concise, and stop only when meaningful feasible coverage is exhausted "
             "or the budget is reached. Decide what the audience should notice and why "
             "before choosing a tool. "
             "Tool affordances: highlight_region adds translucent emphasis; draw_rectangle "

@@ -205,6 +205,24 @@ def _json_schema(page_count: int) -> dict[str, object]:
     }
 
 
+# The live decision (#280, #284) matches what the presenter says against each page summary and
+# each action purpose, so both are written the way a presenter talks about the content.
+LIVE_DESCRIPTIONS = (
+    "Buddy uses these descriptions live: while the presenter talks, a decision model matches "
+    "the spoken words against every page summary and every action purpose to decide which page "
+    "to show and what to zoom or highlight, so write them for that match. Start every available "
+    "page summary with the page's topic named the way a presenter would introduce it, then "
+    "describe what is visible, then end with 'Presenters may say: ' followed by 3 to 6 short "
+    "phrases or questions, separated by semicolons, that a presenter could use to start or "
+    "refer to this page (for example 'what does all of this cost us; our spending; where the "
+    "money went'). Write every action purpose as one sentence that names the target the way it "
+    "would be spoken about: its plain name, what it shows, and its key value, label or term "
+    "when it has one (for example 'The quarterly revenue chart: revenue grew from $41M to "
+    "$48M' or 'The total of 14 new hires'). Never use a purpose that does not say what the "
+    "target is, such as 'emphasize this' or 'focus on the key point'. "
+)
+
+
 def _prompt(extraction: Extraction, deck_id: str, manifest: Manifest) -> str:
     pages = [
         {
@@ -264,7 +282,7 @@ def _prompt(extraction: Extraction, deck_id: str, manifest: Manifest) -> str:
         "its own action. A bullet action must quote the complete bullet/list item, including all "
         "wrapped lines. Use title or heading for the complete visible title/heading; person for "
         "the complete visible name; key_number or key_formula only for a genuinely important "
-        "number/formula. Describe why the target matters in purpose. For text zooms, also "
+        "number/formula. " + LIVE_DESCRIPTIONS + "For text zooms, also "
         "return the exact visible target in target_text; for image/graphic zooms use null. "
         "Coordinates are approximate visual hints only; Buddy resolves the final region against "
         "source text or PDF object geometry, and an unresolved/ambiguous target is omitted. "

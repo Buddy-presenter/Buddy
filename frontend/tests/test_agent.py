@@ -352,26 +352,26 @@ def test_loop_coalesces_and_invalidates_corrections_manual_changes_and_disable(q
         assert service.prepares == [session.id]
         loop.update("token", session, context)
         qtbot.waitUntil(lambda: len(service.calls) == 1)
-        # Many newer finals: one more check starts in the second slot (#270), the rest
-        # replace pending input. No task queue is created.
+        # Many newer finals: more checks start in the free slots (4 in flight, #284), the
+        # rest replace pending input. No task queue is created.
         for seq in range(2, 10):
             current[0] = replace(context, segments=(replace(context.segments[0], sequence=seq),))
             loop.update("token", session, current[0])
-        assert len(service.calls) <= 2
+        assert len(service.calls) <= 4
         service.release.set()
-        qtbot.waitUntil(lambda: len(service.calls) == 3 and not loop.runner.busy)
-        assert len(service.calls) == 3
-        # Two checks run in parallel, so record order may vary; the newest speech was sent.
+        qtbot.waitUntil(lambda: len(service.calls) == 5 and not loop.runner.busy)
+        assert len(service.calls) == 5
+        # Checks run in parallel, so record order may vary; the newest speech was sent.
         assert max(call.segments[-1].sequence for call in service.calls) == 9
         assert received[-1]["sequence"] == 9
         assert [value["sequence"] for value in received if isinstance(value, dict)] == [9]
         loop.update("token", session, current[0])
-        assert len(service.calls) == 3
+        assert len(service.calls) == 5
         assert received[-1]["_client_context"] is current[0]
         assert loop._submitted is None
         assert "Our sales are growing" not in repr(loop._last_revision)
         loop.update("token", session, current[0])
-        assert len(service.calls) == 3  # Same final is not charged twice.
+        assert len(service.calls) == 5  # Same final is not charged twice.
         current[0] = replace(current[0], epoch=2)
         loop.update("token", session, current[0])
         assert received[-1] is None
@@ -379,12 +379,12 @@ def test_loop_coalesces_and_invalidates_corrections_manual_changes_and_disable(q
         clock[0] += 4
         loop.update("token", session, current[0])
         qtbot.waitUntil(lambda: not loop.runner.busy)
-        assert len(service.calls) == 4  # New epoch admitted immediately; partial was not sent.
+        assert len(service.calls) == 6  # New epoch admitted immediately; partial was not sent.
         assert received[-1] is None  # Its now-obsolete completed result was discarded.
         loop.set_enabled(False)
         assert loop._current is None and loop._submitted is None
         loop.update("token", session, context)
-        assert len(service.calls) == 4
+        assert len(service.calls) == 6
     finally:
         service.release.set()
         loop.wait_for_shutdown()
@@ -685,7 +685,7 @@ def test_interim_decision_requests_are_coalesced_and_bounded(qtbot):
                 5,
                 " with recent growth and customer numbers we should explain "
                 "the whole section fully now",
-                4,  # One new word is not enough for another check.
+                5,  # Each new word is enough for another check (#284).
             ),
         ):
             text = base + suffix
@@ -937,6 +937,11 @@ def test_live_decisions_reuse_one_connection_and_recover_when_it_closes():
         kept = KeptConnection(f"http://127.0.0.1:{server.server_port}")
         for _ in range(3):
             assert kept.post("/a", b"{}", {}, timeout=3, limit=100) == b'{"ok":true}'
+        assert len(connections) == 1
+        # A check sent by another worker thread reuses the same warm connection.
+        other = threading.Thread(target=lambda: kept.post("/a", b"{}", {}, timeout=3, limit=100))
+        other.start()
+        other.join()
         assert len(connections) == 1
         kept.post("/close", b"{}", {}, timeout=3, limit=100)
         kept.post("/a", b"{}", {}, timeout=3, limit=100)
@@ -1262,6 +1267,63 @@ def test_an_answer_asked_before_a_slide_move_cannot_move_again(qtbot):
         _speak(qtbot, loop, session, final, [words, later])
         assert [value["target"]["tool"] for value in acted] == ["next_slide"]  # Not matched again.
         assert service.memories[-1]["done_this_sentence"] == ["next_slide:s2"]
+    finally:
+        gate.set()
+        loop.wait_for_shutdown()
+
+
+def test_region_commands_after_a_spoken_lead_in_run_instantly():
+    from buddy_desktop.navigation import region_intent
+
+    assert region_intent("Okay so highlight the cat") == ("highlight_region", frozenset({"cat"}))
+    assert region_intent("and now zoom into the table please") == (
+        "zoom_region",
+        frozenset({"table"}),
+    )
+    assert region_intent("so can we zoom in on the frog") == ("zoom_region", frozenset({"frog"}))
+    # Conditions, negations and questions still go to the contextual decision.
+    for text in ("if we highlight the dog", "I won't highlight the cat", "what if you zoom in?"):
+        assert region_intent(text) is None
+
+
+def test_an_answer_asked_before_an_instant_highlight_cannot_add_another_action(qtbot):
+    """The instant on-device highlight ran while a Jev check for the same words was in
+    flight; Jev's answer, which did not know about it, must not add a second action."""
+    gate = threading.Event()
+    service = _actionable_service([("zoom_region", 0.99), ("no_action", 0.9)], gate=gate)
+
+    def local(_session, context):
+        if "highlight the cat" in context.decision_segments[-1].text:
+            target = {"tool": "highlight_region", "slide_id": "s1", "action_id": "cat"}
+            return {"target": target, "decision_id": "local"}
+        return None
+
+    loop, session, final, acted = _loop(service, local_navigation=local)
+    segment = replace(final.segments[0], final=False, text="", stable_text="")
+    try:
+        early = replace(
+            final,
+            segments=(replace(segment, sequence=1, text="okay so we", stable_text="okay so we"),),
+        )
+        early = replace(
+            early,
+            segments=(
+                replace(segment, sequence=1, text="okay so now we", stable_text="okay so now we"),
+            ),
+        )
+        loop.current_context = lambda: early
+        loop.update("token", session, early)
+        qtbot.waitUntil(lambda: len(service.calls) == 1)
+        words = "okay so now we highlight the cat"
+        now = replace(
+            final, segments=(replace(segment, sequence=2, text=words, stable_text=words),)
+        )
+        loop.current_context = lambda: now
+        loop.update("token", session, now)
+        assert [value["target"]["tool"] for value in acted] == ["highlight_region"]
+        gate.set()
+        qtbot.waitUntil(lambda: not loop.runner.busy)
+        assert [value["target"]["tool"] for value in acted] == ["highlight_region"]
     finally:
         gate.set()
         loop.wait_for_shutdown()

@@ -137,3 +137,27 @@ def test_the_operator_request_uses_the_operator_instructions():
     asyncio.run(JevDecisionProvider("test-key", client).select(passage()))
     assert seen["questions"]["action"]["instructions"].startswith(JEV_OPERATOR_INSTRUCTIONS)
     assert seen["questions"]["presenting_now"]["instructions"] == JEV_OPERATOR_NOW
+
+
+def test_analysis_writes_summaries_and_purposes_for_live_matching():
+    from buddy_api.analysis import powerpoint, provider
+
+    assert "Presenters may say: " in provider.LIVE_DESCRIPTIONS
+    assert "names the target the way it would be spoken about" in provider.LIVE_DESCRIPTIONS
+    assert powerpoint.LIVE_DESCRIPTIONS is provider.LIVE_DESCRIPTIONS
+
+
+def test_the_operator_menu_keeps_the_presenter_phrases_at_the_end_of_a_summary():
+    long_summary = "Costs and margin. " + "Detail. " * 80 + "Presenters may say: our spending"
+    slides = [
+        s.model_copy(update={"summary": s.summary.model_copy(update={"text": long_summary})})
+        if s.slide_id == "costs"
+        else s
+        for s in ANALYSIS.slides
+    ]
+    analysis = ANALYSIS.model_copy(update={"slides": tuple(slides)})
+    _, targets, descriptions = direct_current_options(
+        AgentInput(analysis, "team", "slide", "test"), whole_deck=True
+    )
+    costs = next(i for i, t in enumerate(targets) if t.slide_id == "costs" and not t.action_id)
+    assert descriptions[costs]["content"].endswith("Presenters may say: our spending")

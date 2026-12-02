@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import os
 import re
 import time
 import weakref
@@ -10,7 +11,7 @@ from dataclasses import dataclass, field, replace
 
 from PySide6.QtCore import QObject, Signal
 
-from buddy_desktop.agent_service import AgentService
+from buddy_desktop.agent_service import DECISION_EXPIRED, AgentService
 from buddy_desktop.library_service import AccessProvider, access_provider
 from buddy_desktop.presentation_session_service import PresentationSession
 from buddy_desktop.tasks import TaskRunner
@@ -21,17 +22,28 @@ logger = logging.getLogger(__name__)
 # Continuous listening (#270): while the presenter keeps talking, re-check the unfinished
 # sentence every few new words instead of stopping after three checks until a pause. Each
 # check still sends the full recent context; only how often Buddy asks changes.
-PARTIAL_GROWTH_CHARS = 10  # About two new words since the last check of this sentence.
+PARTIAL_GROWTH_CHARS = 4  # About one new word since the last check of this sentence.
 MAX_PARTIAL_CHECKS = 60  # Safety bound for one very long unbroken utterance.
 # Two checks may be in flight, so a new check need not wait for a slow answer. The newest
 # answer wins: an older one is dropped once a newer one has been delivered.
-DECISION_CAPACITY = 2
+DECISION_CAPACITY = 4
 # The live operator (#280). Jev decides like the person running the slides: it is told which
 # slide the sentence began on, what Buddy already did for it and the words it acted on, so it
 # neither repeats a step nor needs device-side confirmation or guards. After each step Buddy
 # asks again about the same words, so "go to slide 4 and zoom into the chart" finishes on the
 # new slide; at most this many follow-up checks per sentence.
 MAX_FOLLOW_UPS = 3
+# Testing aid: BUDDY_LOG_SPEECH=1 adds the words each decision was about to these logs, so a
+# wrong or missed action can be matched to what was said. Off by default (speech is private).
+LOG_SPEECH = os.environ.get("BUDDY_LOG_SPEECH") == "1"
+
+
+def _said(context: ContextSnapshot | None) -> str:
+    if not LOG_SPEECH or context is None or not context.decision_segments:
+        return ""
+    return " said=" + repr(context.decision_segments[-1].text)
+
+
 SLIDE_MOVES = frozenset({"next_slide", "previous_slide", "go_to_slide"})
 
 
@@ -43,6 +55,7 @@ class _Sentence:
     done: list[str] = field(default_factory=list)
     acted_on: str | None = None
     moves: int = 0
+    actions: int = 0
     local_moved: bool = False
     follow_ups: int = 0
 
@@ -108,8 +121,9 @@ class _Request:
     capture_end_ns: int
     generation: int
     order: int
-    # Slide moves already made for this sentence when the check was sent (#280).
+    # Slide moves and actions already made for this sentence when the check was sent (#280).
     moves_known: int = 0
+    actions_known: int = 0
 
 
 def _incomplete_numbered_navigation(text: str) -> bool:
@@ -338,6 +352,8 @@ class AgentLoop(QObject):
                 tool,
                 max(0, (proposed_ns - segments[-1].capture_end_ns) // 1_000_000),
             )
+            if LOG_SPEECH:
+                logger.warning("presentation_speech event=local_command%s", _said(context))
             self.proposed.emit(local)
             self.status.emit("Suggestion ready • slide controls remain manual")
             return
@@ -384,6 +400,13 @@ class AgentLoop(QObject):
             self.status.emit("Checking stable speech while you continue…")
         else:
             self.status.emit("Checking your completed phrase…")
+        if LOG_SPEECH:
+            logger.warning(
+                "presentation_speech event=check_sent final=%s follow_up=%s%s",
+                submitted_segment.final,
+                self._follow_up == _sentence_key(context),
+                _said(context),
+            )
 
         def current() -> ContextSnapshot:
             # Never call a widget or TranscriptContext from this worker.
@@ -409,6 +432,7 @@ class AgentLoop(QObject):
             self._request_generation,
             self._order,
             sentence.moves,
+            sentence.actions,
         )
 
     def _sentence(self, context: ContextSnapshot, session: PresentationSession) -> _Sentence:
@@ -430,6 +454,7 @@ class AgentLoop(QObject):
         if label is None:
             return
         sentence.done.append(label)
+        sentence.actions += 1
         if _tool(result) in SLIDE_MOVES:
             sentence.moves += 1
         segments = context.decision_segments
@@ -561,6 +586,15 @@ class AgentLoop(QObject):
                 capture_to_proposal_ms,
                 result.get("elapsed_ms", -1),
             )
+            if LOG_SPEECH and isinstance(target, dict):
+                logger.warning(
+                    "presentation_speech event=answer decision_id=%s tool=%s slide=%s item=%s%s",
+                    result.get("decision_id", "unknown"),
+                    target.get("tool"),
+                    target.get("slide_id"),
+                    target.get("action_id"),
+                    _said(submitted),
+                )
         if (self._pending_update or newer_in_flight) and isinstance(result, dict):
             target = result.get("target")
             if (
@@ -609,6 +643,16 @@ class AgentLoop(QObject):
                 # move; acting would move a second time for the same words (#270).
                 logger.info("presentation_speech event=stale_slide_move_ignored")
                 return
+            if (
+                sentence is not None
+                and _actionable(result)
+                and sentence.actions > request.actions_known
+            ):
+                # Asked before something already ran for these words (for example an instant
+                # on-device highlight): Jev did not know about it, so its answer could overlap.
+                # The follow-up check after that action asks again, knowing what was done.
+                logger.info("presentation_speech event=stale_action_ignored")
+                return
             if sentence is not None and isinstance(result, dict) and _actionable(result):
                 self._record(sentence, result, submitted)
             if isinstance(result, dict):
@@ -630,6 +674,11 @@ class AgentLoop(QObject):
 
     def _failed(self, identifier: int, message: str) -> None:
         request = self._take(identifier)
+        if message == DECISION_EXPIRED:
+            # Out of date, not broken: never clear pending actions or report Buddy unavailable
+            # for it. Clearing used to cancel the next valid action whenever Buddy's own last
+            # action made an in-flight answer expire (17 of 30 "failures" in a live test).
+            return
         submitted_at_ns = request.submitted_at_ns if request is not None else None
         capture_end_ns = request.capture_end_ns if request is not None else None
         if submitted_at_ns is not None:

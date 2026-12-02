@@ -3,6 +3,7 @@
 import http.client
 import io
 import json
+import logging
 import math
 import os
 import re
@@ -22,15 +23,24 @@ from buddy_desktop.presentation_session_service import PresentationSession
 from buddy_desktop.services import NoRedirects, ServiceError
 from buddy_desktop.transcript_context import ContextSnapshot
 
+logger = logging.getLogger(__name__)
+# The answer arrived after the presenter's speech or the session moved on (for example
+# Buddy's own last action changed the view). Not a failure: the answer is simply out of date.
+DECISION_EXPIRED = "Suggestion expired; waiting for fresh speech."
+
 
 class KeptConnection:
-    """One reusable HTTPS connection per worker thread for live decisions (#237).
+    """A shared pool of reusable HTTPS connections for live decisions (#237).
 
     urllib opens a new TCP and TLS connection for every request, adding about 0.15 s to
-    each live suggestion. This keeps it open between requests. It never follows
-    redirects, verifies certificates with the default context, bounds the response,
+    each live suggestion (more from far away: about 0.3-0.5 s from Beirut). Connections
+    used to be kept per worker thread, so a check that landed on another thread still paid a
+    new handshake; any idle connection is now reused by whichever worker sends next. It never
+    follows redirects, verifies certificates with the default context, bounds the response,
     and reports HTTP errors as urllib's HTTPError so callers keep their handling.
     """
+
+    MAX_IDLE = 4
 
     def __init__(self, base_url: str) -> None:
         parts = urlsplit(base_url)
@@ -38,30 +48,34 @@ class KeptConnection:
             raise ValueError("Unsupported API URL")
         self.scheme, self.host, self.port = parts.scheme, parts.hostname, parts.port
         self.base_path = parts.path.rstrip("/")
-        self._local = threading.local()
+        self._idle: list[http.client.HTTPConnection] = []
+        self._lock = threading.Lock()
         self._context = ssl.create_default_context()
 
-    def _connection(self, fresh: bool) -> http.client.HTTPConnection:
-        connection: http.client.HTTPConnection | None = getattr(self._local, "connection", None)
-        if connection is not None and not fresh:
-            return connection
-        if connection is not None:
-            connection.close()
+    def _take(self, fresh: bool) -> tuple[http.client.HTTPConnection, bool]:
+        with self._lock:
+            if self._idle and not fresh:
+                return self._idle.pop(), True
         connection = (
             http.client.HTTPSConnection(self.host, self.port, context=self._context)
             if self.scheme == "https"
             else http.client.HTTPConnection(self.host, self.port)
         )
-        self._local.connection = connection
-        return connection
+        return connection, False
+
+    def _give_back(self, connection: http.client.HTTPConnection) -> None:
+        with self._lock:
+            if len(self._idle) < self.MAX_IDLE:
+                self._idle.append(connection)
+                return
+        connection.close()
 
     def post(
         self, path: str, body: bytes, headers: dict[str, str], *, timeout: float, limit: int
     ) -> bytes:
         url = f"{self.scheme}://{self.host}{self.base_path}{path}"
         for attempt in range(2):
-            reused = getattr(self._local, "connection", None) is not None and attempt == 0
-            connection = self._connection(fresh=attempt > 0)
+            connection, reused = self._take(fresh=attempt > 0)
             connection.timeout = timeout
             if connection.sock is not None:
                 connection.sock.settimeout(timeout)
@@ -71,17 +85,16 @@ class KeptConnection:
                 raw = response.read(limit + 1)
                 if response.will_close:
                     connection.close()
-                    self._local.connection = None
+                else:
+                    self._give_back(connection)
             except (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError):
                 # Only a connection kept from an earlier request may have been closed
                 # by the server meanwhile; retry that case once on a new connection.
-                self._local.connection = None
                 connection.close()
                 if reused:
                     continue
                 raise
             except BaseException:
-                self._local.connection = None
                 connection.close()
                 raise
             if response.status >= 300:
@@ -428,11 +441,19 @@ class AgentService:
                 else:
                     result["panel"] = panel
                 return result
-            if (
-                not context.matches_decision(current_context())
-                or time.monotonic_ns() - context.segments[-1].capture_end_ns > 5_000_000_000
+            latest = current_context()
+            mismatch = context.decision_mismatch_reason(latest)
+            if mismatch is None and (
+                time.monotonic_ns() - context.segments[-1].capture_end_ns > 5_000_000_000
             ):
-                raise ServiceError("Suggestion expired; waiting for fresh speech.")
+                mismatch = "older_than_5s"
+            if mismatch is not None:
+                logger.warning(
+                    "presentation_speech event=decision_expired reason=%s tool=%s",
+                    mismatch,
+                    target["tool"],
+                )
+                raise ServiceError(DECISION_EXPIRED)
             return result
         except HTTPError as exc:
             status = exc.code
