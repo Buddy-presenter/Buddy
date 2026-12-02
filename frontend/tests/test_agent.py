@@ -1327,3 +1327,73 @@ def test_an_answer_asked_before_an_instant_highlight_cannot_add_another_action(q
     finally:
         gate.set()
         loop.wait_for_shutdown()
+
+
+def test_zoom_and_highlight_commands_are_handled_like_slide_navigation():
+    """#286: the command opens the sentence (after small lead-ins) and the rest must be a safe
+    continuation; questions, negations and corrections are left to Jev."""
+    from buddy_desktop.navigation import region_intent, reset_intent
+
+    assert region_intent("okay so highlight the cat and here you can see why") == (
+        "highlight_region",
+        frozenset({"cat"}),
+    )
+    assert region_intent("zoom into the table because people ask") == (
+        "zoom_region",
+        frozenset({"table"}),
+    )
+    assert region_intent("take a closer look at the revenue chart") == (
+        "zoom_region",
+        frozenset({"revenue", "chart"}),
+    )
+    for text in (
+        "can you zoom into the table?",
+        "highlight the total, actually no",
+        "zoom into the table or the chart",
+        "we grew a lot so highlight the espresso price",
+    ):
+        assert region_intent(text) is None, text
+    assert reset_intent("okay so zoom out and now the costs")
+    for text in ("don't zoom out", "if we zoom out", "zoom out, actually no"):
+        assert not reset_intent(text), text
+
+
+def test_the_spoken_item_is_found_quickly_and_only_when_clear():
+    from buddy_desktop.navigation import resolve_item
+
+    items = [
+        ("The Cat icon: a 3D orange cat face", ""),
+        ("The Dog icon: a brown dog face", ""),
+        ("Espresso row: $2.50 per cup", "Espresso $2.50 30"),
+        ("Cappuccino row: $3.75 per cup", "Cappuccino $3.75 20"),
+        ("Operator set accuracy of 88% correct", "427 operator cases: 88% correct"),
+    ]
+    assert resolve_item(frozenset({"cat"}), items) == (0, "matched")
+    assert resolve_item(frozenset({"cappucino"}), items) == (3, "matched")  # A slip.
+    spoken = "highlight the eighty eight percent"
+    assert resolve_item(frozenset({"eighty", "eight"}), items, spoken) == (4, "matched")
+    assert resolve_item(frozenset({"icon"}), items) == (None, "ambiguous")
+    assert resolve_item(frozenset({"budget"}), items) == (None, "no_matching_words")
+
+
+def test_an_instant_command_runs_once_per_sentence(qtbot):
+    """'Zoom out' stays in the growing sentence; the instant path must not repeat it."""
+    service = _actionable_service([("no_action", 0.9)])
+
+    def local(_session, context):
+        if "zoom out" in context.decision_segments[-1].text:
+            return {"target": {"tool": "reset_view", "slide_id": "s1"}, "decision_id": "local"}
+        return None
+
+    loop, session, final, acted = _loop(service, local_navigation=local)
+    try:
+        _speak(
+            qtbot,
+            loop,
+            session,
+            final,
+            ["okay zoom out", "okay zoom out and now", "okay zoom out and now the costs"],
+        )
+        assert [value["target"]["tool"] for value in acted] == ["reset_view"]
+    finally:
+        loop.wait_for_shutdown()

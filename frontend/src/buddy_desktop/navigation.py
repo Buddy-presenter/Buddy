@@ -224,24 +224,30 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
     return None
 
 
-# Spoken lead-ins before a command ("okay so highlight the total", "and now zoom into the
-# table"). Without them the instant path missed most natural commands and left them to the
-# slower contextual decision.
-_LEAD_IN = (
-    r"(?:(?:okay|ok|so|and|now|alright|right|well|then|um|uh|yeah|yes|good|great|"
-    r"perfect|also) )*"
+# Zoom, highlight and zoom-out commands are handled like slide navigation (#286): the command
+# opens the sentence (after small lead-ins such as "okay so"), and what follows must be a safe
+# continuation ("...and here you can see", "...because"), never "if", "not", "or",
+# "actually"... Questions and quotes defer to the contextual decision. Each action has its
+# own words; the words between the verb and the continuation name the item.
+_COMMAND_LEAD = (
+    r"^(?:(?:ok|okay|alright|right|so|and|now|then|um|uh|yeah|well) )*(?:please )?"
+    r"(?:let us |can you |could you |can we |could we |now )?"
 )
 _REGION_COMMANDS = (
     (
         "zoom_region",
-        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
-        r"(?:zoom (?:in )?(?:into|in on|on|onto|to)|zoom in|focus on|enlarge|magnify)\b ?",
+        _COMMAND_LEAD
+        + r"(?:zoom (?:back )?(?:in )?(?:into|in on|on|onto|to)|zoom in|focus on|enlarge"
+        r"|magnify|blow up|take a closer look at|look closer at)\b ?",
     ),
     (
         "highlight_region",
-        rf"^{_LEAD_IN}(?:please )?(?:let us |can you |could you |can we |could we |now )?"
-        r"(?:highlight|emphasize|emphasise)\b ?",
+        _COMMAND_LEAD + r"(?:highlight|emphasize|emphasise|mark|point out|underline)\b ?",
     ),
+)
+# Words that end the item's name and start the rest of the sentence.
+_ITEM_END = frozenset(
+    ["and", "as", "because", "since", "so", "then", "where", "which", "while", "please", "now"]
 )
 _HEDGES = frozenset(
     [
@@ -312,10 +318,10 @@ _FILLER = frozenset(
 
 
 def region_intent(text: str) -> tuple[str, frozenset[str]] | None:
-    """An explicit zoom/highlight command and the words naming its object, or None.
+    """A zoom/highlight command opening the sentence and the words naming its object.
 
-    Like navigation, only clear imperatives qualify; questions, negations and hedged
-    phrases defer to the server's contextual decision.
+    Like slide navigation (#286): what follows the item's name must be a safe continuation;
+    questions, negations, hedges and corrections defer to the server's contextual decision.
     """
     normalized = unicodedata.normalize("NFKC", text).casefold().strip()
     if any(char in normalized for char in '?？"“”«»'):
@@ -326,11 +332,11 @@ def region_intent(text: str) -> tuple[str, frozenset[str]] | None:
         if not match:
             continue
         rest = phrase[match.end() :].split()
-        if _HEDGES.intersection(rest) or any(
-            rest[i : i + 2] == ["do", "not"] for i in range(len(rest) - 1)
-        ):
+        end = next((i for i, word in enumerate(rest) if word in _ITEM_END), len(rest))
+        named, tail = rest[:end], rest[end:]
+        if _HEDGES.intersection(named) or not _safe_continuation(tail):
             return None
-        return tool, frozenset(word_stem(w) for w in rest if w not in _FILLER)
+        return tool, frozenset(word_stem(w) for w in named if w not in _FILLER)
     return None
 
 
@@ -345,16 +351,12 @@ def action_words(*texts: str) -> frozenset[str]:
     return frozenset(word_stem(w) for text in texts for w in _tokens(text) if w not in _FILLER)
 
 
-_RESET_COMMANDS = (
-    r"^(?:please )?(?:let us |can you |could you |now )?"
-    r"(?:remove|clear|hide|undo|turn off|get rid of) (?:the |that |this )?"
-    r"(?:highlight|highlighting|zoom|focus)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?(?:unhighlight|zoom out|unzoom)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?(?:go )?back to the "
-    r"(?:full|whole|entire) (?:slide|page|view)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?show (?:me |us )?the "
-    r"(?:full|whole|entire) (?:slide|page)\b",
-    r"^(?:please )?(?:let us |can you |could you |now )?reset (?:the )?(?:view|zoom|slide)\b",
+_RESET_COMMAND = _COMMAND_LEAD + (
+    r"(?:(?:remove|clear|hide|undo|turn off|get rid of) (?:the |that |this )?"
+    r"(?:highlight|highlighting|zoom|focus)|unhighlight|zoom (?:back )?out|unzoom"
+    r"|(?:go )?back to the (?:full|whole|entire) (?:slide|page|view)"
+    r"|show (?:me |us )?the (?:full|whole|entire) (?:slide|page)"
+    r"|reset (?:the )?(?:view|zoom|slide))\b"
 )
 # Spoken units and their usual on-slide abbreviations ("48 million" vs "$48M").
 _UNITS = {
@@ -370,20 +372,15 @@ _UNITS = {
 
 
 def reset_intent(text: str) -> bool:
-    """A clear request to show the whole slide again ("remove the highlight", "zoom out")."""
+    """A request to show the whole slide again ("remove the highlight", "zoom out"), handled
+    like slide navigation (#286): the command opens the sentence and the rest is a safe
+    continuation."""
     normalized = unicodedata.normalize("NFKC", text).casefold().strip()
     if any(char in normalized for char in '?？"“”«»'):
         return False
     phrase = " ".join(_tokens(normalized))
-    for pattern in _RESET_COMMANDS:
-        match = re.match(pattern, phrase)
-        if match:
-            rest = phrase[match.end() :].split()
-            return not (
-                _HEDGES.intersection(rest)
-                or any(rest[i : i + 2] == ["do", "not"] for i in range(len(rest) - 1))
-            )
-    return False
+    match = re.match(_RESET_COMMAND, phrase)
+    return match is not None and _safe_continuation(phrase[match.end() :].split())
 
 
 def spoken_figures(text: str) -> tuple[tuple[str, str | None], ...]:
@@ -425,3 +422,73 @@ def _figure_tokens(value: str) -> list[str]:
     """Words and whole numbers, keeping "48.5" and "1,200" as one token."""
     normalized = unicodedata.normalize("NFKC", value).casefold()
     return re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+", normalized)
+
+
+_TENS = {
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+
+
+def spoken_numbers(words: list[str]) -> frozenset[str]:
+    """Numbers said as words, as digits: "eighty eight" -> "88", "fourteen" -> "14"."""
+    found: set[str] = set()
+    for index, word in enumerate(words):
+        if word in _TENS:
+            nxt = words[index + 1] if index + 1 < len(words) else ""
+            unit = _CARDINALS.get(nxt)
+            found.add(str(_TENS[word] + (unit if unit is not None and 1 <= unit <= 9 else 0)))
+        elif word in _CARDINALS and _CARDINALS[word] >= 10:
+            found.add(str(_CARDINALS[word]))
+    return frozenset(found)
+
+
+def resolve_item(
+    named: frozenset[str],
+    items: list[tuple[str, str]],
+    spoken_text: str = "",
+) -> tuple[int | None, str]:
+    """Which saved item the spoken words name, or None with a reason (#286).
+
+    Each item is (purpose, text it shows). A spoken word scores 1 / how many items contain it
+    (2x for numbers, including numbers said as words), and a close match for a
+    speech-to-text slip scores 0.8 of that. Only a clear winner is returned; anything else
+    defers to the contextual decision.
+    """
+    import difflib
+
+    if not items:
+        return None, "no_saved_action"
+    vocab = [action_words(purpose, shown) for purpose, shown in items]
+    spoken = set(named) | spoken_numbers(_tokens(spoken_text))
+    everything = sorted(set().union(*vocab))
+
+    def holders(word: str) -> list[int]:
+        exact = [i for i, words in enumerate(vocab) if word in words]
+        if exact or len(word) < 4 or word[:1].isdigit():
+            return exact
+        close = set(difflib.get_close_matches(word, everything, n=3, cutoff=0.85))
+        return [i for i, words in enumerate(vocab) if close & words]
+
+    scores = [0.0] * len(items)
+    for word in spoken:
+        found = holders(word)
+        if not found:
+            continue
+        exact = all(word in vocab[i] for i in found)
+        value = (2.0 if word[:1].isdigit() else 1.0) / len(found) * (1.0 if exact else 0.8)
+        for i in found:
+            scores[i] += value
+    ranked = sorted(range(len(items)), key=lambda i: scores[i], reverse=True)
+    best = ranked[0]
+    if scores[best] == 0:
+        return None, "no_matching_words"
+    if len(ranked) > 1 and scores[best] - scores[ranked[1]] < 1e-6:
+        return None, "ambiguous"
+    return best, "matched"

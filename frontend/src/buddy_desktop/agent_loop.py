@@ -56,7 +56,8 @@ class _Sentence:
     acted_on: str | None = None
     moves: int = 0
     actions: int = 0
-    local_moved: bool = False
+    # Kinds of instant on-device commands already run for this sentence ("move", a tool).
+    local_done: set[str] = field(default_factory=set)
     follow_ups: int = 0
 
 
@@ -328,13 +329,15 @@ class AgentLoop(QObject):
         )
         local = local_navigation(session, context) if local_navigation else None
         sentence = self._sentence(context, session)
-        if local is not None and _tool(local) in SLIDE_MOVES:
-            if sentence.local_moved:
-                # This sentence's command was already matched here; its later words repeat it,
-                # and Jev, told about the move, decides anything further.
+        if local is not None:
+            kind = "move" if _tool(local) in SLIDE_MOVES else _tool(local)
+            if kind in sentence.local_done:
+                # This sentence's command was already matched here; its later words repeat it
+                # ("zoom out" stays in the growing sentence), and Jev, told what was done,
+                # decides anything further.
                 local = None
             else:
-                sentence.local_moved = True
+                sentence.local_done.add(str(kind))
                 self._record(sentence, local, context)
         if local is not None:
             self._generation += 1

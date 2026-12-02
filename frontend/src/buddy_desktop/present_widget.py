@@ -58,10 +58,10 @@ from buddy_desktop.library_service import (
 )
 from buddy_desktop.microphone import MicrophoneController
 from buddy_desktop.navigation import (
-    action_words,
     navigation_intent,
     region_intent,
     reset_intent,
+    resolve_item,
     shows_figure,
     spoken_figures,
 )
@@ -1133,6 +1133,8 @@ class PresentWidget(Page):
             unresolved("saved_actions_not_loaded")
             return None
         slide = next((s for s in analysis.slides if s.slide_id == slide_id), None)
+        # The verb decides the action (#286): "zoom" zooms and "highlight" highlights. With no
+        # saved action of that type here, the contextual decision handles the request.
         actions = [
             a
             for a in (slide.actions if slide is not None else ())
@@ -1142,32 +1144,23 @@ class PresentWidget(Page):
             unresolved("no_verified_action_of_type")
             return None
         if not named:
+            # "Zoom in" alone: only one saved action of that type can be meant.
             if len(actions) != 1:
                 unresolved("ambiguous", len(actions))
                 return None
             chosen = actions[0]
         else:
-            # A word shared by every action cannot tell them apart; a word only one action
-            # shows (especially a number) decides. Weight each spoken word by 1/how many
-            # actions contain it, doubled for numbers (#241).
-            words = [action_words(a.purpose, getattr(a, "shown_text", None) or "") for a in actions]
-
-            def weight(word: str) -> float:
-                holders = sum(word in w for w in words)
-                return (2.0 if word[:1].isdigit() else 1.0) / holders if holders else 0.0
-
-            scored = sorted(
-                ((sum(weight(word) for word in named & w), index) for index, w in enumerate(words)),
-                reverse=True,
+            # Fast item matching (#286): spoken words, numbers said as words and close
+            # matches for speech-to-text slips. Only a clear winner acts here.
+            index, reason = resolve_item(
+                named,
+                [(a.purpose, getattr(a, "shown_text", None) or "") for a in actions],
+                text,
             )
-            best, runner_up = scored[0][0], scored[1][0] if len(scored) > 1 else 0.0
-            if best == 0:
-                unresolved("no_matching_words", len(actions))
+            if index is None:
+                unresolved(reason, len(actions))
                 return None
-            if best - runner_up < 1e-6:
-                unresolved("ambiguous", len(actions))
-                return None
-            chosen = actions[scored[0][1]]
+            chosen = actions[index]
         x, y, width, height = chosen.region
         return self._local_command(
             session,
@@ -1532,6 +1525,21 @@ class PresentWidget(Page):
                 (completed_ns - timing.get("execution_started_ns", completed_ns)) // 1_000_000,
             ),
         )
+        # How long until the GUI thread is free to draw the change, with or without Buddy Mini
+        # (#284: the instant path felt slower with Mini open).
+        mini = self.mini_active
+
+        def drawn() -> None:
+            logger.info(
+                "presentation_latency event=action_drawn decision_id=%s tool=%s mini=%s "
+                "capture_to_drawn_ms=%d",
+                prediction.decision_id,
+                prediction.target.tool,
+                mini,
+                max(0, (time.monotonic_ns() - capture_end_ns) // 1_000_000),
+            )
+
+        QTimer.singleShot(0, self, drawn)
 
     def _log_player_state(
         self, decision_id: str, outcome: str, reason: str, target_slide: str | None
