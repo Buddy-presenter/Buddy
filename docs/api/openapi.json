@@ -9038,6 +9038,19 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "acted_on_text": {
+                    "anyOf": [
+                      {
+                        "maxLength": 4096,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Acted On Text"
+                  },
                   "active_slide_id": {
                     "anyOf": [
                       {
@@ -9070,6 +9083,17 @@
                       }
                     ],
                     "title": "Decision Model"
+                  },
+                  "done_this_sentence": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "title": "Done This Sentence",
+                    "type": "array"
                   },
                   "expected_state_version": {
                     "minimum": 0,
@@ -9107,6 +9131,11 @@
                     "minLength": 1,
                     "title": "Latest Utterance",
                     "type": "string"
+                  },
+                  "operator": {
+                    "default": false,
+                    "title": "Operator",
+                    "type": "boolean"
                   },
                   "protocol": {
                     "const": "presentation-agent.v1",
@@ -9161,6 +9190,19 @@
                     "format": "date-time",
                     "title": "Sent At",
                     "type": "string"
+                  },
+                  "sentence_start_slide_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Sentence Start Slide Id"
                   },
                   "sequence": {
                     "minimum": 1,

@@ -1,0 +1,335 @@
+{
+ "big": {
+  "old": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 156,
+    "commands_correct_pct": 94.5,
+    "wrong_on_should_not_act": 14,
+    "wrong_item_on_should_act": 1,
+    "timing_median_s": 5.09,
+    "timing_p90_s": 5.5,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 6,
+    "metered_per_run": {
+     "jev_calls": 1128,
+     "calls_per_sentence": 4.1,
+     "tokens_per_call": 1253,
+     "cost_per_presenting_hour_usd": 0.081
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 155,
+    "commands_correct_pct": 93.9,
+    "wrong_on_should_not_act": 9,
+    "wrong_item_on_should_act": 2,
+    "timing_median_s": 5.08,
+    "timing_p90_s": 5.5,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 6,
+    "metered_per_run": {
+     "jev_calls": 1142,
+     "calls_per_sentence": 4.1,
+     "tokens_per_call": 1254,
+     "cost_per_presenting_hour_usd": 0.082
+    }
+   }
+  },
+  "pr": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 135,
+    "commands_correct_pct": 81.8,
+    "wrong_on_should_not_act": 33,
+    "wrong_item_on_should_act": 25,
+    "timing_median_s": -1.19,
+    "timing_p90_s": 0.24,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 136,
+    "commands_correct_pct": 82.4,
+    "wrong_on_should_not_act": 34,
+    "wrong_item_on_should_act": 25,
+    "timing_median_s": -1.045,
+    "timing_p90_s": 0.25,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 9,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   }
+  },
+  "pr_guards": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 139,
+    "commands_correct_pct": 84.2,
+    "wrong_on_should_not_act": 27,
+    "wrong_item_on_should_act": 24,
+    "timing_median_s": -1.03,
+    "timing_p90_s": 0.28,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 9,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 134,
+    "commands_correct_pct": 81.2,
+    "wrong_on_should_not_act": 28,
+    "wrong_item_on_should_act": 29,
+    "timing_median_s": -1.1400000000000001,
+    "timing_p90_s": 0.23,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 10,
+    "metered_per_run": {
+     "jev_calls": 2659,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   }
+  },
+  "pr_confirm": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 155,
+    "commands_correct_pct": 93.9,
+    "wrong_on_should_not_act": 21,
+    "wrong_item_on_should_act": 4,
+    "timing_median_s": -0.16,
+    "timing_p90_s": 1.41,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 156,
+    "commands_correct_pct": 94.5,
+    "wrong_on_should_not_act": 21,
+    "wrong_item_on_should_act": 3,
+    "timing_median_s": -0.15000000000000002,
+    "timing_p90_s": 1.39,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   }
+  },
+  "pr_confirm_guards": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 157,
+    "commands_correct_pct": 95.2,
+    "wrong_on_should_not_act": 15,
+    "wrong_item_on_should_act": 4,
+    "timing_median_s": 0.2,
+    "timing_p90_s": 1.44,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2661,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 154,
+    "commands_correct_pct": 93.3,
+    "wrong_on_should_not_act": 17,
+    "wrong_item_on_should_act": 4,
+    "timing_median_s": -0.16,
+    "timing_p90_s": 1.44,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   }
+  },
+  "pr_fastconfirm_guards": {
+   "run1": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 154,
+    "commands_correct_pct": 93.3,
+    "wrong_on_should_not_act": 17,
+    "wrong_item_on_should_act": 6,
+    "timing_median_s": -0.59,
+    "timing_p90_s": 0.61,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   },
+   "run2": {
+    "sentences": 276,
+    "should_act": 165,
+    "should_not_act": 111,
+    "commands_correct": 153,
+    "commands_correct_pct": 92.7,
+    "wrong_on_should_not_act": 18,
+    "wrong_item_on_should_act": 5,
+    "timing_median_s": -0.58,
+    "timing_p90_s": 0.34,
+    "ambiguous_should_not_act": 15,
+    "acted_on_ambiguous": 8,
+    "metered_per_run": {
+     "jev_calls": 2660,
+     "calls_per_sentence": 9.6,
+     "tokens_per_call": 1202,
+     "cost_per_presenting_hour_usd": 0.183
+    }
+   }
+  }
+ },
+ "live": {
+  "old": {
+   "sentences": 80,
+   "should_act": 40,
+   "should_not_act": 40,
+   "commands_correct": 32,
+   "commands_correct_pct": 80.0,
+   "wrong_on_should_not_act": 9,
+   "wrong_item_on_should_act": 4,
+   "timing_median_s": 2.36,
+   "timing_p90_s": 5.55,
+   "ambiguous_should_not_act": 0,
+   "acted_on_ambiguous": 0,
+   "metered_per_run": {
+    "jev_calls": 341,
+    "calls_per_sentence": 4.3,
+    "input_tokens_per_call": 1194
+   }
+  },
+  "two_words": {
+   "sentences": 80,
+   "should_act": 40,
+   "should_not_act": 40,
+   "commands_correct": 32,
+   "commands_correct_pct": 80.0,
+   "wrong_on_should_not_act": 12,
+   "wrong_item_on_should_act": 6,
+   "timing_median_s": -0.96,
+   "timing_p90_s": -0.06,
+   "ambiguous_should_not_act": 0,
+   "acted_on_ambiguous": 0,
+   "metered_per_run": {
+    "jev_calls": 762,
+    "calls_per_sentence": 9.5,
+    "input_tokens_per_call": 1200
+   }
+  },
+  "two_words_confirm": {
+   "sentences": 80,
+   "should_act": 40,
+   "should_not_act": 40,
+   "commands_correct": 37,
+   "commands_correct_pct": 92.5,
+   "wrong_on_should_not_act": 8,
+   "wrong_item_on_should_act": 1,
+   "timing_median_s": -0.19,
+   "timing_p90_s": 1.03,
+   "ambiguous_should_not_act": 0,
+   "acted_on_ambiguous": 0,
+   "metered_per_run": {
+    "jev_calls": 761,
+    "calls_per_sentence": 9.5,
+    "input_tokens_per_call": 1200
+   }
+  }
+ },
+ "live_modes_without_rows": [
+  "every_word"
+ ],
+ "simulation_published_summary_only": {
+  "old": {
+   "utterances": 20,
+   "command_checked_before_sentence_end": 0,
+   "median_delay_s": null,
+   "max_delay_s": null,
+   "checks_per_utterance": 3
+  },
+  "new": {
+   "utterances": 20,
+   "command_checked_before_sentence_end": 20,
+   "median_delay_s": 0.0,
+   "max_delay_s": 0.42,
+   "checks_per_utterance": 13.9
+  }
+ },
+ "simulation_rerun": {
+  "old": {
+   "utterances": 20,
+   "command_checked_before_sentence_end": 0,
+   "median_delay_s": null,
+   "max_delay_s": null,
+   "checks_per_utterance": 3
+  },
+  "new": {
+   "utterances": 20,
+   "command_checked_before_sentence_end": 20,
+   "median_delay_s": 0.015,
+   "max_delay_s": 0.42,
+   "checks_per_utterance": 13.9
+  }
+ }
+}

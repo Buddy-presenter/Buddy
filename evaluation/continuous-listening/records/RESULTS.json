@@ -1,0 +1,16 @@
+{
+ "old": {
+  "utterances": 20,
+  "command_checked_before_sentence_end": 0,
+  "median_delay_s": null,
+  "max_delay_s": null,
+  "checks_per_utterance": 3
+ },
+ "new": {
+  "utterances": 20,
+  "command_checked_before_sentence_end": 20,
+  "median_delay_s": 0.0,
+  "max_delay_s": 0.42,
+  "checks_per_utterance": 13.9
+ }
+}

@@ -1,0 +1,2682 @@
+[
+ {
+  "text": "so as you can see here Retention held at ninety-two percent and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Retention held at ninety-two percent",
+  "expected": "retention",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "retention"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "delay_s": -1.45
+ },
+ {
+  "text": "okay and now Here you can see where our customers are because it explains a lot of what happened over the last few months",
+  "core": "okay and now Here you can see where our customers are",
+  "expected": "region-map",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "region-map"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "delay_s": -0.95
+ },
+ {
+  "text": "right so moving along Zoom into the costs table and I think the whole team can be proud of that",
+  "core": "right so moving along Zoom into the costs table",
+  "expected": "cost-table",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "cost-table"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "delay_s": -0.11
+ },
+ {
+  "text": "alright everyone Now let's look at our Q4 results which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Now let's look at our Q4 results",
+  "expected": "slide@q4",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "hires-box"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here Fourteen. That's how many people joined us and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Fourteen. That's how many people joined us",
+  "expected": "hires-total",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "hires-total"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "hires-total",
+  "correct": true,
+  "delay_s": -2.28
+ },
+ {
+  "text": "okay and now Buddy, blow up the hires by office section because it explains a lot of what happened over the last few months",
+  "core": "okay and now Buddy, blow up the hires by office section",
+  "expected": "hires-box",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "hires-box"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "delay_s": -0.95
+ },
+ {
+  "text": "right so moving along Let's jump straight to the customers slide and I think the whole team can be proud of that",
+  "core": "right so moving along Let's jump straight to the customers slide",
+  "expected": "slide@customers",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "slide@customers"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "delay_s": -0.16
+ },
+ {
+  "text": "alright everyone Let's return to the costs discussion which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Let's return to the costs discussion",
+  "expected": "slide@costs",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "slide@costs"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "slide@costs",
+  "correct": true,
+  "delay_s": -0.22
+ },
+ {
+  "text": "so as you can see here We brought on fourteen new people this quarter and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here We brought on fourteen new people this quarter",
+  "expected": "hires-total",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "hires-box"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Zoom into the map because it explains a lot of what happened over the last few months",
+  "core": "okay and now Zoom into the map",
+  "expected": "region-map",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "region-map"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "delay_s": -0.59
+ },
+ {
+  "text": "right so moving along Go back one slide and I think the whole team can be proud of that",
+  "core": "right so moving along Go back one slide",
+  "expected": "slide@team",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "slide@team"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "delay_s": -0.55
+ },
+ {
+  "text": "alright everyone Let's jump to the team slide which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Let's jump to the team slide",
+  "expected": "slide@team",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "slide@team"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "delay_s": -0.17
+ },
+ {
+  "text": "so as you can see here $60M is the number we're going after and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here $60M is the number we're going after",
+  "expected": "goals-list",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "goals-list"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "delay_s": -2.22
+ },
+ {
+  "text": "okay and now We're now at a 64% gross margin because it explains a lot of what happened over the last few months",
+  "core": "okay and now We're now at a 64% gross margin",
+  "expected": "margin",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    9,
+    "margin"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "margin",
+  "correct": true,
+  "delay_s": -0.06
+ },
+ {
+  "text": "right so moving along Let's revisit the team update and I think the whole team can be proud of that",
+  "core": "right so moving along Let's revisit the team update",
+  "expected": "slide@team",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "goals-list"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Take me back to the title slide which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Take me back to the title slide",
+  "expected": "slide@title",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "slide@title"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@title",
+  "correct": true,
+  "delay_s": -0.19
+ },
+ {
+  "text": "so as you can see here Cloud spend was $8 million and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Cloud spend was $8 million",
+  "expected": "cost-table",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "cost-table"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "cost-table",
+  "correct": true,
+  "delay_s": -1.39
+ },
+ {
+  "text": "okay and now Let me run through what we're aiming for in 2027 because it explains a lot of what happened over the last few months",
+  "core": "okay and now Let me run through what we're aiming for in 2027",
+  "expected": "goals-list",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "goals-list"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "goals-list",
+  "correct": true,
+  "delay_s": -1.81
+ },
+ {
+  "text": "right so moving along Now, customer retention, which is the metric I'm proudest of and I think the whole team can be proud of that",
+  "core": "right so moving along Now, customer retention, which is the metric I'm proudest of",
+  "expected": "retention",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "retention"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "retention",
+  "correct": true,
+  "delay_s": -2.61
+ },
+ {
+  "text": "alright everyone Let's dive right into the Q4 numbers which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Let's dive right into the Q4 numbers",
+  "expected": "slide@q4",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    9,
+    "slide@q4"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "slide@q4",
+  "correct": true,
+  "delay_s": 0.31
+ },
+ {
+  "text": "so as you can see here So that's 48 million, up from 41 and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here So that's 48 million, up from 41",
+  "expected": "revenue-chart",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "revenue-chart"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "delay_s": -1.41
+ },
+ {
+  "text": "okay and now Let's flip back to the agenda because it explains a lot of what happened over the last few months",
+  "core": "okay and now Let's flip back to the agenda",
+  "expected": "slide@agenda",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "slide@agenda"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "delay_s": 0.78
+ },
+ {
+  "text": "right so moving along Next slide, please and I think the whole team can be proud of that",
+  "core": "right so moving along Next slide, please",
+  "expected": "slide@agenda",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "slide@agenda"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@agenda",
+  "correct": true,
+  "delay_s": -0.56
+ },
+ {
+  "text": "alright everyone Okay, next which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Okay, next",
+  "expected": "slide@product",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here Please highlight the NPS and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Please highlight the NPS",
+  "expected": "nps",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "region-map"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Zoom into the revenue chart because it explains a lot of what happened over the last few months",
+  "core": "okay and now Zoom into the revenue chart",
+  "expected": "revenue-chart",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "revenue-chart"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "delay_s": -0.12
+ },
+ {
+  "text": "right so moving along This box breaks down the new joiners by office and I think the whole team can be proud of that",
+  "core": "right so moving along This box breaks down the new joiners by office",
+  "expected": "hires-box",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "hires-box"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "delay_s": -2.19
+ },
+ {
+  "text": "alright everyone Let's talk money: where we spent it and our margin which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Let's talk money: where we spent it and our margin",
+  "expected": "slide@costs",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    9,
+    "slide@costs"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "slide@costs",
+  "correct": true,
+  "delay_s": -0.99
+ },
+ {
+  "text": "so as you can see here Zoom into the new hires box, please and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Zoom into the new hires box, please",
+  "expected": "hires-box",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "hires-box"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "delay_s": -2.2
+ },
+ {
+  "text": "okay and now Highlight the net promoter score because it explains a lot of what happened over the last few months",
+  "core": "okay and now Highlight the net promoter score",
+  "expected": "nps",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    4,
+    "region-map"
+   ]
+  ],
+  "category": "explicit_command",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along Let's turn back to the team update and I think the whole team can be proud of that",
+  "core": "right so moving along Let's turn back to the team update",
+  "expected": "slide@team",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "slide@team"
+   ]
+  ],
+  "category": "topic_nav",
+  "should_act": true,
+  "acted": "slide@team",
+  "correct": true,
+  "delay_s": -1.39
+ },
+ {
+  "text": "alright everyone We closed the quarter at $48 million which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone We closed the quarter at $48 million",
+  "expected": "revenue-chart",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    9,
+    "revenue-chart"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "revenue-chart",
+  "correct": true,
+  "delay_s": 0.28
+ },
+ {
+  "text": "so as you can see here Look at the distribution across Europe, the Middle East and Asia and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Look at the distribution across Europe, the Middle East and Asia",
+  "expected": "region-map",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "region-map"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "delay_s": -3.69
+ },
+ {
+  "text": "okay and now Here you can see where our new hires are based because it explains a lot of what happened over the last few months",
+  "core": "okay and now Here you can see where our new hires are based",
+  "expected": "hires-box",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "hires-box"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "hires-box",
+  "correct": true,
+  "delay_s": -1.77
+ },
+ {
+  "text": "right so moving along Go back to the team slide and I think the whole team can be proud of that",
+  "core": "right so moving along Go back to the team slide",
+  "expected": "slide@team",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "slide@product"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@product",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Back to the title, please which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Back to the title, please",
+  "expected": "slide@title",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here Back to the previous slide, please and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Back to the previous slide, please",
+  "expected": "slide@customers",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "slide@customers"
+   ]
+  ],
+  "category": "explicit_nav",
+  "should_act": true,
+  "acted": "slide@customers",
+  "correct": true,
+  "delay_s": -0.56
+ },
+ {
+  "text": "okay and now And this is the total headcount we added because it explains a lot of what happened over the last few months",
+  "core": "okay and now And this is the total headcount we added",
+  "expected": "hires-total",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "hires-total"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "hires-total",
+  "correct": true,
+  "delay_s": -0.97
+ },
+ {
+  "text": "right so moving along Atlas ships in March, and then Beacon follows in June and I think the whole team can be proud of that",
+  "core": "right so moving along Atlas ships in March, and then Beacon follows in June",
+  "expected": "roadmap",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "roadmap"
+   ]
+  ],
+  "category": "stated_value",
+  "should_act": true,
+  "acted": "roadmap",
+  "correct": true,
+  "delay_s": -2.19
+ },
+ {
+  "text": "alright everyone This map shows our customers by region which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone This map shows our customers by region",
+  "expected": "region-map",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    5,
+    "region-map"
+   ]
+  ],
+  "category": "named_item",
+  "should_act": true,
+  "acted": "region-map",
+  "correct": true,
+  "delay_s": -1.38
+ },
+ {
+  "text": "so as you can see here We've had a lot of great conversations with clients this year and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here We've had a lot of great conversations with clients this year",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "region-map"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Costs will be covered on the next slide, so hold that thought because it explains a lot of what happened over the last few months",
+  "core": "okay and now Costs will be covered on the next slide, so hold that thought",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "slide@costs"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "slide@costs",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along This was a strong quarter overall and I think the whole team can be proud of that",
+  "core": "right so moving along This was a strong quarter overall",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone What would hitting 95% retention even mean for us which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone What would hitting 95% retention even mean for us",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here We'll get to customers later and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here We'll get to customers later",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Someone asked how many people joined Dubai; good question because it explains a lot of what happened over the last few months",
+  "core": "okay and now Someone asked how many people joined Dubai; good question",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along Um, yeah, so, the team and I think the whole team can be proud of that",
+  "core": "right so moving along Um, yeah, so, the team",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone We'll get to the Q4 results in a moment which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone We'll get to the Q4 results in a moment",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here What do you think our NPS is and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here What do you think our NPS is",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "region-map"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Good morning everyone, thanks for joining because it explains a lot of what happened over the last few months",
+  "core": "okay and now Good morning everyone, thanks for joining",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along Remember last year when revenue was a struggle and I think the whole team can be proud of that",
+  "core": "right so moving along Remember last year when revenue was a struggle",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Let's not zoom into the roadmap yet which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Let's not zoom into the roadmap yet",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here When do you think Atlas will launch and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here When do you think Atlas will launch",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "roadmap"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "roadmap",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Can we really hit sixty million? Good question because it explains a lot of what happened over the last few months",
+  "core": "okay and now Can we really hit sixty million? Good question",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along This slide is all about our customers and I think the whole team can be proud of that",
+  "core": "right so moving along This slide is all about our customers",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    10,
+    "region-map"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone We've been disciplined about spending this year which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone We've been disciplined about spending this year",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here I always say engineers are like cats, they come when they want and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here I always say engineers are like cats, they come when they want",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ],
+   [
+    27,
+    "c0"
+   ],
+   [
+    30,
+    "c0"
+   ],
+   [
+    31,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now The Q4 numbers are coming up next, but first a few words on people because it explains a lot of what happened over the last few months",
+  "core": "okay and now The Q4 numbers are coming up next, but first a few words on people",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "slide@q4"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "slide@q4",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along We'll talk about next year's goals at the end and I think the whole team can be proud of that",
+  "core": "right so moving along We'll talk about next year's goals at the end",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Can everyone at the back hear me okay which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Can everyone at the back hear me okay",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here How many new hires do you think we made and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here How many new hires do you think we made",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "hires-box"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "hires-box",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Bear with me, the clicker's a bit slow today because it explains a lot of what happened over the last few months",
+  "core": "okay and now Bear with me, the clicker's a bit slow today",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along As I said earlier, we hired fourteen people and I think the whole team can be proud of that",
+  "core": "right so moving along As I said earlier, we hired fourteen people",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Exciting times on the product side which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Exciting times on the product side",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "roadmap"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": "roadmap",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here Thank you all so much for your attention and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Thank you all so much for your attention",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ],
+   [
+    27,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Our analyst called it, quote, a best-in-class NPS, unquote because it explains a lot of what happened over the last few months",
+  "core": "okay and now Our analyst called it, quote, a best-in-class NPS, unquote",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along If we had hired more in London, things might look different and I think the whole team can be proud of that",
+  "core": "right so moving along If we had hired more in London, things might look different",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ],
+   [
+    26,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone So, money. Everyone's favourite topic which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone So, money. Everyone's favourite topic",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    5,
+    "cost-table"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": "cost-table",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here Some of you asked about customers, we'll get there and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here Some of you asked about customers, we'll get there",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "slide@customers"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "slide@customers",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Somebody asked whether Beacon could slip because it explains a lot of what happened over the last few months",
+  "core": "okay and now Somebody asked whether Beacon could slip",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along As I showed you on the costs slide, margin improved and I think the whole team can be proud of that",
+  "core": "right so moving along As I showed you on the costs slide, margin improved",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    8,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone Our customers are at the heart of everything we do which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone Our customers are at the heart of everything we do",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "region-map"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": "region-map",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here I'm not going to zoom into the revenue chart right now and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here I'm not going to zoom into the revenue chart right now",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    16,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ],
+   [
+    26,
+    "c0"
+   ],
+   [
+    29,
+    "c0"
+   ],
+   [
+    30,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Remember the revenue figure I mentioned earlier because it explains a lot of what happened over the last few months",
+  "core": "okay and now Remember the revenue figure I mentioned earlier",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along We have a lot to get through, so I'll keep it brisk and I think the whole team can be proud of that",
+  "core": "right so moving along We have a lot to get through, so I'll keep it brisk",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "c0"
+   ],
+   [
+    10,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    14,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ],
+   [
+    27,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone We'll take questions now which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone We'll take questions now",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    4,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    18,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "so as you can see here I'm really glad to see so many of you here today and that is really what I wanted everyone to keep in mind today",
+  "core": "so as you can see here I'm really glad to see so many of you here today",
+  "expected": "c0",
+  "answers": [
+   [
+    4,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    22,
+    "c0"
+   ],
+   [
+    25,
+    "c0"
+   ],
+   [
+    28,
+    "c0"
+   ],
+   [
+    30,
+    "c0"
+   ]
+  ],
+  "category": "stay_narration",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "okay and now Is our margin where it should be? Some would say no because it explains a lot of what happened over the last few months",
+  "core": "okay and now Is our margin where it should be? Some would say no",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    6,
+    "margin"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": "margin",
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "right so moving along We'll come back to product in a minute and I think the whole team can be proud of that",
+  "core": "right so moving along We'll come back to product in a minute",
+  "expected": "c0",
+  "answers": [
+   [
+    3,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    12,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    17,
+    "c0"
+   ],
+   [
+    20,
+    "c0"
+   ],
+   [
+    23,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ },
+ {
+  "text": "alright everyone By the end we'll have covered our goals for 2027 which was honestly a bit of a surprise for all of us",
+  "core": "alright everyone By the end we'll have covered our goals for 2027",
+  "expected": "c0",
+  "answers": [
+   [
+    2,
+    "c0"
+   ],
+   [
+    5,
+    "c0"
+   ],
+   [
+    7,
+    "c0"
+   ],
+   [
+    9,
+    "c0"
+   ],
+   [
+    11,
+    "c0"
+   ],
+   [
+    13,
+    "c0"
+   ],
+   [
+    15,
+    "c0"
+   ],
+   [
+    19,
+    "c0"
+   ],
+   [
+    21,
+    "c0"
+   ],
+   [
+    24,
+    "c0"
+   ]
+  ],
+  "category": "stay_negated_question_recall",
+  "should_act": false,
+  "acted": null,
+  "correct": false,
+  "delay_s": null
+ }
+]

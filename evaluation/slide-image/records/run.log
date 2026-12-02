@@ -1,0 +1,14 @@
+vision  full        18/85  p50 200 ms  p95 251 ms
+vision  full+image  84/85  p50 229 ms  p95 292 ms
+vision  thin        15/85  p50 199 ms  p95 240 ms
+vision  thin+image  41/85  p50 241 ms  p95 277 ms
+deck10  full        158/180  p50 197 ms  p95 250 ms
+deck10  full+image  153/180  p50 232 ms  p95 278 ms
+deck10  thin        87/180  p50 197 ms  p95 230 ms
+deck10  thin+image  99/180  p50 232 ms  p95 329 ms
+deck40  full        202/240  p50 208 ms  p95 324 ms
+deck40  full+image  205/240  p50 243 ms  p95 327 ms
+deck40  thin        114/240  p50 203 ms  p95 267 ms
+deck40  thin+image  132/240  p50 238 ms  p95 391 ms
+input tokens per call without image: median 1733
+input tokens per call with image: median 4166

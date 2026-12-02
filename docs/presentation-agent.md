@@ -242,6 +242,7 @@ shortlist plus Jev: 85.0% against 65.7% correct on the same 220 sentences, 76.5%
 on contextual sentences, about 244 ms against 480 ms per decision, and 0 errors in 1,020
 decisions; accuracy held from 40 to 120 slides. See
 [the Jev-only decision guide](jev-direct-current-prototype.md).
+Per-case records: [evaluation/jev-only-at-scale](../evaluation/jev-only-at-scale/README.md).
 
 **Reset and future plans (#257).** While a region is zoomed or highlighted, reset has its own
 option text (zoom back out, remove the highlight, show the whole slide) and Jev's state names
@@ -254,6 +255,8 @@ Measured with the real Jev:
 - reset requests: 16/16 correct (was 1/16);
 - future-plan sentences: 13/14 (was 1/14);
 - the 1,020-sentence set: unchanged at 892, with 7 false actions before and after.
+
+Per-case records: [reset requests](../evaluation/reset-requests/README.md), [future plans](../evaluation/future-plans/README.md).
 
 **The slide on screen (#259).** With live suggestions on, the desktop uploads the current
 slide once per slide change to `PUT /api/v1/sessions/{id}/slide-image?slide_id=...`:
@@ -273,6 +276,8 @@ Measured with the real Jev:
   from 18–20 to 84 of 85 correct.
 - Ordinary sentences were unchanged, with no new false actions.
 - The p50 decision time rose by about 25–35 ms, at about $0.0002 per decision.
+
+Per-case records: [evaluation/slide-image](../evaluation/slide-image/README.md).
 
 If the image is missing (upload failed, another server replica, a new slide not yet rendered),
 Jev decides from text as before. Slide images are sent to TypeSafe in the US, and TypeSafe

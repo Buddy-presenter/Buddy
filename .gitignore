@@ -27,3 +27,5 @@ tests/fixtures/slides/*.pptx
 replay-artifacts/
 policy-artifacts/
 tests/fixtures/replay/private/
+# Slide images rendered by evaluation/slide-image/run.py; regenerate, do not commit.
+evaluation/slide-image/images/

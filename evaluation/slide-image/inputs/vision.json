@@ -1,0 +1,1176 @@
+{
+ "slides": [
+  {
+   "id": "s1",
+   "title": "Education vertical plan for 2027",
+   "domain": "Education vertical",
+   "para": "universities and schools as customers",
+   "aspect": "plan for 2027",
+   "summary": "Education vertical plan for 2027. Revenue 36 million dollars; Satisfaction 94 out of 100; Conversion 42 percent; Costs 8 million dollars; Growth 24 percent.",
+   "actions": [
+    {
+     "id": "s1-a0",
+     "type": "zoom_region",
+     "item": "revenue chart",
+     "label": "Revenue",
+     "value": 36,
+     "unit": "million dollars",
+     "purpose": "Show the Education vertical revenue chart",
+     "text": "Education vertical Revenue: 36 million dollars"
+    },
+    {
+     "id": "s1-a1",
+     "type": "highlight_region",
+     "item": "satisfaction score",
+     "label": "Satisfaction",
+     "value": 94,
+     "unit": "out of 100",
+     "purpose": "Show the Education vertical satisfaction score",
+     "text": "Education vertical Satisfaction: 94 out of 100"
+    },
+    {
+     "id": "s1-a2",
+     "type": "zoom_region",
+     "item": "conversion funnel",
+     "label": "Conversion",
+     "value": 42,
+     "unit": "percent",
+     "purpose": "Show the Education vertical conversion funnel",
+     "text": "Education vertical Conversion: 42 percent"
+    },
+    {
+     "id": "s1-a3",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 8,
+     "unit": "million dollars",
+     "purpose": "Show the Education vertical cost breakdown",
+     "text": "Education vertical Costs: 8 million dollars"
+    },
+    {
+     "id": "s1-a4",
+     "type": "highlight_region",
+     "item": "growth rate",
+     "label": "Growth",
+     "value": 24,
+     "unit": "percent",
+     "purpose": "Show the Education vertical growth rate",
+     "text": "Education vertical Growth: 24 percent"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Asia Pacific sales plan for 2027",
+   "domain": "Asia Pacific sales",
+   "para": "our business in Japan, Singapore and Australia",
+   "aspect": "plan for 2027",
+   "summary": "Asia Pacific sales plan for 2027. Target 48 percent; Regions 42 countries; Headcount 8 people.",
+   "actions": [
+    {
+     "id": "s2-a0",
+     "type": "highlight_region",
+     "item": "target callout",
+     "label": "Target",
+     "value": 48,
+     "unit": "percent",
+     "purpose": "Show the Asia Pacific sales target callout",
+     "text": "Asia Pacific sales Target: 48 percent"
+    },
+    {
+     "id": "s2-a1",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 42,
+     "unit": "countries",
+     "purpose": "Show the Asia Pacific sales regional map",
+     "text": "Asia Pacific sales Regions: 42 countries"
+    },
+    {
+     "id": "s2-a2",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 8,
+     "unit": "people",
+     "purpose": "Show the Asia Pacific sales headcount table",
+     "text": "Asia Pacific sales Headcount: 8 people"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Office expansion results",
+   "domain": "Office expansion",
+   "para": "the new buildings we are opening",
+   "aspect": "results",
+   "summary": "Office expansion results. Regions 2 countries; Satisfaction 42 out of 100; Headcount 42 people; Target 55 percent; Conversion 55 percent.",
+   "actions": [
+    {
+     "id": "s3-a0",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 2,
+     "unit": "countries",
+     "purpose": "Show the Office expansion regional map",
+     "text": "Office expansion Regions: 2 countries"
+    },
+    {
+     "id": "s3-a1",
+     "type": "highlight_region",
+     "item": "satisfaction score",
+     "label": "Satisfaction",
+     "value": 42,
+     "unit": "out of 100",
+     "purpose": "Show the Office expansion satisfaction score",
+     "text": "Office expansion Satisfaction: 42 out of 100"
+    },
+    {
+     "id": "s3-a2",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 42,
+     "unit": "people",
+     "purpose": "Show the Office expansion headcount table",
+     "text": "Office expansion Headcount: 42 people"
+    },
+    {
+     "id": "s3-a3",
+     "type": "highlight_region",
+     "item": "target callout",
+     "label": "Target",
+     "value": 55,
+     "unit": "percent",
+     "purpose": "Show the Office expansion target callout",
+     "text": "Office expansion Target: 55 percent"
+    },
+    {
+     "id": "s3-a4",
+     "type": "zoom_region",
+     "item": "conversion funnel",
+     "label": "Conversion",
+     "value": 55,
+     "unit": "percent",
+     "purpose": "Show the Office expansion conversion funnel",
+     "text": "Office expansion Conversion: 55 percent"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "Beacon product plan for 2027",
+   "domain": "Beacon product",
+   "para": "the hardware tracker we are building",
+   "aspect": "plan for 2027",
+   "summary": "Beacon product plan for 2027. Target 63 percent; Costs 7 million dollars; Revenue 42 million dollars; Growth 48 percent.",
+   "actions": [
+    {
+     "id": "s4-a0",
+     "type": "highlight_region",
+     "item": "target callout",
+     "label": "Target",
+     "value": 63,
+     "unit": "percent",
+     "purpose": "Show the Beacon product target callout",
+     "text": "Beacon product Target: 63 percent"
+    },
+    {
+     "id": "s4-a1",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 7,
+     "unit": "million dollars",
+     "purpose": "Show the Beacon product cost breakdown",
+     "text": "Beacon product Costs: 7 million dollars"
+    },
+    {
+     "id": "s4-a2",
+     "type": "zoom_region",
+     "item": "revenue chart",
+     "label": "Revenue",
+     "value": 42,
+     "unit": "million dollars",
+     "purpose": "Show the Beacon product revenue chart",
+     "text": "Beacon product Revenue: 42 million dollars"
+    },
+    {
+     "id": "s4-a3",
+     "type": "highlight_region",
+     "item": "growth rate",
+     "label": "Growth",
+     "value": 48,
+     "unit": "percent",
+     "purpose": "Show the Beacon product growth rate",
+     "text": "Beacon product Growth: 48 percent"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "Training trends",
+   "domain": "Training",
+   "para": "courses and learning for our employees",
+   "aspect": "trends",
+   "summary": "Training trends. Growth 12 percent; Regions 3 countries; Costs 72 million dollars.",
+   "actions": [
+    {
+     "id": "s5-a0",
+     "type": "highlight_region",
+     "item": "growth rate",
+     "label": "Growth",
+     "value": 12,
+     "unit": "percent",
+     "purpose": "Show the Training growth rate",
+     "text": "Training Growth: 12 percent"
+    },
+    {
+     "id": "s5-a1",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 3,
+     "unit": "countries",
+     "purpose": "Show the Training regional map",
+     "text": "Training Regions: 3 countries"
+    },
+    {
+     "id": "s5-a2",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 72,
+     "unit": "million dollars",
+     "purpose": "Show the Training cost breakdown",
+     "text": "Training Costs: 72 million dollars"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "title": "Asia Pacific sales trends",
+   "domain": "Asia Pacific sales",
+   "para": "our business in Japan, Singapore and Australia",
+   "aspect": "trends",
+   "summary": "Asia Pacific sales trends. Growth 27 percent; Regions 2 countries; Revenue 94 million dollars.",
+   "actions": [
+    {
+     "id": "s6-a0",
+     "type": "highlight_region",
+     "item": "growth rate",
+     "label": "Growth",
+     "value": 27,
+     "unit": "percent",
+     "purpose": "Show the Asia Pacific sales growth rate",
+     "text": "Asia Pacific sales Growth: 27 percent"
+    },
+    {
+     "id": "s6-a1",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 2,
+     "unit": "countries",
+     "purpose": "Show the Asia Pacific sales regional map",
+     "text": "Asia Pacific sales Regions: 2 countries"
+    },
+    {
+     "id": "s6-a2",
+     "type": "zoom_region",
+     "item": "revenue chart",
+     "label": "Revenue",
+     "value": 94,
+     "unit": "million dollars",
+     "purpose": "Show the Asia Pacific sales revenue chart",
+     "text": "Asia Pacific sales Revenue: 94 million dollars"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "title": "Hiring results",
+   "domain": "Hiring",
+   "para": "bringing new people on board",
+   "aspect": "results",
+   "summary": "Hiring results. Satisfaction 7 out of 100; Headcount 18 people; Revenue 14 million dollars; Costs 4 million dollars.",
+   "actions": [
+    {
+     "id": "s7-a0",
+     "type": "highlight_region",
+     "item": "satisfaction score",
+     "label": "Satisfaction",
+     "value": 7,
+     "unit": "out of 100",
+     "purpose": "Show the Hiring satisfaction score",
+     "text": "Hiring Satisfaction: 7 out of 100"
+    },
+    {
+     "id": "s7-a1",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 18,
+     "unit": "people",
+     "purpose": "Show the Hiring headcount table",
+     "text": "Hiring Headcount: 18 people"
+    },
+    {
+     "id": "s7-a2",
+     "type": "zoom_region",
+     "item": "revenue chart",
+     "label": "Revenue",
+     "value": 14,
+     "unit": "million dollars",
+     "purpose": "Show the Hiring revenue chart",
+     "text": "Hiring Revenue: 14 million dollars"
+    },
+    {
+     "id": "s7-a3",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 4,
+     "unit": "million dollars",
+     "purpose": "Show the Hiring cost breakdown",
+     "text": "Hiring Costs: 4 million dollars"
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "title": "Education vertical trends",
+   "domain": "Education vertical",
+   "para": "universities and schools as customers",
+   "aspect": "trends",
+   "summary": "Education vertical trends. Headcount 7 people; Target 72 percent; Costs 12 million dollars.",
+   "actions": [
+    {
+     "id": "s8-a0",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 7,
+     "unit": "people",
+     "purpose": "Show the Education vertical headcount table",
+     "text": "Education vertical Headcount: 7 people"
+    },
+    {
+     "id": "s8-a1",
+     "type": "highlight_region",
+     "item": "target callout",
+     "label": "Target",
+     "value": 72,
+     "unit": "percent",
+     "purpose": "Show the Education vertical target callout",
+     "text": "Education vertical Target: 72 percent"
+    },
+    {
+     "id": "s8-a2",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 12,
+     "unit": "million dollars",
+     "purpose": "Show the Education vertical cost breakdown",
+     "text": "Education vertical Costs: 12 million dollars"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "title": "Healthcare vertical results",
+   "domain": "Healthcare vertical",
+   "para": "hospitals and clinics using our product",
+   "aspect": "results",
+   "summary": "Healthcare vertical results. Costs 31 million dollars; Satisfaction 5 out of 100; Conversion 2 percent; Headcount 14 people; Regions 21 countries.",
+   "actions": [
+    {
+     "id": "s9-a0",
+     "type": "zoom_region",
+     "item": "cost breakdown",
+     "label": "Costs",
+     "value": 31,
+     "unit": "million dollars",
+     "purpose": "Show the Healthcare vertical cost breakdown",
+     "text": "Healthcare vertical Costs: 31 million dollars"
+    },
+    {
+     "id": "s9-a1",
+     "type": "highlight_region",
+     "item": "satisfaction score",
+     "label": "Satisfaction",
+     "value": 5,
+     "unit": "out of 100",
+     "purpose": "Show the Healthcare vertical satisfaction score",
+     "text": "Healthcare vertical Satisfaction: 5 out of 100"
+    },
+    {
+     "id": "s9-a2",
+     "type": "zoom_region",
+     "item": "conversion funnel",
+     "label": "Conversion",
+     "value": 2,
+     "unit": "percent",
+     "purpose": "Show the Healthcare vertical conversion funnel",
+     "text": "Healthcare vertical Conversion: 2 percent"
+    },
+    {
+     "id": "s9-a3",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 14,
+     "unit": "people",
+     "purpose": "Show the Healthcare vertical headcount table",
+     "text": "Healthcare vertical Headcount: 14 people"
+    },
+    {
+     "id": "s9-a4",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 21,
+     "unit": "countries",
+     "purpose": "Show the Healthcare vertical regional map",
+     "text": "Healthcare vertical Regions: 21 countries"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Beacon product results",
+   "domain": "Beacon product",
+   "para": "the hardware tracker we are building",
+   "aspect": "results",
+   "summary": "Beacon product results. Regions 5 countries; Target 12 percent; Growth 88 percent; Headcount 36 people.",
+   "actions": [
+    {
+     "id": "s10-a0",
+     "type": "zoom_region",
+     "item": "regional map",
+     "label": "Regions",
+     "value": 5,
+     "unit": "countries",
+     "purpose": "Show the Beacon product regional map",
+     "text": "Beacon product Regions: 5 countries"
+    },
+    {
+     "id": "s10-a1",
+     "type": "highlight_region",
+     "item": "target callout",
+     "label": "Target",
+     "value": 12,
+     "unit": "percent",
+     "purpose": "Show the Beacon product target callout",
+     "text": "Beacon product Target: 12 percent"
+    },
+    {
+     "id": "s10-a2",
+     "type": "highlight_region",
+     "item": "growth rate",
+     "label": "Growth",
+     "value": 88,
+     "unit": "percent",
+     "purpose": "Show the Beacon product growth rate",
+     "text": "Beacon product Growth: 88 percent"
+    },
+    {
+     "id": "s10-a3",
+     "type": "zoom_region",
+     "item": "headcount table",
+     "label": "Headcount",
+     "value": 36,
+     "unit": "people",
+     "purpose": "Show the Beacon product headcount table",
+     "text": "Beacon product Headcount: 36 people"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "current": "s1",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s1-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s1-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s1-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s1-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Zoom into the purple one."
+   ],
+   "expected": "s1-a4",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s1-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s1-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s1-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s1-a1",
+   "category": "vision_value"
+  },
+  {
+   "current": "s1",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s1-a0",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s2-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s2-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s2-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s2-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s2-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s2-a0",
+   "category": "vision_value"
+  },
+  {
+   "current": "s2",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "c0",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s3-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s3-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s3-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s3-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Zoom into the purple one."
+   ],
+   "expected": "s3-a4",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s3-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s3-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s3-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s3-a3",
+   "category": "vision_value"
+  },
+  {
+   "current": "s3",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s3-a4",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s4-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s4-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s4-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s4-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s4-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s4-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s4-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s4-a0",
+   "category": "vision_value"
+  },
+  {
+   "current": "s4",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s4-a2",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s5-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s5-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s5-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s5-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s5-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s5-a2",
+   "category": "vision_value"
+  },
+  {
+   "current": "s5",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s5-a0",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s6-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s6-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s6-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s6-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s6-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s6-a2",
+   "category": "vision_value"
+  },
+  {
+   "current": "s6",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s6-a0",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s7-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s7-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s7-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s7-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s7-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s7-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s7-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s7-a1",
+   "category": "vision_value"
+  },
+  {
+   "current": "s7",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s7-a2",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s8-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s8-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s8-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s8-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s8-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s8-a1",
+   "category": "vision_value"
+  },
+  {
+   "current": "s8",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "c0",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s9-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s9-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s9-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s9-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Zoom into the purple one."
+   ],
+   "expected": "s9-a4",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s9-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s9-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s9-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s9-a0",
+   "category": "vision_value"
+  },
+  {
+   "current": "s9",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s9-a2",
+   "category": "vision_kind"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Zoom into the red one."
+   ],
+   "expected": "s10-a0",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Zoom into the blue one."
+   ],
+   "expected": "s10-a1",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Zoom into the green one."
+   ],
+   "expected": "s10-a2",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Zoom into the orange one."
+   ],
+   "expected": "s10-a3",
+   "category": "vision_colour"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Let's look at the box on the far left."
+   ],
+   "expected": "s10-a0",
+   "category": "vision_position"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Look at the one in the top right corner."
+   ],
+   "expected": "s10-a2",
+   "category": "vision_position"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Now the one at the bottom left."
+   ],
+   "expected": "s10-a3",
+   "category": "vision_position"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Focus on the biggest number on this slide."
+   ],
+   "expected": "s10-a2",
+   "category": "vision_value"
+  },
+  {
+   "current": "s10",
+   "segments": [
+    "Show me the bar chart."
+   ],
+   "expected": "s10-a2",
+   "category": "vision_kind"
+  }
+ ]
+}
