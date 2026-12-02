@@ -58,6 +58,8 @@ The report groups completed actions by PDF/PowerPoint source and reports sample 
 p50, and p95. Failed action outcomes are counted separately and excluded from completed
 action percentiles. It reports proposal/backend percentiles and each backend phase too.
 
+Measured time and Jev cost per successful action, per format, are in [operating cost](operating-cost.md).
+
 ## Continuous listening (#270)
 
 Buddy decides while the presenter is still talking. It does not wait for a pause or a full stop.

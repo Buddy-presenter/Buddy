@@ -1,0 +1,545 @@
+{
+  "price": {
+    "checked": "2026-12-02",
+    "model": "jev-1.14.0",
+    "source": "https://docs.typesafe.ai/models",
+    "usd_per_million_input_tokens": 0.042,
+    "usd_per_million_output_tokens": 0.0
+  },
+  "runs": {
+    "pdf-every-2-words": {
+      "cost_usd": {
+        "per_1000_successful_actions": 0.549,
+        "per_hour_of_speech": 0.4906,
+        "per_successful_action": 0.00054895,
+        "total": 0.02031133
+      },
+      "decisions": {
+        "answers": {
+          "action": 32,
+          "stay": 84,
+          "uncertain": 2
+        },
+        "requests": 118,
+        "server_elapsed": {
+          "p50_ms": 265,
+          "p95_ms": 344,
+          "sample_count": 118
+        }
+      },
+      "format": "pdf",
+      "jev": {
+        "calls": 118,
+        "calls_with_reported_usage": 118,
+        "calls_with_slide_image": 118,
+        "input_tokens": {
+          "estimated_for_calls_without_usage": 0,
+          "mean_per_call": 4098,
+          "p50_per_call": 4086,
+          "p95_per_call": 4158,
+          "total": 483603
+        },
+        "output_tokens_total": 18156,
+        "provider_round_trip": {
+          "p50_ms": 205,
+          "p95_ms": 262,
+          "sample_count": 118
+        }
+      },
+      "jev_calls_per_speech_minute": 47.5,
+      "latency_ms": {
+        "all_completed_actions": {
+          "outcomes": {
+            "completed": 37
+          },
+          "p50_ms": 313,
+          "p95_ms": 672,
+          "sample_count": 37
+        },
+        "by_kind": {
+          "highlight": {
+            "p50_ms": 312,
+            "p95_ms": 313,
+            "sample_count": 8
+          },
+          "navigate": {
+            "p50_ms": 297,
+            "p95_ms": 563,
+            "sample_count": 5
+          },
+          "reset": {
+            "p50_ms": 313,
+            "p95_ms": 750,
+            "sample_count": 16
+          },
+          "zoom": {
+            "p50_ms": 562,
+            "p95_ms": 657,
+            "sample_count": 8
+          }
+        },
+        "by_route": {
+          "local": {
+            "capture_to_visible": {
+              "p50_ms": 312,
+              "p95_ms": 313,
+              "sample_count": 16
+            },
+            "last_word_to_visible": {
+              "p50_ms": 312,
+              "p95_ms": 313,
+              "sample_count": 16
+            }
+          },
+          "server": {
+            "capture_to_visible": {
+              "p50_ms": 563,
+              "p95_ms": 672,
+              "sample_count": 21
+            },
+            "last_word_to_visible": {
+              "p50_ms": 563,
+              "p95_ms": 672,
+              "sample_count": 21
+            }
+          }
+        },
+        "capture_to_visible": {
+          "p50_ms": 313,
+          "p95_ms": 672,
+          "sample_count": 37
+        },
+        "last_word_to_visible": {
+          "p50_ms": 313,
+          "p95_ms": 672,
+          "sample_count": 37
+        }
+      },
+      "lines": {
+        "commands": 39,
+        "corrected_before": 2,
+        "narration": 8,
+        "results": {
+          "correct": 37,
+          "correct_abstention": 8,
+          "missed": 2
+        },
+        "scripted": 47,
+        "spoken": 47
+      },
+      "partial_growth_chars": 10,
+      "per_successful_action": {
+        "decision_requests": 3.19,
+        "jev_calls": 3.19
+      },
+      "speech_seconds": 149.0,
+      "started_utc": "2026-12-01T23:51:00+00:00",
+      "successful_actions": 37,
+      "successful_by_route": {
+        "local": 16,
+        "server": 21
+      }
+    },
+    "pdf-every-6-words": {
+      "cost_usd": {
+        "per_1000_successful_actions": 0.3397,
+        "per_hour_of_speech": 0.3036,
+        "per_successful_action": 0.00033968,
+        "total": 0.012568
+      },
+      "decisions": {
+        "answers": {
+          "action": 21,
+          "stay": 52
+        },
+        "requests": 73,
+        "server_elapsed": {
+          "p50_ms": 297,
+          "p95_ms": 656,
+          "sample_count": 73
+        }
+      },
+      "format": "pdf",
+      "jev": {
+        "calls": 73,
+        "calls_with_reported_usage": 73,
+        "calls_with_slide_image": 73,
+        "input_tokens": {
+          "estimated_for_calls_without_usage": 0,
+          "mean_per_call": 4099,
+          "p50_per_call": 4087,
+          "p95_per_call": 4159,
+          "total": 299238
+        },
+        "output_tokens_total": 11242,
+        "provider_round_trip": {
+          "p50_ms": 214,
+          "p95_ms": 585,
+          "sample_count": 73
+        }
+      },
+      "jev_calls_per_speech_minute": 29.4,
+      "latency_ms": {
+        "all_completed_actions": {
+          "outcomes": {
+            "completed": 37
+          },
+          "p50_ms": 563,
+          "p95_ms": 671,
+          "sample_count": 37
+        },
+        "by_kind": {
+          "highlight": {
+            "p50_ms": 312,
+            "p95_ms": 313,
+            "sample_count": 8
+          },
+          "navigate": {
+            "p50_ms": 578,
+            "p95_ms": 609,
+            "sample_count": 5
+          },
+          "reset": {
+            "p50_ms": 313,
+            "p95_ms": 657,
+            "sample_count": 16
+          },
+          "zoom": {
+            "p50_ms": 609,
+            "p95_ms": 985,
+            "sample_count": 8
+          }
+        },
+        "by_route": {
+          "local": {
+            "capture_to_visible": {
+              "p50_ms": 312,
+              "p95_ms": 313,
+              "sample_count": 16
+            },
+            "last_word_to_visible": {
+              "p50_ms": 312,
+              "p95_ms": 313,
+              "sample_count": 16
+            }
+          },
+          "server": {
+            "capture_to_visible": {
+              "p50_ms": 609,
+              "p95_ms": 671,
+              "sample_count": 21
+            },
+            "last_word_to_visible": {
+              "p50_ms": 609,
+              "p95_ms": 671,
+              "sample_count": 21
+            }
+          }
+        },
+        "capture_to_visible": {
+          "p50_ms": 563,
+          "p95_ms": 671,
+          "sample_count": 37
+        },
+        "last_word_to_visible": {
+          "p50_ms": 563,
+          "p95_ms": 671,
+          "sample_count": 37
+        }
+      },
+      "lines": {
+        "commands": 39,
+        "corrected_before": 2,
+        "narration": 8,
+        "results": {
+          "correct": 37,
+          "correct_abstention": 8,
+          "missed": 2
+        },
+        "scripted": 47,
+        "spoken": 47
+      },
+      "partial_growth_chars": 30,
+      "per_successful_action": {
+        "decision_requests": 1.97,
+        "jev_calls": 1.97
+      },
+      "speech_seconds": 149.0,
+      "started_utc": "2026-12-01T23:56:03+00:00",
+      "successful_actions": 37,
+      "successful_by_route": {
+        "local": 16,
+        "server": 21
+      }
+    },
+    "pptx-every-2-words": {
+      "cost_usd": {
+        "per_1000_successful_actions": 1.7548,
+        "per_hour_of_speech": 0.5439,
+        "per_successful_action": 0.00175483,
+        "total": 0.01930312
+      },
+      "decisions": {
+        "answers": {
+          "action": 32,
+          "stay": 75,
+          "uncertain": 5
+        },
+        "requests": 112,
+        "server_elapsed": {
+          "p50_ms": 250,
+          "p95_ms": 391,
+          "sample_count": 112
+        }
+      },
+      "format": "pptx",
+      "jev": {
+        "calls": 112,
+        "calls_with_reported_usage": 112,
+        "calls_with_slide_image": 112,
+        "input_tokens": {
+          "estimated_for_calls_without_usage": 0,
+          "mean_per_call": 4104,
+          "p50_per_call": 4093,
+          "p95_per_call": 4162,
+          "total": 459598
+        },
+        "output_tokens_total": 17268,
+        "provider_round_trip": {
+          "p50_ms": 216,
+          "p95_ms": 358,
+          "sample_count": 112
+        }
+      },
+      "jev_calls_per_speech_minute": 52.6,
+      "latency_ms": {
+        "all_completed_actions": {
+          "outcomes": {
+            "completed": 11
+          },
+          "p50_ms": 1141,
+          "p95_ms": 3125,
+          "sample_count": 11
+        },
+        "by_kind": {
+          "highlight": {
+            "p50_ms": 1141,
+            "p95_ms": 1312,
+            "sample_count": 4
+          },
+          "navigate": {
+            "p50_ms": 718,
+            "p95_ms": 828,
+            "sample_count": 4
+          },
+          "reset": {
+            "p50_ms": null,
+            "p95_ms": null,
+            "sample_count": 0
+          },
+          "zoom": {
+            "p50_ms": 2125,
+            "p95_ms": 3125,
+            "sample_count": 3
+          }
+        },
+        "by_route": {
+          "local": {
+            "capture_to_visible": {
+              "p50_ms": 1141,
+              "p95_ms": 1312,
+              "sample_count": 4
+            },
+            "last_word_to_visible": {
+              "p50_ms": 1141,
+              "p95_ms": 1312,
+              "sample_count": 4
+            }
+          },
+          "server": {
+            "capture_to_visible": {
+              "p50_ms": 828,
+              "p95_ms": 3125,
+              "sample_count": 7
+            },
+            "last_word_to_visible": {
+              "p50_ms": 828,
+              "p95_ms": 3125,
+              "sample_count": 7
+            }
+          }
+        },
+        "capture_to_visible": {
+          "p50_ms": 1141,
+          "p95_ms": 3125,
+          "sample_count": 11
+        },
+        "last_word_to_visible": {
+          "p50_ms": 1141,
+          "p95_ms": 3125,
+          "sample_count": 11
+        }
+      },
+      "lines": {
+        "commands": 30,
+        "corrected_before": 10,
+        "narration": 8,
+        "results": {
+          "correct": 11,
+          "correct_abstention": 8,
+          "missed": 19,
+          "skipped_no_focus": 9
+        },
+        "scripted": 47,
+        "spoken": 38
+      },
+      "partial_growth_chars": 10,
+      "per_successful_action": {
+        "decision_requests": 10.18,
+        "jev_calls": 10.18
+      },
+      "speech_seconds": 127.8,
+      "started_utc": "2026-12-01T23:46:01+00:00",
+      "successful_actions": 11,
+      "successful_by_route": {
+        "local": 4,
+        "server": 7
+      }
+    },
+    "pptx-every-6-words": {
+      "cost_usd": {
+        "per_1000_successful_actions": 1.0974,
+        "per_hour_of_speech": 0.3402,
+        "per_successful_action": 0.00109743,
+        "total": 0.01207172
+      },
+      "decisions": {
+        "answers": {
+          "action": 24,
+          "stay": 44,
+          "uncertain": 2
+        },
+        "requests": 70,
+        "server_elapsed": {
+          "p50_ms": 266,
+          "p95_ms": 453,
+          "sample_count": 70
+        }
+      },
+      "format": "pptx",
+      "jev": {
+        "calls": 70,
+        "calls_with_reported_usage": 70,
+        "calls_with_slide_image": 70,
+        "input_tokens": {
+          "estimated_for_calls_without_usage": 0,
+          "mean_per_call": 4106,
+          "p50_per_call": 4093,
+          "p95_per_call": 4179,
+          "total": 287422
+        },
+        "output_tokens_total": 10808,
+        "provider_round_trip": {
+          "p50_ms": 223,
+          "p95_ms": 426,
+          "sample_count": 70
+        }
+      },
+      "jev_calls_per_speech_minute": 32.9,
+      "latency_ms": {
+        "all_completed_actions": {
+          "outcomes": {
+            "completed": 11
+          },
+          "p50_ms": 1203,
+          "p95_ms": 2531,
+          "sample_count": 11
+        },
+        "by_kind": {
+          "highlight": {
+            "p50_ms": 1203,
+            "p95_ms": 1453,
+            "sample_count": 4
+          },
+          "navigate": {
+            "p50_ms": 813,
+            "p95_ms": 828,
+            "sample_count": 4
+          },
+          "reset": {
+            "p50_ms": null,
+            "p95_ms": null,
+            "sample_count": 0
+          },
+          "zoom": {
+            "p50_ms": 2484,
+            "p95_ms": 2531,
+            "sample_count": 3
+          }
+        },
+        "by_route": {
+          "local": {
+            "capture_to_visible": {
+              "p50_ms": 1203,
+              "p95_ms": 1453,
+              "sample_count": 4
+            },
+            "last_word_to_visible": {
+              "p50_ms": 1203,
+              "p95_ms": 1453,
+              "sample_count": 4
+            }
+          },
+          "server": {
+            "capture_to_visible": {
+              "p50_ms": 828,
+              "p95_ms": 2531,
+              "sample_count": 7
+            },
+            "last_word_to_visible": {
+              "p50_ms": 828,
+              "p95_ms": 2531,
+              "sample_count": 7
+            }
+          }
+        },
+        "capture_to_visible": {
+          "p50_ms": 1203,
+          "p95_ms": 2531,
+          "sample_count": 11
+        },
+        "last_word_to_visible": {
+          "p50_ms": 1203,
+          "p95_ms": 2531,
+          "sample_count": 11
+        }
+      },
+      "lines": {
+        "commands": 30,
+        "corrected_before": 10,
+        "narration": 8,
+        "results": {
+          "correct": 11,
+          "correct_abstention": 8,
+          "missed": 19,
+          "skipped_no_focus": 9
+        },
+        "scripted": 47,
+        "spoken": 38
+      },
+      "partial_growth_chars": 30,
+      "per_successful_action": {
+        "decision_requests": 6.36,
+        "jev_calls": 6.36
+      },
+      "speech_seconds": 127.8,
+      "started_utc": "2026-12-02T00:04:39+00:00",
+      "successful_actions": 11,
+      "successful_by_route": {
+        "local": 4,
+        "server": 7
+      }
+    }
+  },
+  "schema": "buddy.operating-cost-summary.v1"
+}
