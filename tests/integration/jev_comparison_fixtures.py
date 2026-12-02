@@ -4,6 +4,7 @@ These are evaluation fixtures, not analysis-model output or claimed visual QA re
 Native validation and provider decisions must be collected separately by the harness.
 """
 
+from collections.abc import Collection
 from pathlib import Path
 from uuid import UUID
 
@@ -143,8 +144,18 @@ def sources(folder: Path) -> dict[str, Path]:
     return {"pdf": pdf, "pptx": pptx}
 
 
-def document(extraction: Extraction, deck: UUID, job: UUID, extraction_id: UUID):
-    """Build canonical immutable fixtures against actual extracted slide IDs and dimensions."""
+def document(
+    extraction: Extraction,
+    deck: UUID,
+    job: UUID,
+    extraction_id: UUID,
+    only: Collection[str] | None = None,
+):
+    """Build canonical immutable fixtures against actual extracted slide IDs and dimensions.
+
+    By default slides 1 and 3 carry every card's zoom and highlight. ``only`` instead keeps
+    exactly these saved action IDs, on any slide.
+    """
     native = extraction.source_format == "pptx"
     render_id = ("pptx-" if native else "pdfium-5.14.0-144dpi:") + extraction.source_sha256
     manifest = (
@@ -181,10 +192,12 @@ def document(extraction: Extraction, deck: UUID, job: UUID, extraction_id: UUID)
     slides, grounding = [], []
     for i, (s, (title, cards)) in enumerate(zip(extraction.slides, SLIDES, strict=True)):
         actions = []
-        if i in {0, 2}:
+        if only is not None or i in {0, 2}:
             for index, ((x, y, w, h), text) in enumerate(zip(RECTS, cards, strict=True)):
                 for kind in ("zoom_region", "highlight_region"):
                     identifier = f"s{i}-card{index}-{kind}"
+                    if only is not None and identifier not in only:
+                        continue
                     scale = 1 if native else 2
                     region = Region(x=x * scale, y=y * scale, width=w * scale, height=h * scale)
                     common = dict(

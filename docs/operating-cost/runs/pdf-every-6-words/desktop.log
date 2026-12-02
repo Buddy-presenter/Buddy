@@ -1,0 +1,270 @@
+t_ms=17344 INFO presentation_latency event=pdf_warmup outcome=ready pages=8 elapsed_ms=1312 cache_bytes=66355200
+t_ms=22578 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=17 capture_age_ms=93
+t_ms=22875 WARNING presentation_latency event=proposal_received decision_id=5f95929f-61b1-4e79-b2b9-1b0cb639c884 tool=no_action reason=stay capture_to_submit_ms=93 submit_to_proposal_ms=297 capture_to_proposal_ms=390 server_elapsed_ms=266
+t_ms=22875 WARNING presentation_policy event=proposal_rejected decision_id=5f95929f-61b1-4e79-b2b9-1b0cb639c884 reason=no_action request_age_ms=390 state_version=3
+t_ms=25297 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=47 capture_age_ms=0
+t_ms=25610 WARNING presentation_latency event=proposal_received decision_id=0a8a0e54-5e49-400c-be78-518b793ef160 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=313 capture_to_proposal_ms=313 server_elapsed_ms=313
+t_ms=25610 WARNING presentation_policy event=proposal_rejected decision_id=0a8a0e54-5e49-400c-be78-518b793ef160 reason=no_action request_age_ms=313 state_version=3
+t_ms=26235 WARNING presentation_latency event=proposal_received decision_id=adb0d25f-ddbd-4335-b752-38b4ae0c5b7a tool=no_action reason=stay capture_to_submit_ms=312 submit_to_proposal_ms=235 capture_to_proposal_ms=547 server_elapsed_ms=235
+t_ms=26235 WARNING presentation_policy event=proposal_rejected decision_id=adb0d25f-ddbd-4335-b752-38b4ae0c5b7a reason=no_action request_age_ms=547 state_version=3
+t_ms=30110 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=30344 WARNING presentation_latency event=proposal_received decision_id=fb85d681-e8ec-4cf7-bb31-e84f45ebca32 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=234 capture_to_proposal_ms=234 server_elapsed_ms=234
+t_ms=30344 WARNING presentation_policy event=proposal_rejected decision_id=fb85d681-e8ec-4cf7-bb31-e84f45ebca32 reason=no_action request_age_ms=234 state_version=3
+t_ms=32672 WARNING presentation_latency event=proposal_received decision_id=d3fbc01e-fcee-4816-8196-16dfebae53f8 tool=zoom_region reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=250 capture_to_proposal_ms=562 server_elapsed_ms=250
+t_ms=32672 INFO presentation_latency event=preflight_skipped decision_id=d3fbc01e-fcee-4816-8196-16dfebae53f8 source_format=pdf reason=locally_verified
+t_ms=32672 INFO presentation_latency event=action_finished decision_id=d3fbc01e-fcee-4816-8196-16dfebae53f8 source_format=pdf tool=zoom_region action=s0-card1-zoom_region outcome=completed capture_to_action_ms=562 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=36047 INFO presentation_latency event=local_navigation decision_id=a35cbda6-4637-4764-95a2-705a4b94e908 tool=reset_view capture_to_proposal_ms=312
+t_ms=36047 INFO presentation_latency event=preflight_skipped decision_id=a35cbda6-4637-4764-95a2-705a4b94e908 source_format=pdf reason=locally_verified
+t_ms=36047 INFO presentation_latency event=action_finished decision_id=a35cbda6-4637-4764-95a2-705a4b94e908 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=39750 INFO presentation_policy event=local_command_unresolved tool=highlight_region reason=ambiguous candidates=2
+t_ms=39750 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=40032 WARNING presentation_latency event=proposal_received decision_id=0d1f6e3f-56df-4598-8c28-b0c8a1e48a8f tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=282 capture_to_proposal_ms=282 server_elapsed_ms=266
+t_ms=40032 WARNING presentation_policy event=proposal_rejected decision_id=0d1f6e3f-56df-4598-8c28-b0c8a1e48a8f reason=no_action request_age_ms=282 state_version=5
+t_ms=40469 INFO presentation_latency event=local_navigation decision_id=248a2277-bb3b-4901-9f40-c5a8f8564b88 tool=highlight_region capture_to_proposal_ms=312
+t_ms=40469 INFO presentation_latency event=preflight_skipped decision_id=248a2277-bb3b-4901-9f40-c5a8f8564b88 source_format=pdf reason=locally_verified
+t_ms=40469 INFO presentation_latency event=action_finished decision_id=248a2277-bb3b-4901-9f40-c5a8f8564b88 source_format=pdf tool=highlight_region action=s0-card2-highlight_region outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=44578 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=44860 WARNING presentation_latency event=proposal_received decision_id=7420a487-9133-4938-946a-f59dbe061cac tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=282 capture_to_proposal_ms=282 server_elapsed_ms=282
+t_ms=44860 WARNING presentation_policy event=proposal_rejected decision_id=7420a487-9133-4938-946a-f59dbe061cac reason=no_action request_age_ms=282 state_version=6
+t_ms=46735 WARNING presentation_latency event=proposal_received decision_id=73bddd4e-feb7-4153-8b68-5d9f8979eaf2 tool=reset_view reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=250 capture_to_proposal_ms=563 server_elapsed_ms=250
+t_ms=46735 INFO presentation_latency event=preflight_skipped decision_id=73bddd4e-feb7-4153-8b68-5d9f8979eaf2 source_format=pdf reason=locally_verified
+t_ms=46735 INFO presentation_latency event=action_finished decision_id=73bddd4e-feb7-4153-8b68-5d9f8979eaf2 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=563 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=50594 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=15 capture_age_ms=0
+t_ms=50891 WARNING presentation_latency event=proposal_received decision_id=49625b05-cd5e-4f2b-b5a1-5fadcbdb0dff tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=50891 WARNING presentation_policy event=proposal_rejected decision_id=49625b05-cd5e-4f2b-b5a1-5fadcbdb0dff reason=no_action request_age_ms=297 state_version=7
+t_ms=52735 WARNING presentation_latency event=proposal_received decision_id=e6e26eec-823b-423e-988b-e7cabd2203c4 tool=next_slide reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=235 capture_to_proposal_ms=547 server_elapsed_ms=235
+t_ms=52735 INFO presentation_latency event=preflight_skipped decision_id=e6e26eec-823b-423e-988b-e7cabd2203c4 source_format=pdf reason=validated_navigation
+t_ms=52735 INFO presentation_latency event=action_finished decision_id=e6e26eec-823b-423e-988b-e7cabd2203c4 source_format=pdf tool=next_slide action=- outcome=completed capture_to_action_ms=547 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=52735 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=56610 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=17 capture_age_ms=0
+t_ms=56875 WARNING presentation_latency event=proposal_received decision_id=98c038f8-3987-49c5-97c7-99ebd8a0f1af tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=265 capture_to_proposal_ms=265 server_elapsed_ms=250
+t_ms=56875 WARNING presentation_policy event=proposal_rejected decision_id=98c038f8-3987-49c5-97c7-99ebd8a0f1af reason=no_action request_age_ms=265 state_version=7
+t_ms=59813 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=48 capture_age_ms=0
+t_ms=60094 WARNING presentation_latency event=proposal_received decision_id=05bc6752-5b19-429d-a3b1-f3153ce0ece3 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=281 capture_to_proposal_ms=281 server_elapsed_ms=250
+t_ms=60094 WARNING presentation_policy event=proposal_rejected decision_id=05bc6752-5b19-429d-a3b1-f3153ce0ece3 reason=no_action request_age_ms=281 state_version=7
+t_ms=61969 WARNING presentation_latency event=proposal_received decision_id=316d0a3d-b531-4e33-8f4e-bfd4b7a844ba tool=no_action reason=stay capture_to_submit_ms=312 submit_to_proposal_ms=250 capture_to_proposal_ms=562 server_elapsed_ms=234
+t_ms=61969 WARNING presentation_policy event=proposal_rejected decision_id=316d0a3d-b531-4e33-8f4e-bfd4b7a844ba reason=no_action request_age_ms=562 state_version=7
+t_ms=65828 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=66094 WARNING presentation_latency event=proposal_received decision_id=f7aefc58-8df8-4e03-85cf-f215917f03b9 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=266 capture_to_proposal_ms=266 server_elapsed_ms=266
+t_ms=66094 WARNING presentation_policy event=proposal_rejected decision_id=f7aefc58-8df8-4e03-85cf-f215917f03b9 reason=no_action request_age_ms=266 state_version=7
+t_ms=68422 WARNING presentation_latency event=proposal_received decision_id=af733efc-2e8b-4b2f-8d0e-a9f2b3ff8bad tool=zoom_region reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=281 capture_to_proposal_ms=594 server_elapsed_ms=266
+t_ms=68422 INFO presentation_latency event=preflight_skipped decision_id=af733efc-2e8b-4b2f-8d0e-a9f2b3ff8bad source_format=pdf reason=locally_verified
+t_ms=68422 INFO presentation_latency event=action_finished decision_id=af733efc-2e8b-4b2f-8d0e-a9f2b3ff8bad source_format=pdf tool=zoom_region action=s1-card1-zoom_region outcome=completed capture_to_action_ms=594 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=72250 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=72547 WARNING presentation_latency event=proposal_received decision_id=cfa02605-b554-45bf-86a6-9018106aebfd tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=266
+t_ms=72547 WARNING presentation_policy event=proposal_rejected decision_id=cfa02605-b554-45bf-86a6-9018106aebfd reason=no_action request_age_ms=297 state_version=8
+t_ms=74469 WARNING presentation_latency event=proposal_received decision_id=182af63d-8592-48ac-a3ea-f9b4ddf4089e tool=reset_view reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=312 capture_to_proposal_ms=625 server_elapsed_ms=312
+t_ms=74469 INFO presentation_latency event=preflight_skipped decision_id=182af63d-8592-48ac-a3ea-f9b4ddf4089e source_format=pdf reason=locally_verified
+t_ms=74469 INFO presentation_latency event=action_finished decision_id=182af63d-8592-48ac-a3ea-f9b4ddf4089e source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=625 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=77860 INFO presentation_policy event=local_command_unresolved tool=highlight_region reason=ambiguous candidates=2
+t_ms=77860 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=78141 WARNING presentation_latency event=proposal_received decision_id=2076544e-d5f3-491d-bac0-514bf3b6493a tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=281 capture_to_proposal_ms=281 server_elapsed_ms=281
+t_ms=78141 WARNING presentation_policy event=proposal_rejected decision_id=2076544e-d5f3-491d-bac0-514bf3b6493a reason=no_action request_age_ms=281 state_version=9
+t_ms=78172 INFO presentation_latency event=local_navigation decision_id=7436b48c-4778-4bd1-b3ed-cdd2ff442aa4 tool=highlight_region capture_to_proposal_ms=312
+t_ms=78172 INFO presentation_latency event=preflight_skipped decision_id=7436b48c-4778-4bd1-b3ed-cdd2ff442aa4 source_format=pdf reason=locally_verified
+t_ms=78172 INFO presentation_latency event=action_finished decision_id=7436b48c-4778-4bd1-b3ed-cdd2ff442aa4 source_format=pdf tool=highlight_region action=s1-card3-highlight_region outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=82188 INFO presentation_latency event=local_navigation decision_id=32a0f0e9-7c6e-448d-b2e5-04fd3dd13c17 tool=reset_view capture_to_proposal_ms=313
+t_ms=82188 INFO presentation_latency event=preflight_skipped decision_id=32a0f0e9-7c6e-448d-b2e5-04fd3dd13c17 source_format=pdf reason=locally_verified
+t_ms=82188 INFO presentation_latency event=action_finished decision_id=32a0f0e9-7c6e-448d-b2e5-04fd3dd13c17 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=86703 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=86985 WARNING presentation_latency event=proposal_received decision_id=89c4c003-fb5b-412c-b799-178951b4d98d tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=282 capture_to_proposal_ms=282 server_elapsed_ms=282
+t_ms=86985 WARNING presentation_policy event=proposal_rejected decision_id=89c4c003-fb5b-412c-b799-178951b4d98d reason=no_action request_age_ms=282 state_version=11
+t_ms=89250 WARNING presentation_latency event=proposal_received decision_id=18592672-8d5e-435f-8617-46bf77835d15 tool=no_action reason=stay capture_to_submit_ms=313 submit_to_proposal_ms=234 capture_to_proposal_ms=547 server_elapsed_ms=234
+t_ms=89250 WARNING presentation_policy event=proposal_rejected decision_id=18592672-8d5e-435f-8617-46bf77835d15 reason=no_action request_age_ms=547 state_version=11
+t_ms=90516 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=98125 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=12 capture_age_ms=0
+t_ms=98469 WARNING presentation_latency event=proposal_received decision_id=5303e812-1d1b-476a-830a-41ac3f6b956b tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=344 capture_to_proposal_ms=344 server_elapsed_ms=312
+t_ms=98469 WARNING presentation_policy event=proposal_rejected decision_id=5303e812-1d1b-476a-830a-41ac3f6b956b reason=no_action request_age_ms=344 state_version=12
+t_ms=100922 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=43 capture_age_ms=0
+t_ms=101188 WARNING presentation_latency event=proposal_received decision_id=29dbf73a-007b-4c9a-b59b-c7f562bb84dc tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=266 capture_to_proposal_ms=266 server_elapsed_ms=266
+t_ms=101188 WARNING presentation_policy event=proposal_rejected decision_id=29dbf73a-007b-4c9a-b59b-c7f562bb84dc reason=no_action request_age_ms=266 state_version=12
+t_ms=102360 WARNING presentation_latency event=proposal_received decision_id=c9637aba-b8e5-4499-a614-4d67f8bf7b80 tool=no_action reason=stay capture_to_submit_ms=313 submit_to_proposal_ms=328 capture_to_proposal_ms=641 server_elapsed_ms=312
+t_ms=102360 WARNING presentation_policy event=proposal_rejected decision_id=c9637aba-b8e5-4499-a614-4d67f8bf7b80 reason=no_action request_age_ms=641 state_version=12
+t_ms=106141 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=106438 WARNING presentation_latency event=proposal_received decision_id=11e33e35-6d6c-4db2-ad0e-0301e4881b86 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=106438 WARNING presentation_policy event=proposal_rejected decision_id=11e33e35-6d6c-4db2-ad0e-0301e4881b86 reason=no_action request_age_ms=297 state_version=12
+t_ms=108360 WARNING presentation_latency event=proposal_received decision_id=9876e874-bf61-42f5-8fdd-1286a9bde701 tool=zoom_region reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=313 capture_to_proposal_ms=625 server_elapsed_ms=297
+t_ms=108360 INFO presentation_latency event=preflight_skipped decision_id=9876e874-bf61-42f5-8fdd-1286a9bde701 source_format=pdf reason=locally_verified
+t_ms=108360 INFO presentation_latency event=action_finished decision_id=9876e874-bf61-42f5-8fdd-1286a9bde701 source_format=pdf tool=zoom_region action=s2-card0-zoom_region outcome=completed capture_to_action_ms=625 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=111672 INFO presentation_latency event=local_navigation decision_id=3f62de67-70ff-4cb3-97dc-0490d76f68d9 tool=reset_view capture_to_proposal_ms=312
+t_ms=111672 INFO presentation_latency event=preflight_skipped decision_id=3f62de67-70ff-4cb3-97dc-0490d76f68d9 source_format=pdf reason=locally_verified
+t_ms=111672 INFO presentation_latency event=action_finished decision_id=3f62de67-70ff-4cb3-97dc-0490d76f68d9 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=115375 INFO presentation_policy event=local_command_unresolved tool=highlight_region reason=ambiguous candidates=2
+t_ms=115375 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=18 capture_age_ms=0
+t_ms=115688 INFO presentation_latency event=local_navigation decision_id=e6c34c4a-0386-4015-ae09-08412c891e2f tool=highlight_region capture_to_proposal_ms=313
+t_ms=115688 INFO presentation_latency event=preflight_skipped decision_id=e6c34c4a-0386-4015-ae09-08412c891e2f source_format=pdf reason=locally_verified
+t_ms=115688 INFO presentation_latency event=action_finished decision_id=e6c34c4a-0386-4015-ae09-08412c891e2f source_format=pdf tool=highlight_region action=s2-card3-highlight_region outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=115797 WARNING presentation_latency event=proposal_failed submit_to_failure_ms=422 capture_to_failure_ms=422
+t_ms=119797 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=120094 WARNING presentation_latency event=proposal_received decision_id=623ff726-a9cd-4fae-af73-2de401920780 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=120094 WARNING presentation_policy event=proposal_rejected decision_id=623ff726-a9cd-4fae-af73-2de401920780 reason=no_action request_age_ms=297 state_version=15
+t_ms=121969 WARNING presentation_latency event=proposal_received decision_id=c9dcac17-73a1-4c40-a7be-7c218fac2dd0 tool=reset_view reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=266 capture_to_proposal_ms=578 server_elapsed_ms=266
+t_ms=121969 INFO presentation_latency event=preflight_skipped decision_id=c9dcac17-73a1-4c40-a7be-7c218fac2dd0 source_format=pdf reason=locally_verified
+t_ms=121969 INFO presentation_latency event=action_finished decision_id=c9dcac17-73a1-4c40-a7be-7c218fac2dd0 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=578 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=125813 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=126485 WARNING presentation_latency event=proposal_received decision_id=27ae691f-8358-4265-90a5-4cb45b823465 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=672 capture_to_proposal_ms=672 server_elapsed_ms=656
+t_ms=126485 WARNING presentation_policy event=proposal_rejected decision_id=27ae691f-8358-4265-90a5-4cb45b823465 reason=no_action request_age_ms=672 state_version=16
+t_ms=127219 WARNING presentation_latency event=proposal_received decision_id=ce4c5f7e-68f6-471f-aafc-61d0ce5e8c8f tool=next_slide reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=297 capture_to_proposal_ms=609 server_elapsed_ms=297
+t_ms=127219 INFO presentation_latency event=preflight_skipped decision_id=ce4c5f7e-68f6-471f-aafc-61d0ce5e8c8f source_format=pdf reason=validated_navigation
+t_ms=127219 INFO presentation_latency event=action_finished decision_id=ce4c5f7e-68f6-471f-aafc-61d0ce5e8c8f source_format=pdf tool=next_slide action=- outcome=completed capture_to_action_ms=609 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=127219 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=130625 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=130907 WARNING presentation_latency event=proposal_received decision_id=0f251028-b6fc-4762-9a78-93f613e1322d tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=282 capture_to_proposal_ms=282 server_elapsed_ms=282
+t_ms=130907 WARNING presentation_policy event=proposal_rejected decision_id=0f251028-b6fc-4762-9a78-93f613e1322d reason=no_action request_age_ms=282 state_version=16
+t_ms=133828 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=45 capture_age_ms=0
+t_ms=134125 WARNING presentation_latency event=proposal_received decision_id=276f3c58-1f80-4a7f-aaea-3bbad0b2b2e9 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=134125 WARNING presentation_policy event=proposal_rejected decision_id=276f3c58-1f80-4a7f-aaea-3bbad0b2b2e9 reason=no_action request_age_ms=297 state_version=16
+t_ms=135469 WARNING presentation_latency event=proposal_received decision_id=1e97b383-236a-4cd6-9e15-bae5085e1b88 tool=no_action reason=stay capture_to_submit_ms=312 submit_to_proposal_ms=922 capture_to_proposal_ms=1234 server_elapsed_ms=922
+t_ms=135469 WARNING presentation_policy event=proposal_rejected decision_id=1e97b383-236a-4cd6-9e15-bae5085e1b88 reason=no_action request_age_ms=1234 state_version=16
+t_ms=138657 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=139782 WARNING presentation_latency event=proposal_received decision_id=7f9217ae-e9ce-4afe-a24e-78776d719aca tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=1125 capture_to_proposal_ms=1125 server_elapsed_ms=1125
+t_ms=139782 WARNING presentation_policy event=proposal_rejected decision_id=7f9217ae-e9ce-4afe-a24e-78776d719aca reason=no_action request_age_ms=1125 state_version=16
+t_ms=141328 WARNING presentation_latency event=proposal_received decision_id=bedbe5ed-cd34-47bf-804b-ddfcc67f5578 tool=zoom_region reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=359 capture_to_proposal_ms=671 server_elapsed_ms=359
+t_ms=141328 INFO presentation_latency event=preflight_skipped decision_id=bedbe5ed-cd34-47bf-804b-ddfcc67f5578 source_format=pdf reason=locally_verified
+t_ms=141328 INFO presentation_latency event=action_finished decision_id=bedbe5ed-cd34-47bf-804b-ddfcc67f5578 source_format=pdf tool=zoom_region action=s3-card1-zoom_region outcome=completed capture_to_action_ms=671 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=145078 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=145500 WARNING presentation_latency event=proposal_received decision_id=6c2d6951-f9b2-4e6b-aace-81b1a39b335f tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=422 capture_to_proposal_ms=422 server_elapsed_ms=422
+t_ms=145500 WARNING presentation_policy event=proposal_rejected decision_id=6c2d6951-f9b2-4e6b-aace-81b1a39b335f reason=no_action request_age_ms=422 state_version=17
+t_ms=147297 WARNING presentation_latency event=proposal_received decision_id=5cfcece3-1dbd-43c6-ba36-fd4113d20372 tool=reset_view reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=312 capture_to_proposal_ms=625 server_elapsed_ms=297
+t_ms=147297 INFO presentation_latency event=preflight_skipped decision_id=5cfcece3-1dbd-43c6-ba36-fd4113d20372 source_format=pdf reason=locally_verified
+t_ms=147297 INFO presentation_latency event=action_finished decision_id=5cfcece3-1dbd-43c6-ba36-fd4113d20372 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=625 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=150610 INFO presentation_latency event=local_navigation decision_id=ee92ca26-f023-4c66-b760-53bd8d685f96 tool=highlight_region capture_to_proposal_ms=313
+t_ms=150610 INFO presentation_latency event=preflight_skipped decision_id=ee92ca26-f023-4c66-b760-53bd8d685f96 source_format=pdf reason=locally_verified
+t_ms=150610 INFO presentation_latency event=action_finished decision_id=ee92ca26-f023-4c66-b760-53bd8d685f96 source_format=pdf tool=highlight_region action=s3-card0-highlight_region outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=154625 INFO presentation_latency event=local_navigation decision_id=69baf4dd-a9d7-4a17-a505-036a0a22560f tool=reset_view capture_to_proposal_ms=312
+t_ms=154625 INFO presentation_latency event=preflight_skipped decision_id=69baf4dd-a9d7-4a17-a505-036a0a22560f source_format=pdf reason=locally_verified
+t_ms=154625 INFO presentation_latency event=action_finished decision_id=69baf4dd-a9d7-4a17-a505-036a0a22560f source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=159141 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=16 capture_age_ms=0
+t_ms=159485 WARNING presentation_latency event=proposal_received decision_id=d517d5a7-67c6-4b23-8fa0-3d6aee8cf7f5 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=344 capture_to_proposal_ms=344 server_elapsed_ms=344
+t_ms=159485 WARNING presentation_policy event=proposal_rejected decision_id=d517d5a7-67c6-4b23-8fa0-3d6aee8cf7f5 reason=no_action request_age_ms=344 state_version=20
+t_ms=160547 WARNING presentation_latency event=proposal_received decision_id=11b922ea-ac17-420b-a1c1-c3fa07285998 tool=next_slide reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=297 capture_to_proposal_ms=609 server_elapsed_ms=297
+t_ms=160547 INFO presentation_latency event=preflight_skipped decision_id=11b922ea-ac17-420b-a1c1-c3fa07285998 source_format=pdf reason=validated_navigation
+t_ms=160547 INFO presentation_latency event=action_finished decision_id=11b922ea-ac17-420b-a1c1-c3fa07285998 source_format=pdf tool=next_slide action=- outcome=completed capture_to_action_ms=609 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=160547 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=164766 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=17 capture_age_ms=0
+t_ms=165094 WARNING presentation_latency event=proposal_received decision_id=3ce95da1-7f92-4170-a271-e4a6263eaecf tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=328 capture_to_proposal_ms=328 server_elapsed_ms=328
+t_ms=165094 WARNING presentation_policy event=proposal_rejected decision_id=3ce95da1-7f92-4170-a271-e4a6263eaecf reason=no_action request_age_ms=328 state_version=20
+t_ms=172375 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=172703 WARNING presentation_latency event=proposal_received decision_id=e58c34ec-f265-479d-86f4-6c6ed300fc55 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=328 capture_to_proposal_ms=328 server_elapsed_ms=328
+t_ms=172703 WARNING presentation_policy event=proposal_rejected decision_id=e58c34ec-f265-479d-86f4-6c6ed300fc55 reason=no_action request_age_ms=328 state_version=20
+t_ms=174594 WARNING presentation_latency event=proposal_received decision_id=a0d27540-d6b2-4685-985f-0545549f6857 tool=zoom_region reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=312 capture_to_proposal_ms=625 server_elapsed_ms=281
+t_ms=174594 INFO presentation_latency event=preflight_skipped decision_id=a0d27540-d6b2-4685-985f-0545549f6857 source_format=pdf reason=locally_verified
+t_ms=174610 INFO presentation_latency event=action_finished decision_id=a0d27540-d6b2-4685-985f-0545549f6857 source_format=pdf tool=zoom_region action=s4-card0-zoom_region outcome=completed capture_to_action_ms=641 proposal_to_action_ms=16 preflight_ms=0 executor_ms=16
+t_ms=177907 INFO presentation_latency event=local_navigation decision_id=bf5d8a2f-6f40-47b5-8bb7-699fe5d1ccad tool=reset_view capture_to_proposal_ms=313
+t_ms=177907 INFO presentation_latency event=preflight_skipped decision_id=bf5d8a2f-6f40-47b5-8bb7-699fe5d1ccad source_format=pdf reason=locally_verified
+t_ms=177907 INFO presentation_latency event=action_finished decision_id=bf5d8a2f-6f40-47b5-8bb7-699fe5d1ccad source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=181610 INFO presentation_policy event=local_command_unresolved tool=highlight_region reason=ambiguous candidates=2
+t_ms=181610 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=181969 WARNING presentation_latency event=proposal_received decision_id=5c4801be-259b-487a-9405-d1a8836832bf tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=359 capture_to_proposal_ms=359 server_elapsed_ms=359
+t_ms=181969 WARNING presentation_policy event=proposal_rejected decision_id=5c4801be-259b-487a-9405-d1a8836832bf reason=no_action request_age_ms=359 state_version=22
+t_ms=182328 INFO presentation_latency event=local_navigation decision_id=88b10186-5b6d-489f-93c1-c9817bfec83c tool=highlight_region capture_to_proposal_ms=312
+t_ms=182328 INFO presentation_latency event=preflight_skipped decision_id=88b10186-5b6d-489f-93c1-c9817bfec83c source_format=pdf reason=locally_verified
+t_ms=182328 INFO presentation_latency event=action_finished decision_id=88b10186-5b6d-489f-93c1-c9817bfec83c source_format=pdf tool=highlight_region action=s4-card3-highlight_region outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=186438 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=186735 WARNING presentation_latency event=proposal_received decision_id=081f05f7-0a83-45b8-ad00-54c15b54c18f tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=282
+t_ms=186735 WARNING presentation_policy event=proposal_rejected decision_id=081f05f7-0a83-45b8-ad00-54c15b54c18f reason=no_action request_age_ms=297 state_version=23
+t_ms=188672 WARNING presentation_latency event=proposal_received decision_id=761a9eac-c210-43f7-aacd-06475a421da1 tool=reset_view reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=328 capture_to_proposal_ms=640 server_elapsed_ms=328
+t_ms=188672 INFO presentation_latency event=preflight_skipped decision_id=761a9eac-c210-43f7-aacd-06475a421da1 source_format=pdf reason=locally_verified
+t_ms=188672 INFO presentation_latency event=action_finished decision_id=761a9eac-c210-43f7-aacd-06475a421da1 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=640 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=192453 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=192750 WARNING presentation_latency event=proposal_received decision_id=4db6d912-0fb3-4a3f-b5c5-6d4dfda64fd4 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=192750 WARNING presentation_policy event=proposal_rejected decision_id=4db6d912-0fb3-4a3f-b5c5-6d4dfda64fd4 reason=no_action request_age_ms=297 state_version=24
+t_ms=193828 WARNING presentation_latency event=proposal_received decision_id=dfc9c246-98d8-4f94-b49f-d5f050ec5d50 tool=next_slide reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=265 capture_to_proposal_ms=578 server_elapsed_ms=250
+t_ms=193828 INFO presentation_latency event=preflight_skipped decision_id=dfc9c246-98d8-4f94-b49f-d5f050ec5d50 source_format=pdf reason=validated_navigation
+t_ms=193828 INFO presentation_latency event=action_finished decision_id=dfc9c246-98d8-4f94-b49f-d5f050ec5d50 source_format=pdf tool=next_slide action=- outcome=completed capture_to_action_ms=578 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=193828 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=197672 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=17 capture_age_ms=0
+t_ms=197985 WARNING presentation_latency event=proposal_received decision_id=bc95098f-df1d-4469-8d4c-6e3e3cae936d tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=313 capture_to_proposal_ms=313 server_elapsed_ms=313
+t_ms=197985 WARNING presentation_policy event=proposal_rejected decision_id=bc95098f-df1d-4469-8d4c-6e3e3cae936d reason=no_action request_age_ms=313 state_version=24
+t_ms=200875 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=48 capture_age_ms=0
+t_ms=201172 WARNING presentation_latency event=proposal_received decision_id=fed0c692-cdcb-4c79-898f-96725540f384 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=297 capture_to_proposal_ms=297 server_elapsed_ms=297
+t_ms=201172 WARNING presentation_policy event=proposal_rejected decision_id=fed0c692-cdcb-4c79-898f-96725540f384 reason=no_action request_age_ms=297 state_version=24
+t_ms=203172 WARNING presentation_latency event=proposal_received decision_id=10eb285a-e0dc-4756-a83e-2a6e3eaca6c6 tool=no_action reason=stay capture_to_submit_ms=313 submit_to_proposal_ms=390 capture_to_proposal_ms=703 server_elapsed_ms=375
+t_ms=203172 WARNING presentation_policy event=proposal_rejected decision_id=10eb285a-e0dc-4756-a83e-2a6e3eaca6c6 reason=no_action request_age_ms=703 state_version=24
+t_ms=206891 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=207141 WARNING presentation_latency event=proposal_received decision_id=c37a7c0b-e981-4c65-b8e0-8601c6675ffe tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=250 capture_to_proposal_ms=250 server_elapsed_ms=250
+t_ms=207141 WARNING presentation_policy event=proposal_rejected decision_id=c37a7c0b-e981-4c65-b8e0-8601c6675ffe reason=no_action request_age_ms=250 state_version=24
+t_ms=209485 WARNING presentation_latency event=proposal_received decision_id=1c568311-dd47-4e67-bdb6-3132c55765d7 tool=zoom_region reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=282 capture_to_proposal_ms=594 server_elapsed_ms=266
+t_ms=209485 INFO presentation_latency event=preflight_skipped decision_id=1c568311-dd47-4e67-bdb6-3132c55765d7 source_format=pdf reason=locally_verified
+t_ms=209485 INFO presentation_latency event=action_finished decision_id=1c568311-dd47-4e67-bdb6-3132c55765d7 source_format=pdf tool=zoom_region action=s5-card1-zoom_region outcome=completed capture_to_action_ms=594 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=213313 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=213578 WARNING presentation_latency event=proposal_received decision_id=ea3f9855-a952-4a56-8206-1b6fb5255e84 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=265 capture_to_proposal_ms=265 server_elapsed_ms=250
+t_ms=213578 WARNING presentation_policy event=proposal_rejected decision_id=ea3f9855-a952-4a56-8206-1b6fb5255e84 reason=no_action request_age_ms=265 state_version=25
+t_ms=215500 WARNING presentation_latency event=proposal_received decision_id=fde2314e-0458-4d9e-b6d5-895c40ec852e tool=reset_view reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=281 capture_to_proposal_ms=593 server_elapsed_ms=266
+t_ms=215500 INFO presentation_latency event=preflight_skipped decision_id=fde2314e-0458-4d9e-b6d5-895c40ec852e source_format=pdf reason=locally_verified
+t_ms=215500 INFO presentation_latency event=action_finished decision_id=fde2314e-0458-4d9e-b6d5-895c40ec852e source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=593 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=218922 INFO presentation_latency event=local_navigation decision_id=44ccf441-64d5-4cb8-b113-c128302d5bb8 tool=highlight_region capture_to_proposal_ms=0
+t_ms=218922 INFO presentation_latency event=preflight_skipped decision_id=44ccf441-64d5-4cb8-b113-c128302d5bb8 source_format=pdf reason=locally_verified
+t_ms=218922 INFO presentation_latency event=action_finished decision_id=44ccf441-64d5-4cb8-b113-c128302d5bb8 source_format=pdf tool=highlight_region action=s5-card0-highlight_region outcome=completed capture_to_action_ms=0 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=223250 INFO presentation_latency event=local_navigation decision_id=bfc5ab79-4b80-4d67-80a4-313b269b4459 tool=reset_view capture_to_proposal_ms=312
+t_ms=223250 INFO presentation_latency event=preflight_skipped decision_id=bfc5ab79-4b80-4d67-80a4-313b269b4459 source_format=pdf reason=locally_verified
+t_ms=223250 INFO presentation_latency event=action_finished decision_id=bfc5ab79-4b80-4d67-80a4-313b269b4459 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=227766 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=15 capture_age_ms=0
+t_ms=228094 WARNING presentation_latency event=proposal_received decision_id=94e4efda-67fa-475c-8810-3efcf99e57c4 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=328 capture_to_proposal_ms=328 server_elapsed_ms=328
+t_ms=228094 WARNING presentation_policy event=proposal_rejected decision_id=94e4efda-67fa-475c-8810-3efcf99e57c4 reason=no_action request_age_ms=328 state_version=28
+t_ms=229172 WARNING presentation_latency event=proposal_received decision_id=1a979dba-6e0e-42fe-ad40-4f22208de63c tool=no_action reason=stay capture_to_submit_ms=312 submit_to_proposal_ms=297 capture_to_proposal_ms=609 server_elapsed_ms=297
+t_ms=229172 WARNING presentation_policy event=proposal_rejected decision_id=1a979dba-6e0e-42fe-ad40-4f22208de63c reason=no_action request_age_ms=609 state_version=28
+t_ms=230375 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=237985 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=12 capture_age_ms=0
+t_ms=238250 WARNING presentation_latency event=proposal_received decision_id=4e090ba3-59b3-4f6d-9cdb-b7c8a1f030c0 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=265 capture_to_proposal_ms=265 server_elapsed_ms=265
+t_ms=238250 WARNING presentation_policy event=proposal_rejected decision_id=4e090ba3-59b3-4f6d-9cdb-b7c8a1f030c0 reason=no_action request_age_ms=265 state_version=29
+t_ms=240782 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=43 capture_age_ms=0
+t_ms=241063 WARNING presentation_latency event=proposal_received decision_id=756e73d0-e561-4e5c-b138-43bb366c9627 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=281 capture_to_proposal_ms=281 server_elapsed_ms=265
+t_ms=241063 WARNING presentation_policy event=proposal_rejected decision_id=756e73d0-e561-4e5c-b138-43bb366c9627 reason=no_action request_age_ms=281 state_version=29
+t_ms=242172 WARNING presentation_latency event=proposal_received decision_id=ead9b3a0-b19b-403d-94eb-21f9e75aad04 tool=no_action reason=stay capture_to_submit_ms=313 submit_to_proposal_ms=281 capture_to_proposal_ms=594 server_elapsed_ms=281
+t_ms=242172 WARNING presentation_policy event=proposal_rejected decision_id=ead9b3a0-b19b-403d-94eb-21f9e75aad04 reason=no_action request_age_ms=594 state_version=29
+t_ms=246000 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=246328 WARNING presentation_latency event=proposal_received decision_id=b54f5b0a-2fb6-4920-be69-f7027438c55c tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=328 capture_to_proposal_ms=328 server_elapsed_ms=328
+t_ms=246328 WARNING presentation_policy event=proposal_rejected decision_id=b54f5b0a-2fb6-4920-be69-f7027438c55c reason=no_action request_age_ms=328 state_version=29
+t_ms=248188 WARNING presentation_latency event=proposal_received decision_id=52a6ea01-64ef-4717-85a4-01d38374a544 tool=zoom_region reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=672 capture_to_proposal_ms=985 server_elapsed_ms=672
+t_ms=248188 INFO presentation_latency event=preflight_skipped decision_id=52a6ea01-64ef-4717-85a4-01d38374a544 source_format=pdf reason=locally_verified
+t_ms=248188 INFO presentation_latency event=action_finished decision_id=52a6ea01-64ef-4717-85a4-01d38374a544 source_format=pdf tool=zoom_region action=s6-card2-zoom_region outcome=completed capture_to_action_ms=985 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=251141 INFO presentation_latency event=local_navigation decision_id=e9486e1a-b828-4288-8dce-b980fc0c744a tool=reset_view capture_to_proposal_ms=313
+t_ms=251141 INFO presentation_latency event=preflight_skipped decision_id=e9486e1a-b828-4288-8dce-b980fc0c744a source_format=pdf reason=locally_verified
+t_ms=251141 INFO presentation_latency event=action_finished decision_id=e9486e1a-b828-4288-8dce-b980fc0c744a source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=254766 INFO presentation_latency event=local_navigation decision_id=95281df9-2516-4d6a-b4cd-c86c2e740221 tool=highlight_region capture_to_proposal_ms=313
+t_ms=254766 INFO presentation_latency event=preflight_skipped decision_id=95281df9-2516-4d6a-b4cd-c86c2e740221 source_format=pdf reason=locally_verified
+t_ms=254766 INFO presentation_latency event=action_finished decision_id=95281df9-2516-4d6a-b4cd-c86c2e740221 source_format=pdf tool=highlight_region action=s6-card3-highlight_region outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=258875 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=259235 WARNING presentation_latency event=proposal_received decision_id=c55cd397-418b-4241-b5ac-facfdc879036 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=360 capture_to_proposal_ms=360 server_elapsed_ms=344
+t_ms=259235 WARNING presentation_policy event=proposal_rejected decision_id=c55cd397-418b-4241-b5ac-facfdc879036 reason=no_action request_age_ms=360 state_version=32
+t_ms=261125 WARNING presentation_latency event=proposal_received decision_id=e556b14b-ed20-442e-b191-08e1b42b1d68 tool=reset_view reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=343 capture_to_proposal_ms=656 server_elapsed_ms=328
+t_ms=261125 INFO presentation_latency event=preflight_skipped decision_id=e556b14b-ed20-442e-b191-08e1b42b1d68 source_format=pdf reason=locally_verified
+t_ms=261125 INFO presentation_latency event=action_finished decision_id=e556b14b-ed20-442e-b191-08e1b42b1d68 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=656 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=264485 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=12 capture_age_ms=0
+t_ms=264750 WARNING presentation_latency event=proposal_received decision_id=e8b47846-54ff-46e0-90ec-aaa6cb39b34b tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=265 capture_to_proposal_ms=265 server_elapsed_ms=265
+t_ms=264750 WARNING presentation_policy event=proposal_rejected decision_id=e8b47846-54ff-46e0-90ec-aaa6cb39b34b reason=no_action request_age_ms=265 state_version=33
+t_ms=266672 WARNING presentation_latency event=proposal_received decision_id=87f11cf7-223a-4faa-8fe4-c56703effd3f tool=next_slide reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=265 capture_to_proposal_ms=578 server_elapsed_ms=265
+t_ms=266672 INFO presentation_latency event=preflight_skipped decision_id=87f11cf7-223a-4faa-8fe4-c56703effd3f source_format=pdf reason=validated_navigation
+t_ms=266672 INFO presentation_latency event=action_finished decision_id=87f11cf7-223a-4faa-8fe4-c56703effd3f source_format=pdf tool=next_slide action=- outcome=completed capture_to_action_ms=578 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=266672 INFO presentation_latency event=pdf_prefetch outcome=hit cache_bytes=66355200
+t_ms=270110 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=270422 WARNING presentation_latency event=proposal_received decision_id=915d1707-01f9-482c-b83c-c44aab1f428b tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=312 capture_to_proposal_ms=312 server_elapsed_ms=297
+t_ms=270422 WARNING presentation_policy event=proposal_rejected decision_id=915d1707-01f9-482c-b83c-c44aab1f428b reason=no_action request_age_ms=312 state_version=33
+t_ms=273313 WARNING presentation_speech event=interim_submitted attempt=2 stable_chars=45 capture_age_ms=0
+t_ms=273563 WARNING presentation_latency event=proposal_received decision_id=a1a83fa3-4990-4e2e-9548-116395c33cfe tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=250 capture_to_proposal_ms=250 server_elapsed_ms=250
+t_ms=273563 WARNING presentation_policy event=proposal_rejected decision_id=a1a83fa3-4990-4e2e-9548-116395c33cfe reason=no_action request_age_ms=250 state_version=33
+t_ms=274297 WARNING presentation_latency event=proposal_received decision_id=9698dd9b-2337-41c3-8a2a-ae2a29eb55d6 tool=no_action reason=stay capture_to_submit_ms=313 submit_to_proposal_ms=265 capture_to_proposal_ms=578 server_elapsed_ms=265
+t_ms=274297 WARNING presentation_policy event=proposal_rejected decision_id=9698dd9b-2337-41c3-8a2a-ae2a29eb55d6 reason=no_action request_age_ms=578 state_version=33
+t_ms=278141 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=278453 WARNING presentation_latency event=proposal_received decision_id=76dbcfbe-9964-4d8a-9620-d1dc471713db tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=312 capture_to_proposal_ms=312 server_elapsed_ms=281
+t_ms=278453 WARNING presentation_policy event=proposal_rejected decision_id=76dbcfbe-9964-4d8a-9620-d1dc471713db reason=no_action request_age_ms=312 state_version=33
+t_ms=280344 WARNING presentation_latency event=proposal_received decision_id=6bb7e02e-e42d-45d4-b7ed-a32d22d3dacf tool=zoom_region reason=topic capture_to_submit_ms=312 submit_to_proposal_ms=297 capture_to_proposal_ms=609 server_elapsed_ms=281
+t_ms=280344 INFO presentation_latency event=preflight_skipped decision_id=6bb7e02e-e42d-45d4-b7ed-a32d22d3dacf source_format=pdf reason=locally_verified
+t_ms=280344 INFO presentation_latency event=action_finished decision_id=6bb7e02e-e42d-45d4-b7ed-a32d22d3dacf source_format=pdf tool=zoom_region action=s7-card1-zoom_region outcome=completed capture_to_action_ms=609 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=284157 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=14 capture_age_ms=0
+t_ms=284485 WARNING presentation_latency event=proposal_received decision_id=6670f236-c021-4a5e-a363-d4b6cb9f2cbf tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=328 capture_to_proposal_ms=328 server_elapsed_ms=312
+t_ms=284485 WARNING presentation_policy event=proposal_rejected decision_id=6670f236-c021-4a5e-a363-d4b6cb9f2cbf reason=no_action request_age_ms=328 state_version=34
+t_ms=286407 WARNING presentation_latency event=proposal_received decision_id=96aeb2de-2b44-4887-95f7-b215b6921a41 tool=reset_view reason=topic capture_to_submit_ms=313 submit_to_proposal_ms=344 capture_to_proposal_ms=657 server_elapsed_ms=328
+t_ms=286407 INFO presentation_latency event=preflight_skipped decision_id=96aeb2de-2b44-4887-95f7-b215b6921a41 source_format=pdf reason=locally_verified
+t_ms=286407 INFO presentation_latency event=action_finished decision_id=96aeb2de-2b44-4887-95f7-b215b6921a41 source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=657 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=289766 INFO presentation_policy event=local_command_unresolved tool=highlight_region reason=ambiguous candidates=2
+t_ms=289766 WARNING presentation_speech event=interim_submitted attempt=1 stable_chars=13 capture_age_ms=0
+t_ms=290078 WARNING presentation_latency event=proposal_received decision_id=33a21f2a-403c-4b59-ac90-34486d401804 tool=no_action reason=stay capture_to_submit_ms=0 submit_to_proposal_ms=312 capture_to_proposal_ms=312 server_elapsed_ms=297
+t_ms=290078 WARNING presentation_policy event=proposal_rejected decision_id=33a21f2a-403c-4b59-ac90-34486d401804 reason=no_action request_age_ms=312 state_version=35
+t_ms=290485 INFO presentation_latency event=local_navigation decision_id=3d15d32b-98e4-46ce-ae22-4109346925f2 tool=highlight_region capture_to_proposal_ms=313
+t_ms=290485 INFO presentation_latency event=preflight_skipped decision_id=3d15d32b-98e4-46ce-ae22-4109346925f2 source_format=pdf reason=locally_verified
+t_ms=290485 INFO presentation_latency event=action_finished decision_id=3d15d32b-98e4-46ce-ae22-4109346925f2 source_format=pdf tool=highlight_region action=s7-card2-highlight_region outcome=completed capture_to_action_ms=313 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0
+t_ms=294500 INFO presentation_latency event=local_navigation decision_id=65fcafcc-461a-4f15-9ef6-3afffd6665cc tool=reset_view capture_to_proposal_ms=312
+t_ms=294500 INFO presentation_latency event=preflight_skipped decision_id=65fcafcc-461a-4f15-9ef6-3afffd6665cc source_format=pdf reason=locally_verified
+t_ms=294500 INFO presentation_latency event=action_finished decision_id=65fcafcc-461a-4f15-9ef6-3afffd6665cc source_format=pdf tool=reset_view action=- outcome=completed capture_to_action_ms=312 proposal_to_action_ms=0 preflight_ms=0 executor_ms=0

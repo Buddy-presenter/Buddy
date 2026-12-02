@@ -1,0 +1,50 @@
+{
+  "schema": "buddy.operating-cost-run.v1",
+  "format": "pdf",
+  "started_utc": "2026-12-01T23:56:03+00:00",
+  "code_commit": "5ffbda6be1f27e8693352dc3a6e3205b0e99a205",
+  "machine": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "python": "3.12.10",
+    "office": null
+  },
+  "speech": {
+    "replay": "scripted words at the recogniser boundary, one interim hypothesis per word",
+    "recognition_delay_ms": 0,
+    "word_seconds": 0.4,
+    "endpoint_seconds": 0.3,
+    "pause_seconds": 1.0
+  },
+  "desktop": {
+    "partial_growth_chars": 30,
+    "max_partial_checks": 60,
+    "decision_capacity": 2,
+    "confirm_mid_sentence": true,
+    "confirm_unless_confidence": 0.85,
+    "guard_mid_sentence": true
+  },
+  "api": {
+    "host": "loopback (127.0.0.1), local PostgreSQL",
+    "jev_model": "jev-1.14.0",
+    "jev_deadline_seconds": 2.0,
+    "jev_threshold": 0.5,
+    "jev_presenting_floor": 0.4,
+    "requests_per_minute": 200,
+    "candidate_mode": "direct_current",
+    "routes": {
+      "GET /api/v1/analyses/by-deck/{id}": 34,
+      "GET /api/v1/sessions/{id}/sync/events": 2,
+      "POST /api/v1/sessions": 1,
+      "POST /api/v1/sessions/{id}/agent": 73,
+      "POST /api/v1/sessions/{id}/candidates/prepare": 1,
+      "POST /api/v1/sessions/{id}/sync/commands": 36,
+      "POST /api/v2/analyses/{id}/actions/{action}/manual-approval": 32,
+      "PUT /api/v1/sessions/{id}/slide-image": 8
+    }
+  },
+  "deck": {
+    "slides": 8,
+    "saved_actions": 32
+  }
+}
