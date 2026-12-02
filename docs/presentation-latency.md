@@ -69,7 +69,7 @@ Buddy decides while the presenter is still talking. It does not wait for a pause
 
 - **No "speech is ongoing" note:** unfinished speech used to reach Jev with a note that the sentence was still being spoken. Jev then waited for the end, so commands followed by a comma or more words ("We go to the next slide, where…") were answered with *stay*. The note has been removed.
   - Real Jev, Team Update slide: "next slide" phrasings went from 3/8 to 7/8 acted on.
-  - On 8 half-sentences whose unheard ending cancels the action, the note blocked 4 and its removal blocks 3. The extra case is the question "Should we go to the next slide…". The others ("We'll…", "In a moment…", "I was going to…") acted either way. Evidence: `build/evaluations/16-continuous-listening/probe_jev.py` (local).
+  - On 8 half-sentences whose unheard ending cancels the action, the note blocked 4 and its removal blocks 3. The extra case is the question "Should we go to the next slide…". The others ("We'll…", "In a moment…", "I was going to…") acted either way. Probe: [`probe_jev.py`](../evaluation/continuous-listening/probe_jev.py) (these results were not kept).
 
 On a simulation of 20 run-on sentences with a command in the middle, at a normal speaking pace and with 0.8 s Jev answers, the old rules checked **0 of 20** commands before the sentence ended: their three checks were all spent before the command was spoken.
 
@@ -77,7 +77,7 @@ The new rules checked **20 of 20**, with a median delay of 0 s after the command
 
 The cost is about 14 checks per long sentence instead of 3, so expect roughly 4 to 5 times more Jev calls while the presenter talks without pausing. The server's limit is 200 a minute.
 
-Evidence: `build/evaluations/16-continuous-listening/` (local).
+Records: [evaluation/continuous-listening](../evaluation/continuous-listening/README.md).
 
 ### The live operator (#280)
 

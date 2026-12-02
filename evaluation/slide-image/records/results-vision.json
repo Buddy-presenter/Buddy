@@ -1,0 +1,4082 @@
+[
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 666.5060000377707,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s1-a0",
+  "ms": 266.8945000041276,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 215.42200003750622,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 251.42519996734336,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 212.4840000178665,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s1-a1",
+  "ms": 332.0872000185773,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 183.43400000594556,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 260.9029999584891,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 195.77549997484311,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s1-a2",
+  "ms": 250.34410000080243,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 187.41519999457523,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s1-a2",
+  "ms": 252.31039995560423,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 179.47179998736829,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s1-a3",
+  "ms": 219.47179996641353,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 198.23610002640635,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s1-a3",
+  "ms": 228.07640000246465,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s1-a4",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 185.00600004335865,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s1-a4",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s1-a4",
+  "ms": 368.52650000946596,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s1-a4",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 196.86780002666637,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s1-a4",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s1-a4",
+  "ms": 348.68230001302436,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s1-a0",
+  "ms": 189.6345000131987,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s1-a0",
+  "ms": 232.52170003252104,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s1-a0",
+  "ms": 209.628899989184,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s1-a0",
+  "ms": 266.81489998009056,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 257.92820000788197,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s1-a2",
+  "ms": 222.79809997417033,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 214.7020999691449,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s1-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s1-a2",
+  "ms": 245.52200001198798,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 209.32730002095923,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s1-a3",
+  "ms": 253.04720003623515,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 208.96709995577112,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s1-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s1-a3",
+  "ms": 224.1228999919258,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s1-a1",
+  "ms": 182.61989997699857,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s1-a1",
+  "ms": 259.06640000175685,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 197.61429994832724,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s1-a1",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 254.23500000033528,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 179.48569997679442,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s1-a0",
+  "ms": 221.3573000044562,
+  "correct": true
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 188.15079994965345,
+  "correct": false
+ },
+ {
+  "current": "s1",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s1-a0",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 252.94730003224686,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 209.51870002318174,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s2-a0",
+  "ms": 208.36899999994785,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 220.68359999684617,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s2-a0",
+  "ms": 258.8656999869272,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s2-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 204.08910000696778,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s2-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s2-a1",
+  "ms": 218.1288000429049,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s2-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 186.80819997098297,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s2-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s2-a1",
+  "ms": 219.73940002499148,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 218.08599994983524,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s2-a2",
+  "ms": 217.72029995918274,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 213.6101999785751,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s2-a2",
+  "ms": 228.94479997921735,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 200.02129999920726,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s2-a0",
+  "ms": 209.09670001128688,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s2-a0",
+  "ms": 206.5665999543853,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s2-a0",
+  "ms": 242.16610001167282,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 212.39840000635013,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s2-a2",
+  "ms": 216.74819994950667,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 186.82730000000447,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s2-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s2-a2",
+  "ms": 254.25100000575185,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s2-a0",
+  "ms": 230.5855000158772,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s2-a0",
+  "ms": 257.54709995817393,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 170.4666999867186,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s2-a0",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 222.98449999652803,
+  "correct": false
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 192.8438000031747,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "c0",
+  "ms": 275.10550001170486,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 193.73959995573387,
+  "correct": true
+ },
+ {
+  "current": "s2",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 258.4545999998227,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 278.9517999626696,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s3-a0",
+  "ms": 236.0490999999456,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 198.57259996933863,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s3-a0",
+  "ms": 223.00800000084564,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s3-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 217.62489998945966,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s3-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s3-a1",
+  "ms": 276.5464999829419,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s3-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 194.05800005188212,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s3-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 245.3935999656096,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 211.5586000145413,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s3-a2",
+  "ms": 231.04899999452755,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 185.51630002912134,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 240.84959999890998,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 199.83870000578463,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s3-a3",
+  "ms": 269.38409998547286,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 183.41649998910725,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 272.22020004410297,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 202.07179995486513,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s3-a4",
+  "ms": 205.04450000589713,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 201.09220000449568,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s3-a4",
+  "ms": 244.037099997513,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s3-a0",
+  "ms": 184.11509995348752,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s3-a0",
+  "ms": 247.21210001735017,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s3-a0",
+  "ms": 190.81429997459054,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s3-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s3-a0",
+  "ms": 296.16520000854507,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 196.74260000465438,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s3-a2",
+  "ms": 222.15270000742748,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 210.92759998282418,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s3-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 228.7588000181131,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 223.16459997091442,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s3-a3",
+  "ms": 265.39589994354174,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 188.63899999996647,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 212.70420000655577,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s3-a3",
+  "ms": 199.49279999127612,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s3-a3",
+  "ms": 264.73739999346435,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 195.19900000886992,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s3-a3",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 279.16820003883913,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 192.1403000014834,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s3-a4",
+  "ms": 240.48490001587197,
+  "correct": true
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 199.15800000308082,
+  "correct": false
+ },
+ {
+  "current": "s3",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s3-a4",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 202.27950002299622,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 208.28369999071583,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s4-a0",
+  "ms": 221.68069996405393,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 189.611200010404,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 218.8692000345327,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s4-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 202.15309999184683,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s4-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s4-a1",
+  "ms": 221.6587999719195,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s4-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 194.35170001816005,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s4-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 261.43100002082065,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 191.3790000253357,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s4-a2",
+  "ms": 235.40270002558827,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 198.83439998375252,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s4-a2",
+  "ms": 228.7785999942571,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 199.1592000122182,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s4-a3",
+  "ms": 222.04369999235496,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 191.72800000524148,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s4-a3",
+  "ms": 219.18830001959577,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 182.8469000174664,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s4-a0",
+  "ms": 219.5565999718383,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s4-a0",
+  "ms": 219.98260001419112,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 269.75420000962913,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 186.86900002649054,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s4-a2",
+  "ms": 195.79719996545464,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 278.921699966304,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s4-a2",
+  "ms": 277.08719996735454,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 236.11329996492714,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s4-a3",
+  "ms": 199.0832999581471,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 237.98410000745207,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s4-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s4-a3",
+  "ms": 259.54910001019016,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "c0",
+  "ms": 216.38949995394796,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s4-a0",
+  "ms": 223.97110000019893,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "s4-a3",
+  "ms": 172.79089998919517,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s4-a0",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 233.89990004943684,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 208.67610001005232,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s4-a2",
+  "ms": 231.34290002053604,
+  "correct": true
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 228.82409999147058,
+  "correct": false
+ },
+ {
+  "current": "s4",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s4-a2",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "s4-a2",
+  "ms": 215.262999990955,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 216.8948000180535,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s5-a0",
+  "ms": 234.35300000710413,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 201.48230000631884,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 253.9687999524176,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s5-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 213.4546999586746,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s5-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s5-a1",
+  "ms": 234.0074999956414,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s5-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 183.42469999333844,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s5-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 219.03739997651428,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 188.49630001932383,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s5-a2",
+  "ms": 211.53190004406497,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 186.46689999150112,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s5-a2",
+  "ms": 259.7057999810204,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s5-a0",
+  "ms": 208.73869996285066,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s5-a0",
+  "ms": 215.50539997406304,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s5-a0",
+  "ms": 170.5919000087306,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s5-a0",
+  "ms": 211.15749998716637,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 213.0215999786742,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s5-a2",
+  "ms": 222.41590003250167,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s5-a2",
+  "ms": 201.04000001447275,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s5-a2",
+  "ms": 218.95740000763908,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s5-a2",
+  "ms": 184.27700002212077,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s5-a2",
+  "ms": 219.61869997903705,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 172.30279999785125,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s5-a2",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "s5-a2",
+  "ms": 212.54910004790872,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "s5-a0",
+  "ms": 205.37889999104664,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s5-a0",
+  "ms": 240.40899996180087,
+  "correct": true
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 179.0315000107512,
+  "correct": false
+ },
+ {
+  "current": "s5",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s5-a0",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 240.74480001581833,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 201.8785999971442,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s6-a0",
+  "ms": 282.6305999769829,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 180.45420001726598,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s6-a0",
+  "ms": 217.4411000451073,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s6-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 217.09159994497895,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s6-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s6-a1",
+  "ms": 217.3839000170119,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s6-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 223.1681999983266,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s6-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s6-a1",
+  "ms": 236.58279998926446,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 206.78599999519065,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s6-a2",
+  "ms": 217.70900004776195,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 189.59270004415885,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s6-a2",
+  "ms": 226.27299994928762,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 198.8868999760598,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s6-a0",
+  "ms": 217.51389995915815,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s6-a0",
+  "ms": 186.19849998503923,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s6-a0",
+  "ms": 216.24039998278022,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 218.21340004680678,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s6-a2",
+  "ms": 220.36630002548918,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s6-a2",
+  "ms": 202.42960000177845,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s6-a2",
+  "ms": 225.52949999226257,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s6-a2",
+  "ms": 212.4714000383392,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s6-a2",
+  "ms": 226.81459999876097,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 211.98049996746704,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s6-a2",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "s6-a2",
+  "ms": 259.75769996875897,
+  "correct": true
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "s6-a2",
+  "ms": 188.54090000968426,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "c0",
+  "ms": 199.06020001508296,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 203.40250001754612,
+  "correct": false
+ },
+ {
+  "current": "s6",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s6-a0",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 247.8670999989845,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 164.6658999961801,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s7-a0",
+  "ms": 263.53609998477623,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 199.1482999874279,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 214.53520003706217,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 216.31849999539554,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s7-a1",
+  "ms": 241.7326999711804,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 225.2738000242971,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 217.31440001167357,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 170.67599995061755,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s7-a2",
+  "ms": 236.0566999996081,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 197.58099998580292,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 230.62350001418963,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 196.98499998776242,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s7-a3",
+  "ms": 245.82870001904666,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 207.4395000236109,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s7-a3",
+  "ms": 192.17639998532832,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s7-a0",
+  "ms": 200.3870999906212,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s7-a0",
+  "ms": 208.20309995906428,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s7-a0",
+  "ms": 208.81059998646379,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s7-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 209.6089000115171,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 208.56860000640154,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s7-a2",
+  "ms": 225.2176000038162,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 197.60660000611097,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s7-a2",
+  "ms": 240.1769999996759,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 174.45380002027377,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s7-a3",
+  "ms": 260.57980000041425,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 199.33950004633516,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s7-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s7-a3",
+  "ms": 257.19869998283684,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s7-a1",
+  "ms": 195.74029999785125,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s7-a1",
+  "ms": 343.39610004099086,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 240.29240000527352,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s7-a1",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 247.44120001560077,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "s7-a2",
+  "ms": 200.5053000175394,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s7-a2",
+  "ms": 218.94009999232367,
+  "correct": true
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 187.73939996026456,
+  "correct": false
+ },
+ {
+  "current": "s7",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s7-a2",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "s7-a2",
+  "ms": 208.70860002469271,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 185.11479999870062,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s8-a0",
+  "ms": 252.6003000093624,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 181.09999998705462,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s8-a0",
+  "ms": 244.65529998997226,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 184.60529996082187,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s8-a1",
+  "ms": 212.81110000563785,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 189.38980001257733,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 248.75110003631562,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 191.80209998739883,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s8-a2",
+  "ms": 219.83939997153357,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 178.51719999453053,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s8-a2",
+  "ms": 209.77890002541244,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s8-a0",
+  "ms": 199.09439998446032,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s8-a0",
+  "ms": 229.1003999998793,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s8-a0",
+  "ms": 218.56680000200868,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s8-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s8-a0",
+  "ms": 272.35109999310225,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 191.4705000235699,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s8-a2",
+  "ms": 233.0025000264868,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s8-a2",
+  "ms": 205.59029997093603,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s8-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s8-a2",
+  "ms": 241.03000003378838,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s8-a2",
+  "ms": 193.5859000077471,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s8-a1",
+  "ms": 292.0324999722652,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 206.347800034564,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s8-a1",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 272.78579998528585,
+  "correct": false
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 212.24520000396296,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "c0",
+  "ms": 229.02129997964948,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 178.38779999874532,
+  "correct": true
+ },
+ {
+  "current": "s8",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "c0",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 198.63479997729883,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 168.78080001333728,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s9-a0",
+  "ms": 328.067300026305,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 330.15290001640096,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 290.26570002315566,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s9-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 264.8846000083722,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s9-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s9-a1",
+  "ms": 231.17589997127652,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s9-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 234.02139998506755,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s9-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 259.17389994719997,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 231.56260000541806,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s9-a2",
+  "ms": 263.0382000352256,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 192.32390000252053,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 266.6080000344664,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 176.32320005213842,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s9-a3",
+  "ms": 207.82660000259057,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 203.89270002488047,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 223.1290999916382,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s9-a4",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 176.31419998360798,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s9-a4",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s9-a4",
+  "ms": 242.05719999736175,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s9-a4",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 199.34910000301898,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Zoom into the purple one."
+  ],
+  "expected": "s9-a4",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 220.32770002260804,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 218.80349999992177,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s9-a0",
+  "ms": 266.60010003251955,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s9-a0",
+  "ms": 187.12989997584373,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 231.31939995801076,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 207.9043000121601,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s9-a2",
+  "ms": 219.29899998940527,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 193.78430000506341,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s9-a4",
+  "ms": 241.34220002451912,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 186.9295000215061,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s9-a3",
+  "ms": 265.2057000086643,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 178.18240000633523,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s9-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 264.59660002728924,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s9-a0",
+  "ms": 208.5728000383824,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s9-a0",
+  "ms": 219.84739997424185,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 438.9290999970399,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s9-a0",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 249.24620002275333,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 250.87930000154302,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s9-a2",
+  "ms": 222.3295000148937,
+  "correct": true
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 201.3623000239022,
+  "correct": false
+ },
+ {
+  "current": "s9",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s9-a2",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 210.18910000566393,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 193.24230001075193,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s10-a0",
+  "ms": 215.66840005107224,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 205.95119998324662,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the red one."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "s10-a0",
+  "ms": 267.7325999829918,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s10-a1",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "s10-a0",
+  "ms": 188.81880003027618,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s10-a1",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s10-a1",
+  "ms": 256.6532999626361,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s10-a1",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 175.13799999142066,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the blue one."
+  ],
+  "expected": "s10-a1",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 210.0446000113152,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 180.251199984923,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s10-a2",
+  "ms": 219.03960005147383,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 173.7000999855809,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the green one."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 220.56400001747534,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_colour",
+  "condition": "full",
+  "got": "c0",
+  "ms": 187.09139997372404,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_colour",
+  "condition": "full+image",
+  "got": "s10-a3",
+  "ms": 232.78910003136843,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_colour",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 198.900000017602,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Zoom into the orange one."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_colour",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 253.02219996228814,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "s10-a0",
+  "ms": 224.73610000452027,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s10-a0",
+  "ms": 235.616099962499,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s10-a0",
+  "ms": 222.78809995623305,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Let's look at the box on the far left."
+  ],
+  "expected": "s10-a0",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "s10-a0",
+  "ms": 211.2589000025764,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 175.93319999286905,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s10-a2",
+  "ms": 217.3330999794416,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "s10-a3",
+  "ms": 277.0818999852054,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Look at the one in the top right corner."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 215.19079996505752,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_position",
+  "condition": "full",
+  "got": "c0",
+  "ms": 200.91960002901033,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_position",
+  "condition": "full+image",
+  "got": "s10-a3",
+  "ms": 210.56559996213764,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_position",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 207.37320004263893,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Now the one at the bottom left."
+  ],
+  "expected": "s10-a3",
+  "category": "vision_position",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 261.2596999970265,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_value",
+  "condition": "full",
+  "got": "s10-a2",
+  "ms": 184.31570002576336,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_value",
+  "condition": "full+image",
+  "got": "s10-a2",
+  "ms": 216.17550001246855,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_value",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 221.37559996917844,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Focus on the biggest number on this slide."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_value",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 219.82170001138002,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_kind",
+  "condition": "full",
+  "got": "c0",
+  "ms": 185.7447000220418,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_kind",
+  "condition": "full+image",
+  "got": "s10-a2",
+  "ms": 258.45729996217415,
+  "correct": true
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_kind",
+  "condition": "thin",
+  "got": "c0",
+  "ms": 215.14310000929981,
+  "correct": false
+ },
+ {
+  "current": "s10",
+  "segments": [
+   "Show me the bar chart."
+  ],
+  "expected": "s10-a2",
+  "category": "vision_kind",
+  "condition": "thin+image",
+  "got": "c0",
+  "ms": 252.1658000187017,
+  "correct": false
+ }
+]

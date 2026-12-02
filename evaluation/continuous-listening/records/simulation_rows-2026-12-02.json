@@ -1,0 +1,246 @@
+{
+ "old": [
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and let's zoom into the regional table while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so let's zoom into the regional table because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and highlight the twelve percent growth while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so highlight the twelve percent growth because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and go to the next slide while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so go to the next slide because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and remove the highlight while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so remove the highlight because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and zoom out to the full slide while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so zoom out to the full slide because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and show the customer churn chart while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so show the customer churn chart because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and go back to the previous slide while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so go back to the previous slide because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and highlight the operating costs line while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so highlight the operating costs line because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and let's look at the north region figures while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so let's look at the north region figures because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and move on to the next steps slide while I walk you through what these numbers actually mean for the business",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so move on to the next steps slide because that is where most of the change happened over the last few months",
+   "checks": 3,
+   "caught_before_sentence_end": false,
+   "delay_s": null
+  }
+ ],
+ "new": [
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and let's zoom into the regional table while I walk you through what these numbers actually mean for the business",
+   "checks": 15,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so let's zoom into the regional table because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.42
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and highlight the twelve percent growth while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so highlight the twelve percent growth because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and go to the next slide while I walk you through what these numbers actually mean for the business",
+   "checks": 13,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so go to the next slide because that is where most of the change happened over the last few months",
+   "checks": 13,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and remove the highlight while I walk you through what these numbers actually mean for the business",
+   "checks": 13,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.03
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so remove the highlight because that is where most of the change happened over the last few months",
+   "checks": 13,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and zoom out to the full slide while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so zoom out to the full slide because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and show the customer churn chart while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so show the customer churn chart because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.42
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and go back to the previous slide while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so go back to the previous slide because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and highlight the operating costs line while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so highlight the operating costs line because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and let's look at the north region figures while I walk you through what these numbers actually mean for the business",
+   "checks": 15,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.41
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so let's look at the north region figures because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "so as you can see here the results this quarter were stronger than we expected and move on to the next steps slide while I walk you through what these numbers actually mean for the business",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  },
+  {
+   "utterance": "now before we go further I want to make sure everyone understands the context so move on to the next steps slide because that is where most of the change happened over the last few months",
+   "checks": 14,
+   "caught_before_sentence_end": true,
+   "delay_s": 0.0
+  }
+ ]
+}

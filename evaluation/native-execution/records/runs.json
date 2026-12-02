@@ -1,0 +1,25 @@
+{
+ "three-repeats": {
+  "schema": "buddy.jev-comparison.v1",
+  "corpus_sha256": "a3d8c6a2179eab4076d84799eb19ee4d55c9ebced6a05d43cbf72c3231d19160",
+  "cases": 51,
+  "repeats": 3,
+  "prepare_ms": {
+   "pdf": 173.95,
+   "pptx": 32.15
+  },
+  "scope": "Synthetic inputs; real local API/PostgreSQL, AWS S3/Bedrock/native QA, Cohere embeddings and Jev. Microphone and deployment not measured."
+ },
+ "rerun": {
+  "schema": "buddy.jev-comparison.v1",
+  "cohort": "default",
+  "corpus_sha256": "a3d8c6a2179eab4076d84799eb19ee4d55c9ebced6a05d43cbf72c3231d19160",
+  "cases": 51,
+  "repeats": 1,
+  "prepare_ms": {
+   "pdf": 26.18,
+   "pptx": 16.62
+  },
+  "scope": "Synthetic inputs; real local API/PostgreSQL, AWS S3/Bedrock/native QA, Cohere embeddings and Jev. Microphone and deployment not measured."
+ }
+}

@@ -1,0 +1,462 @@
+{
+ "set_sizes": {
+  "northwind": 300,
+  "search": 92,
+  "panel": 57,
+  "regressions": 24,
+  "deck10": 180,
+  "deck40": 240,
+  "deck120": 300
+ },
+ "errors": 0,
+ "settings": [
+  {
+   "confidence": 0.6,
+   "presenting_floor": 0.2,
+   "name": "old (before #254)",
+   "sets": {
+    "northwind": {
+     "correct": 284,
+     "n": 300,
+     "false_actions": 7,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 83,
+     "n": 92,
+     "false_actions": 6,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 160,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 208,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 260,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1071,
+    "n": 1193,
+    "false_actions": 16,
+    "do_nothing_cases": 324,
+    "accuracy": 0.8977
+   }
+  },
+  {
+   "confidence": 0.5,
+   "presenting_floor": 0.4,
+   "name": "current (#254)",
+   "sets": {
+    "northwind": {
+     "correct": 281,
+     "n": 300,
+     "false_actions": 9,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 87,
+     "n": 92,
+     "false_actions": 2,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 54,
+     "n": 57,
+     "false_actions": 1,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 22,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 164,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 264,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1083,
+    "n": 1193,
+    "false_actions": 12,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9078
+   }
+  },
+  {
+   "confidence": 0.55,
+   "presenting_floor": 0.3,
+   "name": "middle",
+   "sets": {
+    "northwind": {
+     "correct": 287,
+     "n": 300,
+     "false_actions": 6,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 85,
+     "n": 92,
+     "false_actions": 4,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 163,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 263,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1085,
+    "n": 1193,
+    "false_actions": 13,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9095
+   }
+  },
+  {
+   "confidence": 0.55,
+   "presenting_floor": 0.2,
+   "name": "",
+   "sets": {
+    "northwind": {
+     "correct": 287,
+     "n": 300,
+     "false_actions": 7,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 83,
+     "n": 92,
+     "false_actions": 6,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 163,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 263,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1083,
+    "n": 1193,
+    "false_actions": 16,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9078
+   }
+  },
+  {
+   "confidence": 0.5,
+   "presenting_floor": 0.3,
+   "name": "",
+   "sets": {
+    "northwind": {
+     "correct": 285,
+     "n": 300,
+     "false_actions": 9,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 85,
+     "n": 92,
+     "false_actions": 4,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 164,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 264,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1085,
+    "n": 1193,
+    "false_actions": 16,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9095
+   }
+  },
+  {
+   "confidence": 0.6,
+   "presenting_floor": 0.3,
+   "name": "",
+   "sets": {
+    "northwind": {
+     "correct": 284,
+     "n": 300,
+     "false_actions": 6,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 85,
+     "n": 92,
+     "false_actions": 4,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 160,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 208,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 260,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1073,
+    "n": 1193,
+    "false_actions": 13,
+    "do_nothing_cases": 324,
+    "accuracy": 0.8994
+   }
+  },
+  {
+   "confidence": 0.55,
+   "presenting_floor": 0.4,
+   "name": "",
+   "sets": {
+    "northwind": {
+     "correct": 283,
+     "n": 300,
+     "false_actions": 6,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 87,
+     "n": 92,
+     "false_actions": 2,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 54,
+     "n": 57,
+     "false_actions": 1,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 22,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 163,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 263,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1083,
+    "n": 1193,
+    "false_actions": 9,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9078
+   }
+  },
+  {
+   "confidence": 0.5,
+   "presenting_floor": 0.2,
+   "name": "",
+   "sets": {
+    "northwind": {
+     "correct": 285,
+     "n": 300,
+     "false_actions": 10,
+     "do_nothing_cases": 97
+    },
+    "search": {
+     "correct": 83,
+     "n": 92,
+     "false_actions": 6,
+     "do_nothing_cases": 30
+    },
+    "panel": {
+     "correct": 52,
+     "n": 57,
+     "false_actions": 3,
+     "do_nothing_cases": 15
+    },
+    "regressions": {
+     "correct": 24,
+     "n": 24,
+     "false_actions": 0,
+     "do_nothing_cases": 2
+    },
+    "deck10": {
+     "correct": 164,
+     "n": 180,
+     "false_actions": 0,
+     "do_nothing_cases": 45
+    },
+    "deck40": {
+     "correct": 211,
+     "n": 240,
+     "false_actions": 0,
+     "do_nothing_cases": 60
+    },
+    "deck120": {
+     "correct": 264,
+     "n": 300,
+     "false_actions": 0,
+     "do_nothing_cases": 75
+    }
+   },
+   "all": {
+    "correct": 1083,
+    "n": 1193,
+    "false_actions": 19,
+    "do_nothing_cases": 324,
+    "accuracy": 0.9078
+   }
+  }
+ ]
+}

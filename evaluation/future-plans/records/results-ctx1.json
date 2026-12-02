@@ -1,0 +1,156 @@
+[
+ {
+  "current": "campaigns",
+  "sentence": "We're going to launch the new website in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.64,
+   "slide@website": 0.3
+  },
+  "presenting_now": 0.96,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "So the new website launches in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.78,
+   "slide@website": 0.17
+  },
+  "presenting_now": 0.95,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "In January we launch the new website.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.71,
+   "slide@website": 0.24
+  },
+  "presenting_now": 0.95,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "Let's talk about the next steps.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.82,
+   "no_action": 0.11
+  },
+  "presenting_now": 0.31,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "The big one is launching the new website.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.52,
+   "slide@website": 0.28
+  },
+  "presenting_now": 0.85,
+  "result": "do nothing"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "That's why the new website is coming in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.57,
+   "slide@website": 0.38
+  },
+  "presenting_now": 0.93,
+  "result": "do nothing"
+ },
+ {
+  "current": "campaigns",
+  "sentence": "Our next step is launching the new website in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.9,
+   "slide@website": 0.07
+  },
+  "presenting_now": 0.97,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "We're going to launch the new website in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "So the new website launches in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.99,
+   "no_action": 0.01
+  },
+  "presenting_now": 0.94,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "In January we launch the new website.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.99,
+   "no_action": 0.01
+  },
+  "presenting_now": 0.95,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "Let's talk about the next steps.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.92,
+   "no_action": 0.06
+  },
+  "presenting_now": 0.32,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "The big one is launching the new website.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.92,
+   "no_action": 0.06
+  },
+  "presenting_now": 0.88,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "That's why the new website is coming in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 0.98,
+   "no_action": 0.01
+  },
+  "presenting_now": 0.91,
+  "result": "slide@next-steps"
+ },
+ {
+  "current": "website",
+  "sentence": "Our next step is launching the new website in January.",
+  "jev_top_choice": "slide@next-steps",
+  "top_probabilities": {
+   "slide@next-steps": 1.0,
+   "no_action": 0.0
+  },
+  "presenting_now": 0.96,
+  "result": "slide@next-steps"
+ }
+]

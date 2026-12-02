@@ -1,0 +1,65 @@
+{
+ "note": "Asked from each slide in asked_from (value: the view on that slide). Every sentence states the decided plan on the Next Steps slide, so the intended outcome is slide@next-steps.",
+ "expected": "slide@next-steps",
+ "asked_from": {
+  "campaigns": "slide",
+  "website": "slide"
+ },
+ "sentences": [
+  "We're going to launch the new website in January.",
+  "So the new website launches in January.",
+  "In January we launch the new website.",
+  "Let's talk about the next steps.",
+  "The big one is launching the new website.",
+  "That's why the new website is coming in January.",
+  "Our next step is launching the new website in January."
+ ],
+ "slides": [
+  {
+   "id": "intro",
+   "summary": "Q4 Marketing Update. Agenda: results, campaigns, website, next steps.",
+   "actions": []
+  },
+  {
+   "id": "results",
+   "summary": "Q4 results: leads up 30 percent, cost per lead down to 42 dollars.",
+   "actions": [
+    {
+     "id": "leads-chart",
+     "type": "zoom_region",
+     "purpose": "Show the leads growth chart",
+     "text": "Leads +30%"
+    }
+   ]
+  },
+  {
+   "id": "campaigns",
+   "summary": "Campaigns: the autumn email campaign and the LinkedIn ads performed best.",
+   "actions": [
+    {
+     "id": "campaign-table",
+     "type": "zoom_region",
+     "purpose": "Show campaign performance table",
+     "text": "Email 4.1% CTR, LinkedIn 2.3% CTR"
+    }
+   ]
+  },
+  {
+   "id": "website",
+   "summary": "Website today: the current site is slow and hard to update; mobile traffic is 60 percent.",
+   "actions": [
+    {
+     "id": "traffic-chart",
+     "type": "zoom_region",
+     "purpose": "Show traffic by device",
+     "text": "Mobile 60% Desktop 40%"
+    }
+   ]
+  },
+  {
+   "id": "next-steps",
+   "summary": "Next Steps. We are going to launch the new website in January.",
+   "actions": []
+  }
+ ]
+}
