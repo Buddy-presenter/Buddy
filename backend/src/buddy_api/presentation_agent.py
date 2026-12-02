@@ -87,6 +87,14 @@ class AgentRequest(Model):
     web_search: bool = False
     # Buddy's search panel is open: Jev may also close or scroll it.
     search_panel_open: bool = False
+    # The live operator (#280): Jev chooses from the whole deck and is told which slide the
+    # latest sentence began on, what Buddy already did for it, and the words it acted on.
+    operator: bool = False
+    sentence_start_slide_id: str | None = Field(default=None, min_length=1, max_length=128)
+    done_this_sentence: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
+        default=(), max_length=8
+    )
+    acted_on_text: str | None = Field(default=None, min_length=1, max_length=4096, repr=False)
 
     @model_validator(mode="after")
     def coherent(self) -> "AgentRequest":
@@ -101,6 +109,10 @@ class AgentRequest(Model):
                         "decision_model",
                         "web_search",
                         "search_panel_open",
+                        "operator",
+                        "sentence_start_slide_id",
+                        "done_this_sentence",
+                        "acted_on_text",
                     }
                 ),
                 "protocol": "presentation-candidates.v1",
@@ -535,7 +547,11 @@ def region_position(
 
 
 def options(
-    source: AgentInput, candidates: tuple[Candidate, ...], *, max_options: int = 10
+    source: AgentInput,
+    candidates: tuple[Candidate, ...],
+    *,
+    max_options: int = 10,
+    other_slide_items: bool = False,
 ) -> tuple[tuple[Target, ...], list[dict[str, object]]]:
     slides = list(candidate_slides(source.analysis))
     positions = {s.slide_id: i for i, s in enumerate(slides)}
@@ -573,10 +589,12 @@ def options(
                     slide_id=slide.slide_id,
                 )
         else:
-            if slide.slide_id != source.current:
+            if slide.slide_id != source.current and not other_slide_items:
                 # The desktop zooms or highlights only the slide on screen, so an action on
                 # another slide could never run (#187). That slide stays reachable through
-                # its navigation option; its actions are offered once it is shown.
+                # its navigation option; its actions are offered once it is shown. The live
+                # operator (#280) offers them anyway and turns a choice into a move there
+                # first (see operator_step).
                 continue
             action = next(
                 (
@@ -654,18 +672,19 @@ JEV_EXTRA_OPTIONS = 5
 
 
 def direct_current_options(
-    source: AgentInput,
+    source: AgentInput, *, whole_deck: bool = False
 ) -> tuple[tuple[Candidate, ...], tuple[Target, ...], list[dict[str, object]]]:
-    """Prototype: every eligible current-slide action and every slide, without retrieval.
+    """Every eligible current-slide action and every slide, without retrieval.
 
-    Reuse the same descriptions, exact saved geometry, and server-owned target mapping.
-    Fail closed when the complete menu exceeds Jev's limit; never silently truncate it.
+    With ``whole_deck`` (the live operator, #280) the eligible actions of every slide are
+    offered too. Reuse the same descriptions, exact saved geometry, and server-owned target
+    mapping. Fail closed when the complete menu exceeds Jev's limit; never silently truncate it.
     """
     slides = tuple(candidate_slides(source.analysis))
     actions = tuple(
-        action
+        (slide.slide_id, action)
         for slide in slides
-        if slide.slide_id == source.current
+        if whole_deck or slide.slide_id == source.current
         for action in slide.actions
         if candidate_action_eligible(action)
     )
@@ -680,15 +699,33 @@ def direct_current_options(
     ) + tuple(
         Candidate(
             kind=cast(Literal["zoom_region", "highlight_region"], action.action.type),
-            slide_id=source.current,
+            slide_id=slide_id,
             action_id=action.action.instance_id,
             reason="purpose",
             score=0,
         )
-        for action in actions
+        for slide_id, action in actions
     )
-    targets, descriptions = options(source, candidates, max_options=255)
+    targets, descriptions = options(
+        source, candidates, max_options=255, other_slide_items=whole_deck
+    )
     return candidates, targets, descriptions
+
+
+def operator_step(source: AgentInput, target: Target) -> Target:
+    """The step to take now for a chosen target (#280).
+
+    A zoom or highlight on another slide cannot run where the presenter is, so the step is a
+    move to that slide; the desktop asks again from there and Jev then picks the item.
+    """
+    if target.tool not in {"zoom_region", "highlight_region"} or target.slide_id == source.current:
+        return target
+    slides = [s.slide_id for s in candidate_slides(source.analysis)]
+    offset = slides.index(target.slide_id) - slides.index(source.current)
+    return Target(
+        tool="next_slide" if offset == 1 else "previous_slide" if offset == -1 else "go_to_slide",
+        slide_id=target.slide_id,
+    )
 
 
 def checked_selection(
@@ -705,8 +742,33 @@ def checked_selection(
     return targets[index]
 
 
+def describe_step(label: str, numbers: dict[str, int], purposes: dict[str, str]) -> str | None:
+    """A step the desktop already took for this sentence, in words for Jev (#280).
+
+    The desktop sends ``tool:slide_id[:action_id]``; unknown slides or items are dropped, so
+    the label is never echoed to the model verbatim.
+    """
+    tool, _, rest = label.partition(":")
+    slide_id, _, action_id = rest.partition(":")
+    number = numbers.get(slide_id)
+    if number is None:
+        return None
+    if tool in {"next_slide", "previous_slide", "go_to_slide"}:
+        return f"went to slide {number}"
+    if tool == "reset_view":
+        return f"showed slide {number} in full again"
+    if tool in {"zoom_region", "highlight_region"} and action_id in purposes:
+        verb = "zoomed into" if tool == "zoom_region" else "highlighted"
+        return f"{verb} {purposes[action_id][:200]} on slide {number}"
+    return None
+
+
 def decision_passage(
-    source: AgentInput, values: AgentRequest, descriptions: list[dict[str, object]]
+    source: AgentInput,
+    values: AgentRequest,
+    descriptions: list[dict[str, object]],
+    *,
+    operator: bool = False,
 ) -> dict[str, object]:
     """The production provider input, also used by permissioned offline replay."""
     current_slide = next(
@@ -742,6 +804,20 @@ def decision_passage(
         passage["web_search"] = True
         if getattr(values, "search_panel_open", False):
             passage["search_panel_open"] = True
+    if operator:
+        slides = list(candidate_slides(source.analysis))
+        numbers = {s.slide_id: i + 1 for i, s in enumerate(slides)}
+        purposes = {a.action.instance_id: a.action.purpose for s in slides for a in s.actions}
+        start = getattr(values, "sentence_start_slide_id", None)
+        passage["operator"] = {
+            "start_slide_number": numbers.get(start or source.current, numbers[source.current]),
+            "done": [
+                described
+                for label in getattr(values, "done_this_sentence", ())
+                if (described := describe_step(label, numbers, purposes)) is not None
+            ],
+            "acted_on": getattr(values, "acted_on_text", None),
+        }
     # Unfinished speech is sent as it is, with no note that the sentence is unfinished (#270).
     # That note made Jev wait for the sentence to end, so mid-sentence commands ("We go to the next
     # slide, where...") were never acted on, while it hardly prevented early actions.
@@ -1112,8 +1188,12 @@ def agent_router() -> APIRouter:
                         begin_phase("retrieval")
                         semantic = request.app.state.semantic_candidates
                         direct = runtime.settings.candidate_mode == "direct_current"
+                        # The live operator (#280) needs Jev's whole-deck menu.
+                        operator = direct and values.operator
                         if direct:
-                            candidates, targets, descriptions = direct_current_options(source)
+                            candidates, targets, descriptions = direct_current_options(
+                                source, whole_deck=operator
+                            )
                         elif semantic is not None and decision_diagnostics is not None:
                             candidates = await semantic.retrieve(
                                 source.analysis,
@@ -1183,7 +1263,9 @@ def agent_router() -> APIRouter:
                             finish_phase()
                         else:
                             begin_phase("selection")
-                            passage = decision_passage(source, values, descriptions)
+                            passage = decision_passage(
+                                source, values, descriptions, operator=operator
+                            )
                             image = request.app.state.slide_images.get(
                                 identifier, principal.id, source.current
                             )
@@ -1198,6 +1280,10 @@ def agent_router() -> APIRouter:
                             finish_phase()
                             decision_source = "model"
                     target = checked_selection(selection, targets, len(values.segments))
+                    if decision_source == "model" and values.operator:
+                        chosen, target = target, operator_step(source, target)
+                        if target != chosen:
+                            record_decision_trace(operator_item_on_other_slide=chosen.slide_id)
                     reason = (
                         "stay"
                         if target.tool == "no_action" and selection.reason != "uncertain"
