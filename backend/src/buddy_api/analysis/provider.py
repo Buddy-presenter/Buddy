@@ -219,7 +219,10 @@ LIVE_DESCRIPTIONS = (
     "would be spoken about: its plain name, what it shows, and its key value, label or term "
     "when it has one (for example 'The quarterly revenue chart: revenue grew from $41M to "
     "$48M' or 'The total of 14 new hires'). Never use a purpose that does not say what the "
-    "target is, such as 'emphasize this' or 'focus on the key point'. "
+    "target is, such as 'emphasize this' or 'focus on the key point'. Presenters also ask to "
+    "zoom into whole blocks ('zoom into the evaluation numbers'), so every substantive page "
+    "also gets one zoom_region on its main content block (its list, table, chart or group of "
+    "values), named the way a presenter would call it. "
 )
 
 

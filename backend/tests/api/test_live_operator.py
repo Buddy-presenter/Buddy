@@ -10,7 +10,6 @@ import httpx
 
 from buddy_api.agent_provider import (
     JEV_OPERATOR_INSTRUCTIONS,
-    JEV_OPERATOR_NOW,
     JevDecisionProvider,
     jev_request,
 )
@@ -136,7 +135,8 @@ def test_the_operator_request_uses_the_operator_instructions():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     asyncio.run(JevDecisionProvider("test-key", client).select(passage()))
     assert seen["questions"]["action"]["instructions"].startswith(JEV_OPERATOR_INSTRUCTIONS)
-    assert seen["questions"]["presenting_now"]["instructions"] == JEV_OPERATOR_NOW
+    # Only "which action?": no separate "presenting now?" score can veto Jev's choice (#284).
+    assert set(seen["questions"]) == {"action"}
 
 
 def test_analysis_writes_summaries_and_purposes_for_live_matching():
