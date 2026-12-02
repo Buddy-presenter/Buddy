@@ -661,6 +661,8 @@ class PresentWidget(Page):
         microphone_layout.addWidget(self.agent_proposal)
         self.agent.status.connect(self.agent_status.setText)
         self.agent.proposed.connect(self._agent_proposed)
+        # After a step runs, Buddy asks again about the same words from the new view (#280).
+        self.transition_observed.connect(self.agent.action_completed)
         policy_row = QHBoxLayout()
         self.policy_enabled = QCheckBox("Automatic transitions")
         self.policy_enabled.setAccessibleName("Allow automatic presentation transitions")
