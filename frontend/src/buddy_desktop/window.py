@@ -166,6 +166,7 @@ class MainWindow(QMainWindow):
         self.library.desktop_check_needed.connect(self._open_desktop_check)
         self.review.powerpoint_present_requested.connect(self._present_saved_powerpoint)
         self.review.powerpoint_invalidated.connect(self.present.invalidate_saved_powerpoint)
+        self.review.saved_actions_changed.connect(self.present.reload_saved_actions)
         self.review.back_requested.connect(lambda: self.navigation.setCurrentRow(1))
         self.review.signin_requested.connect(self._show_account_controls)
         self.library.private_invalidated.connect(self._clear_private_pdf)

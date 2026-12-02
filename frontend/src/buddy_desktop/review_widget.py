@@ -250,6 +250,8 @@ class ReviewWidget(Page):
     visual_qa_progress = Signal(int, int, int, object)
     # (generation, actions done, total, current attempt) while checking on this PC.
     check_step = Signal(int, int, int, int)
+    # A manual approval changed which saved actions Present may use (analysis id).
+    saved_actions_changed = Signal(str)
 
     def __init__(self, config: AppConfig, account: AccountWidget) -> None:
         super().__init__(
@@ -1360,6 +1362,7 @@ class ReviewWidget(Page):
         elif isinstance(result, ManualApprovalResult):
             self.analysis = result.analysis
             self._display_page()
+            self.saved_actions_changed.emit(str(result.analysis.id))
             self.notice.setText(
                 "Action manually approved and available in Present."
                 if result.approved

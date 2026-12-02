@@ -1964,6 +1964,17 @@ class PresentWidget(Page):
                 {"region": dict(zip(("x", "y", "width", "height"), action.region, strict=True))},
             )
 
+    def reload_saved_actions(self, analysis_id: str) -> None:
+        """Reload saved actions after Review approves or revokes one.
+
+        The presenter loads them once per analysis. Without this, an action approved while the
+        deck is open stayed "unavailable" here: Jev could choose it on the server, but the
+        device rejected it, and on-device commands could not find it.
+        """
+        analysis = self._generated_analysis
+        if analysis is not None and str(analysis.id) == analysis_id:
+            self._load_generated(None)
+
     def _apply_generated(self) -> None:
         identifier = self.generated_actions.currentData()
         if isinstance(identifier, str):

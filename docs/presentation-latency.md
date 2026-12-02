@@ -64,9 +64,11 @@ Measured time and Jev cost per successful action, per format, are in [operating 
 
 Buddy decides while the presenter is still talking. It does not wait for a pause or a full stop.
 
-- **When Buddy asks:** while a sentence is still being recognised, Buddy re-checks it every time about two new words have stabilised (`PARTIAL_GROWTH_CHARS`, 10 characters). It used to stop after three checks per sentence until the recogniser closed the sentence on a pause. `MAX_PARTIAL_CHECKS` (60) only bounds one very long, unbroken utterance.
+- **When Buddy asks:** while a sentence is still being recognised, Buddy re-checks it every time a new word has stabilised (`PARTIAL_GROWTH_CHARS`, 4 characters; it was 10, about two words, until a live test showed answers queuing behind each other). It used to stop after three checks per sentence until the recogniser closed the sentence on a pause. `MAX_PARTIAL_CHECKS` (60) only bounds one very long, unbroken utterance.
 - **What Jev sees:** unchanged. Each check sends the full recent context: finished speech up to about 4,000 characters, plus the stable part of the sentence in progress. Only *how often* Buddy asks changed.
-- **Two checks in flight:** a new check can start while an earlier one is still waiting (`DECISION_CAPACITY` = 2), so a slow answer never blocks newer speech. The server admits two decisions per user at once (`MAX_DECISIONS_PER_USER`) and 32 per API replica. Before this it admitted one per user and refused the second as `busy`.
+- **Four checks in flight:** a new check can start while earlier ones are still waiting (`DECISION_CAPACITY` = 4, was 2), so a slow answer never blocks newer speech. The server admits four decisions per user at once (`MAX_DECISIONS_PER_USER`) and 32 per API replica.
+- **Warm connections:** decision requests share one pool of open HTTPS connections. Before, each worker thread kept its own, so a check that landed on another thread paid a new handshake.
+- **Expired answers:** an answer that arrives after the speech or the view moved on (often because Buddy's own last action changed the view) is dropped quietly. It used to count as a failure, which also cleared the next valid action waiting to run. In one 25-minute live test, 30 of 234 checks were dropped this way, 17 of them because of Buddy's own action.
   - The newest answer wins: once a newer answer has been delivered, an older one that arrives late is dropped.
   - An older "no action" answer is dropped while a newer check is still running.
   - Identical actions are still blocked by the policy, so more checks do not mean repeated actions.

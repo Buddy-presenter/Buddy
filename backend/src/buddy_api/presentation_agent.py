@@ -287,7 +287,7 @@ class AgentProposal(Model):
         return self
 
 
-MAX_DECISIONS_PER_USER = 2  # Matches the desktop's DECISION_CAPACITY (#270).
+MAX_DECISIONS_PER_USER = 4  # Matches the desktop's DECISION_CAPACITY (#270).
 MAX_DECISIONS_IN_FLIGHT = 32  # Whole API replica; was 16 single-flight users.
 
 
@@ -572,7 +572,9 @@ def options(
             continue
         # Keep the choice request focused: the selector needs a discriminating
         # slide excerpt, not another full summary for every retrieved candidate.
-        content = (slide.summary.text or "")[:600]
+        # The live operator (#284) keeps the whole summary: analysis ends it with the phrases a
+        # presenter may use for the slide ("Presenters may say: ...").
+        content = (slide.summary.text or "")[: 1200 if other_slide_items else 600]
         if candidate.kind == "slide":
             offset = positions[slide.slide_id] - positions[source.current]
             if offset == 0:
