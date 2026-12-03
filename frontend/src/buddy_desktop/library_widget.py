@@ -700,10 +700,10 @@ class LibraryWidget(QWidget):
                             QColor(
                                 {
                                     "ready": "#F5843D",
-                                    "failed": "#F4F4F4",
-                                    "processing": "#A3A3A3",
-                                    "queued": "#A3A3A3",
-                                }.get(deck.status, "#A3A3A3")
+                                    "failed": "#FFFFFF",
+                                    "processing": "#FFFFFF",
+                                    "queued": "#FFFFFF",
+                                }.get(deck.status, "#FFFFFF")
                             )
                         )
                         checks = deck.processing.checks if deck.processing else None
