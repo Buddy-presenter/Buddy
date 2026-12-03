@@ -763,3 +763,62 @@ def test_owner_can_delete_an_ended_session_another_account_could_not(ready_sessi
 
     assert client.delete(path, headers=owner).status_code == 200
     assert stored_row(client, PresentationSession, ids["sessions"]) is None
+
+
+@pytest.mark.postgres
+def test_checks_that_publish_a_partial_analysis_mark_the_job_ready(ready_session_api):
+    """#304: the job follows the analysis, so Library, Review and Present agree."""
+    client, ids, owner_id, _, _ = ready_session_api
+    database = client.app.state.database
+
+    async def publish_from_partial_job():
+        from backend.tests.support.analysis import prepare as prepare_analysis
+
+        async with database.transaction() as repos:
+            document = await prepare_analysis(
+                repos,
+                owner_id=owner_id,
+                deck_id=ids["decks"],
+                job_id=ids["jobs"],
+                actions=True,
+            )
+            saved = await repos.analyses.create(
+                owner_id=owner_id, deck_id=ids["decks"], version=2, document=document
+            )
+            job = await repos.analyses.session.get(ProcessingJob, ids["jobs"])
+            job.status = "analysis_partial"  # processing finished before any check ran
+            result = await repos.analyses.read(saved.id, owner_id=owner_id)
+            assert result.inputs is not None
+            for slide in result.slides:
+                for action in slide.actions:
+                    result = await repos.analyses.record_validation(
+                        owner_id=owner_id,
+                        result=ValidationInput(
+                            validation_id=uuid4(),
+                            analysis_id=result.id,
+                            analysis_sha256=result.analysis_sha256,
+                            instance_id=action.action.instance_id,
+                            action_sha256=digest(action.action),
+                            validator_version=result.inputs.validator_version,
+                            renderer_version=result.inputs.renderer_version,
+                            display_profile=result.inputs.display_profile,
+                            validation_kind="execution",
+                            semantic_verified=False,
+                            state="validated",
+                            evidence=(
+                                EvidenceReference(
+                                    id=uuid4(), kind="executor_result", sha256="e" * 64
+                                ),
+                            ),
+                        ),
+                    )
+            assert result.publication == "published"
+            return (await repos.analyses.session.get(ProcessingJob, ids["jobs"])).status
+
+    assert client.portal.call(publish_from_partial_job) == "analysis_ready"
+    started = client.post(
+        "/api/v1/sessions",
+        headers={"Authorization": "Bearer owner"},
+        json={"deck_id": str(ids["decks"])},
+    )
+    assert started.status_code == 200, started.text
