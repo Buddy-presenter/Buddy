@@ -254,6 +254,8 @@ async def correct_action(
         document=corrected_input,
     )
     await session.flush()
+    if changed.content_sha256 is None:
+        raise PersistenceConflict("The corrected analysis digest is unavailable.")
 
     # A geometry correction keeps the same semantic action, so preserve any
     # owner-authored voice name and bind it to the corrected action digest.
