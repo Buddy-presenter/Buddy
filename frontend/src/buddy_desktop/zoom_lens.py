@@ -22,10 +22,10 @@ from PySide6.QtGui import (
 
 from buddy_desktop.action_motion import PEN_RGB
 
-_RIM = QColor("#1D1E25")
+_RIM = QColor("#141414")
 _ACCENT = QColor(*PEN_RGB)
-_HANDLE_LIGHT = QColor("#F6A142")
-_HANDLE_DARK = QColor("#F65635")
+_HANDLE_LIGHT = QColor("#FF9852")
+_HANDLE_DARK = QColor("#DE6F2B")
 DIM_ALPHA = 0.32
 
 

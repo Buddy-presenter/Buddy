@@ -14,8 +14,18 @@ from threading import Event
 from uuid import UUID
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QImageReader, QPainter, QPen, QPixmap
+from PySide6.QtGui import (
+    QColor,
+    QGuiApplication,
+    QImage,
+    QImageReader,
+    QPainter,
+    QPen,
+    QPixmap,
+    QResizeEvent,
+)
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -40,6 +50,7 @@ from buddy_desktop.pdf_document import render
 from buddy_desktop.powerpoint_review import PowerPointReviewSession
 from buddy_desktop.powerpoint_session_binding import PowerPointSessionBinding
 from buddy_desktop.preflight_service import PreflightService
+from buddy_desktop.presentation_service import DownloadedPDF
 from buddy_desktop.review_service import (
     ReviewAction,
     ReviewAnalysis,
@@ -47,7 +58,7 @@ from buddy_desktop.review_service import (
 )
 from buddy_desktop.services import ServiceError
 from buddy_desktop.tasks import TaskRunner
-from buddy_desktop.views import Page, ProgressStrip, StatePanel, group
+from buddy_desktop.views import Page, ProgressStrip, StatePanel, StatusLabel, group
 from buddy_desktop.visuals import command
 from buddy_identity.config import SessionExpired
 
@@ -191,7 +202,7 @@ class PagePreview(QWidget):
         if self._image.isNull():
             if self._source_size is None:
                 return
-            painter.setPen(QColor("#B5B8BA"))
+            painter.setPen(QColor("#A3A3A3"))
             painter.drawText(
                 self.rect(),
                 Qt.AlignmentFlag.AlignCenter,
@@ -252,11 +263,11 @@ class ReviewWidget(Page):
     check_step = Signal(int, int, int, int)
     # A manual approval changed which saved actions Present may use (analysis id).
     saved_actions_changed = Signal(str)
+    # The reviewed PDF goes straight to Present (#288).
+    pdf_present_requested = Signal(object)
 
     def __init__(self, config: AppConfig, account: AccountWidget) -> None:
-        super().__init__(
-            "Review", "Inspect saved summaries, slide content and action validation evidence."
-        )
+        super().__init__("Review", "")
         self.config, self.account = config, account
         self.notice: QLabel
         self._refresh_after_run = False
@@ -298,14 +309,16 @@ class ReviewWidget(Page):
         self._page_cache: dict[int, QImage] = {}
 
         toolbar = QHBoxLayout()
+        toolbar.setSpacing(14)
         self.back = QPushButton("Back to library")
         command(self.back, "chevron-left")
+        self.back.setObjectName("quietButton")
         self.back.setAccessibleName("Return to presentation library")
         self.back.clicked.connect(self.back_requested.emit)
         toolbar.addWidget(self.back)
         self.heading = QLabel("Choose a presentation from your library to review.")
         self.heading.setTextFormat(Qt.TextFormat.PlainText)
-        self.heading.setObjectName("sectionTitle")
+        self.heading.setObjectName("deckTitle")
         self.heading.setWordWrap(True)
         toolbar.addWidget(self.heading, 1)
         self.body.addLayout(toolbar)
@@ -325,13 +338,43 @@ class ReviewWidget(Page):
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(20)
-        self.notice = QLabel()
+        self.notice = StatusLabel()
+        self.notice.setText("")  # hidden until there is something to say
         self.notice.setObjectName("muted")
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.TextFormat.PlainText)
         content_layout.addWidget(self.notice)
 
-        self.summary_layout = group("Presentation summary", content_layout)
+        # Slide on the left with its own controls; what Buddy knows about it on the right.
+        self.review_split = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.review_split.setSpacing(20)
+        stage = QVBoxLayout()
+        stage.setSpacing(12)
+        self.side = QWidget()
+        self.side.setObjectName("reviewSide")
+        side_layout = QVBoxLayout(self.side)
+        side_layout.setContentsMargins(0, 0, 0, 0)
+        side_layout.setSpacing(10)
+        self.review_split.addLayout(stage, 1)
+        self.review_split.addWidget(self.side)
+        content_layout.addLayout(self.review_split)
+        self.slide_summary_title = QLabel("Slide summary")
+        self.slide_summary_title.setObjectName("groupTitle")
+        side_layout.addWidget(self.slide_summary_title)
+        slide_card = QWidget()
+        slide_card.setObjectName("group")
+        slide_card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        slide_card_layout = QVBoxLayout(slide_card)
+        slide_card_layout.setContentsMargins(18, 16, 18, 16)
+        side_layout.addWidget(slide_card)
+        side_layout.addSpacing(8)
+        self.summary_layout = group("Presentation summary", side_layout)
+        side_layout.addStretch(1)
+        self.present_area = QWidget()
+        present_layout = QVBoxLayout(self.present_area)
+        present_layout.setContentsMargins(0, 0, 0, 0)
+        present_layout.setSpacing(8)
+        side_layout.addWidget(self.present_area)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
@@ -358,8 +401,11 @@ class ReviewWidget(Page):
         navigation.addWidget(self.previous)
         navigation.addWidget(self.slide_counter, 1)
         navigation.addWidget(self.next)
-        content_layout.addLayout(navigation)
+        self.previous.setObjectName("quietButton")
+        self.next.setObjectName("quietButton")
+        self.slide_counter.setObjectName("slideCounter")
         powerpoint_row = QHBoxLayout()
+        powerpoint_row.setSpacing(8)
         self.open_powerpoint = QPushButton("Open saved PowerPoint")
         command(self.open_powerpoint, "external-link")
         self.open_powerpoint.clicked.connect(self.open_saved_powerpoint)
@@ -376,26 +422,42 @@ class ReviewWidget(Page):
         self.run_powerpoint.setAccessibleName("Run selected action in PowerPoint")
         command(self.run_powerpoint, "arrow-right", primary=True)
         self.run_powerpoint.clicked.connect(self.run_selected_powerpoint_action)
-        for button in (self.open_powerpoint, self.present_powerpoint, self.run_powerpoint):
+        command(self.present_powerpoint, "presentation", primary=True)
+        # A reviewed PDF is presented from here too, the last step of the path.
+        self.present_pdf = QPushButton("Present")
+        self.present_pdf.setAccessibleName("Present this PDF with Buddy")
+        command(self.present_pdf, "presentation", primary=True)
+        self.present_pdf.clicked.connect(self._present_pdf)
+        for button in (
+            self.open_powerpoint,
+            self.present_powerpoint,
+            self.run_powerpoint,
+            self.present_pdf,
+        ):
             button.hide()
-        powerpoint_row.addWidget(self.open_powerpoint)
-        powerpoint_row.addWidget(self.present_powerpoint)
+        powerpoint_row.addWidget(self.open_powerpoint, 1)
         powerpoint_row.addWidget(self.reset_powerpoint_zoom)
-        powerpoint_row.addStretch(1)
-        content_layout.addLayout(powerpoint_row)
+        present_layout.addLayout(powerpoint_row)
+        present_layout.addWidget(self.present_powerpoint)
+        present_layout.addWidget(self.present_pdf)
 
         self.preview = PagePreview()
-        self.preview.setMinimumHeight(480)
-        content_layout.addWidget(self.preview, 2)
-        self.slide_summary_title = QLabel("Slide summary")
-        self.slide_summary_title.setObjectName("groupTitle")
-        content_layout.addWidget(self.slide_summary_title)
+        self.preview.setMinimumHeight(300)
+        self.stage_frame = QWidget()
+        self.stage_frame.setObjectName("stageFrame")
+        self.stage_frame.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        frame_layout = QVBoxLayout(self.stage_frame)
+        frame_layout.setContentsMargins(10, 10, 10, 10)
+        frame_layout.addWidget(self.preview)
+        stage.addWidget(self.stage_frame, 1)
+        stage.addLayout(navigation)
         self.slide_summary = QLabel()
         self.slide_summary.setWordWrap(True)
         self.slide_summary.setTextFormat(Qt.TextFormat.PlainText)
         self.slide_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        content_layout.addWidget(self.slide_summary)
+        slide_card_layout.addWidget(self.slide_summary)
 
+        content_layout.addSpacing(8)
         self.actions_title = QLabel("Suggested actions")
         self.actions_title.setObjectName("sectionTitle")
         self.actions_title.setWordWrap(True)
@@ -462,7 +524,7 @@ class ReviewWidget(Page):
         self.desktop_banner = QFrame()
         self.desktop_banner.setObjectName("desktopCheckBanner")
         self.desktop_banner.setStyleSheet(
-            "#desktopCheckBanner { background: #1A1410; border: 1px solid #5A3A22;"
+            "#desktopCheckBanner { background: #1F1107; border: 1px solid #6B3714;"
             " border-radius: 12px; }"
         )
         banner_layout = QHBoxLayout(self.desktop_banner)
@@ -504,6 +566,9 @@ class ReviewWidget(Page):
         self.action_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.action_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.action_table.horizontalHeader().setStretchLastSection(False)
+        self.action_table.horizontalHeader().setDefaultAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
         self.action_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         for column in (1, 2):
             self.action_table.horizontalHeader().setSectionResizeMode(
@@ -524,10 +589,18 @@ class ReviewWidget(Page):
         self.action_status.setWordWrap(True)
         self.action_status.setTextFormat(Qt.TextFormat.PlainText)
         content_layout.addWidget(self.action_status)
+        # Region correction lives with the action's details, stacked so it fits narrow windows.
         self.correction_panel = QWidget()
-        correction_layout = QHBoxLayout(self.correction_panel)
-        correction_layout.setContentsMargins(0, 0, 0, 0)
-        correction_layout.addWidget(QLabel("Focus region"))
+        correction_column = QVBoxLayout(self.correction_panel)
+        correction_column.setContentsMargins(0, 0, 0, 0)
+        correction_column.setSpacing(8)
+        correction_column.addWidget(QLabel("Focus region"))
+        correction_layout = QHBoxLayout()
+        correction_layout.setSpacing(8)
+        correction_column.addLayout(correction_layout)
+        correction_buttons = QHBoxLayout()
+        correction_buttons.setSpacing(8)
+        correction_column.addLayout(correction_buttons)
         self.region_inputs: list[QDoubleSpinBox] = []
         for name in ("X", "Y", "Width", "Height"):
             field = QDoubleSpinBox()
@@ -537,15 +610,16 @@ class ReviewWidget(Page):
             if name in {"Width", "Height"}:
                 field.setMinimum(0.01)
             field.setSingleStep(1)
+            field.setMinimumWidth(72)
             self.region_inputs.append(field)
             correction_layout.addWidget(field)
         self.save_correction = QPushButton("Save region")
         self.save_correction.clicked.connect(self.save_action_region)
-        correction_layout.addWidget(self.save_correction)
+        correction_buttons.addWidget(self.save_correction)
         self.disable_action = QPushButton("Disable action")
         self.disable_action.clicked.connect(self.disable_selected_action)
-        correction_layout.addWidget(self.disable_action)
-        content_layout.addWidget(self.correction_panel)
+        correction_buttons.addWidget(self.disable_action)
+        correction_buttons.addStretch(1)
         self.details_toggle = QPushButton("Action details & evidence")
         self.details_toggle.setCheckable(True)
         command(self.details_toggle, "chevron-right")
@@ -582,9 +656,13 @@ class ReviewWidget(Page):
         self.open_evidence.clicked.connect(self.load_evidence)
         evidence_row.addWidget(self.open_evidence)
         details_layout.addLayout(evidence_row)
+        details_layout.addWidget(self.correction_panel)
         content_layout.addWidget(self.details_panel)
         self.body.addWidget(self.content, 1)
         self.content.hide()
+        # Without a deck the toolbar and state sit together at the top, not spread apart.
+        self.body.addStretch(1)
+        self._arrange_split(self.width())
 
         account.session_changed.connect(self.account_changed)
         account.activity_changed.connect(self.account_activity)
@@ -1407,6 +1485,12 @@ class ReviewWidget(Page):
             powerpoint = self.source_format == "pptx"
             self.open_powerpoint.setVisible(powerpoint)
             self.present_powerpoint.setVisible(powerpoint)
+            self.present_pdf.setVisible(
+                not powerpoint
+                and self.pdf_content is not None
+                and self.analysis is not None
+                and self.analysis.source_revision is not None
+            )
             self.reset_powerpoint_zoom.setVisible(powerpoint)
             self.run_powerpoint.setVisible(powerpoint)
             self.open_powerpoint.setEnabled(
@@ -1443,6 +1527,30 @@ class ReviewWidget(Page):
                     "PowerPoint action completed on the saved source. Execution validation "
                     "does not establish semantic correctness."
                 )
+
+    def _present_pdf(self) -> None:
+        analysis, content = self.analysis, self.pdf_content
+        if content is None or analysis is None or analysis.source_revision is None:
+            return
+        if self.deck_id is None:
+            return
+        self.pdf_present_requested.emit(
+            DownloadedPDF(content, str(self.deck_id), analysis.source_revision)
+        )
+
+    def _arrange_split(self, width: int) -> None:
+        """Side column beside the slide on wide windows, under it on narrow ones."""
+        if width >= 900:
+            self.review_split.setDirection(QBoxLayout.Direction.LeftToRight)
+            self.side.setFixedWidth(340)
+        else:
+            self.review_split.setDirection(QBoxLayout.Direction.TopToBottom)
+            self.side.setMinimumWidth(0)
+            self.side.setMaximumWidth(16777215)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        self._arrange_split(event.size().width())
+        super().resizeEvent(event)
 
     @staticmethod
     def _summary_text(summary: object, publication: str) -> str:
@@ -1768,8 +1876,12 @@ class ReviewWidget(Page):
             detail_button.setMinimumWidth(100)
             self.action_table.setColumnWidth(
                 3,
+                # Both buttons, the cell's margins and spacing, and the item's side padding;
+                # the widest row sets the column, so a later, narrower row never clips it.
                 max(
-                    250, approval_button.sizeHint().width() + detail_button.sizeHint().width() + 28
+                    260,
+                    approval_button.sizeHint().width() + detail_button.sizeHint().width() + 48,
+                    self.action_table.columnWidth(3) if index else 0,
                 ),
             )
             detail_button.setAccessibleName(f"Details for action {index + 1}")

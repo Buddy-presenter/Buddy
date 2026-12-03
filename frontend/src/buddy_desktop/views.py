@@ -1,8 +1,23 @@
 """Reusable, accessible shell views. Domain workflows are separate features."""
 
-from PySide6.QtCore import QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QResizeEvent
+import math
+
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QBrush,
+    QColor,
+    QIcon,
+    QLinearGradient,
+    QPainter,
+    QPaintEvent,
+    QPen,
+    QPixmap,
+    QRadialGradient,
+    QResizeEvent,
+)
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QBoxLayout,
     QCheckBox,
     QComboBox,
     QFrame,
@@ -15,15 +30,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from buddy_desktop.visuals import BuddyMark, command, icon
+from buddy_desktop.visuals import BuddyMark, command, icon, mascot_image
+
+ORANGE = "#F5843D"
+TRACK = "#1C1C1C"
 
 
 def _progress_gradient(rect: QRectF) -> QLinearGradient:
-    # Buddy's coral-to-amber ramp is reserved for meaningful progress.
+    # Buddy orange, deepening to its pressed shade: progress is the only gradient (#288).
     gradient = QLinearGradient(rect.topLeft(), rect.bottomRight())
-    gradient.setColorAt(0.0, QColor("#F65635"))
-    gradient.setColorAt(0.5, QColor("#F5843D"))
-    gradient.setColorAt(1.0, QColor("#F6A142"))
+    gradient.setColorAt(0.0, QColor("#DE6F2B"))
+    gradient.setColorAt(1.0, QColor(ORANGE))
     return gradient
 
 
@@ -53,7 +70,7 @@ def paint_ring(painter: QPainter, bounds: QRectF, done: int, total: int) -> None
     width = max(2.0, bounds.width() / 7)
     rect = bounds.adjusted(width / 2, width / 2, -width / 2, -width / 2)
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(QColor("#2A2B31"), width))
+    painter.setPen(QPen(QColor(TRACK), width))
     painter.drawEllipse(rect)
     if total:
         pen = QPen(QBrush(_progress_gradient(rect)), width)
@@ -83,7 +100,7 @@ class ProgressStrip(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         rect = QRectF(self.rect())
         radius = rect.height() / 2
-        painter.setBrush(QColor("#2A2B31"))
+        painter.setBrush(QColor(TRACK))
         painter.drawRoundedRect(rect, radius, radius)
         if self._fraction:
             filled = QRectF(
@@ -92,6 +109,167 @@ class ProgressStrip(QWidget):
             painter.setBrush(QBrush(_progress_gradient(rect)))
             painter.drawRoundedRect(filled, radius, radius)
         painter.end()
+
+
+class LiveOrb(BuddyMark):
+    """Buddy with an orange glow: the one bold element of the interface (#288).
+
+    It breathes while Buddy is listening and flares once when Buddy acts on what was said.
+    Under reduced motion the glow holds still at the same strength.
+    """
+
+    BREATH_SECONDS = 2.4
+
+    def __init__(self, size: int = 96, parent: QWidget | None = None) -> None:
+        super().__init__(size, parent)
+        self.listening = False
+        self._flare = 0.0
+        self._phase = 0.0
+        self._motion = QTimer(self)
+        self._motion.setInterval(33)
+        self._motion.timeout.connect(self._step)
+
+    def set_listening(self, listening: bool) -> None:
+        self.listening = listening
+        self._sync()
+        self.update()
+
+    def flare(self) -> None:
+        self._flare = 1.0
+        self._sync()
+        self.update()
+
+    def set_activity(self, active: bool) -> None:
+        super().set_activity(active)
+        # The base class spins its own arc; this widget draws its activity in paintEvent.
+        self.timer.stop()
+        self._sync()
+
+    def _sync(self) -> None:
+        moving = (self.listening or self._flare > 0 or self.active) and not self.reduced_motion
+        if moving and self.isVisible():
+            self._motion.start()
+        else:
+            self._motion.stop()
+            if self.reduced_motion:
+                self._flare = 0.0
+
+    def _step(self) -> None:
+        self._phase = (self._phase + 0.033 / self.BREATH_SECONDS) % 1.0
+        self._flare = max(0.0, self._flare - 0.035)
+        if not (self.listening or self._flare > 0 or self.active):
+            self._motion.stop()
+        self.update()
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        bounds = QRectF(self.rect())
+        center = bounds.center()
+        radius = bounds.width() / 2
+        strength = 0.18
+        if self.listening:
+            breath = 0.5 - 0.5 * math.cos(self._phase * 2 * math.pi)
+            strength = 0.42 if self.reduced_motion else 0.34 + 0.18 * breath
+        strength += 0.45 * self._flare
+        glow = QRadialGradient(center, radius)
+        color = QColor(ORANGE)
+        color.setAlphaF(min(1.0, strength))
+        glow.setColorAt(0.45, color)
+        color.setAlphaF(min(1.0, strength) * 0.35)
+        glow.setColorAt(0.72, color)
+        color.setAlphaF(0.0)
+        glow.setColorAt(1.0, color)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(glow))
+        painter.drawEllipse(bounds)
+        ratio = self.devicePixelRatioF()
+        face = round(bounds.width() * 0.58)
+        pixels = round(face * ratio)
+        pixmap = QPixmap.fromImage(mascot_image(pixels, round(pixels * 0.06) + round(ratio)))
+        pixmap.setDevicePixelRatio(ratio)
+        painter.drawPixmap(QPointF(center.x() - face / 2, center.y() - face / 2), pixmap)
+        if self.active:
+            pen = QPen(QColor(ORANGE), max(2.0, bounds.width() / 48))
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            ring = QRectF(
+                center.x() - face / 2 - 6, center.y() - face / 2 - 6, face + 12, face + 12
+            )
+            start = 90 if self.reduced_motion else round(self._phase * 360)
+            painter.drawArc(ring, start * 16, 100 * 16)
+        painter.end()
+
+
+def _step_icon(number: int, current: bool) -> QIcon:
+    """A numbered disc for the journey: filled orange when it is the current step."""
+    size = 44
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    disc = QRectF(2, 2, size - 4, size - 4)
+    if current:
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(ORANGE))
+    else:
+        painter.setPen(QPen(QColor("#5E5E5E"), 3))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawEllipse(disc)
+    font = painter.font()
+    font.setPixelSize(22)
+    font.setBold(True)
+    painter.setFont(font)
+    painter.setPen(QColor("#140800" if current else "#A3A3A3"))
+    painter.drawText(disc, Qt.AlignmentFlag.AlignCenter, str(number))
+    painter.end()
+    return QIcon(pixmap)
+
+
+class JourneyBar(QWidget):
+    """Upload, review, present: where this deck is in Buddy's workflow (#288)."""
+
+    step_requested = Signal(int)
+    STEPS = (
+        ("Upload", 1, "Upload a deck and let Buddy prepare it (Library)"),
+        ("Review", 2, "Check the zooms and highlights Buddy prepared"),
+        ("Present", 3, "Present while Buddy listens and moves the slides"),
+    )
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("journey")
+        self.setAccessibleName("Presentation steps")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        self.steps: list[QPushButton] = []
+        for number, (name, route, detail) in enumerate(self.STEPS, start=1):
+            if number > 1:
+                link = QFrame()
+                link.setFixedSize(14, 1)
+                link.setStyleSheet("background: #2C2C2C;")
+                layout.addWidget(link, alignment=Qt.AlignmentFlag.AlignVCenter)
+            button = QPushButton(name)
+            button.setObjectName("journeyStep")
+            button.setAccessibleName(f"Step {number}: {name}")
+            button.setToolTip(detail)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setIconSize(QSize(20, 20))
+            button.setProperty("route", route)
+            button.clicked.connect(lambda _checked=False, r=route: self.step_requested.emit(r))
+            layout.addWidget(button)
+            self.steps.append(button)
+        self.set_route(0)
+
+    def set_route(self, route: int) -> None:
+        for number, button in enumerate(self.steps, start=1):
+            current = button.property("route") == route
+            button.setProperty("current", current)
+            button.setIcon(_step_icon(number, current))
+            button.style().unpolish(button)
+            button.style().polish(button)
 
 
 class StatusLabel(QLabel):
@@ -149,6 +327,26 @@ class StatePanel(QWidget):
         self.state_changed.emit()
 
 
+class WheelGuard(QObject):
+    """Scrolling over a closed drop-down or an unfocused number field scrolls the page.
+
+    Without this, scrolling through Present over the microphone or language list
+    silently changed it (and a language change stops the microphone).
+    """
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() != QEvent.Type.Wheel:
+            return False
+        guarded = (isinstance(watched, QComboBox) and not watched.view().isVisible()) or (
+            isinstance(watched, QAbstractSpinBox) and not watched.hasFocus()
+        )
+        if guarded:
+            # Ignored, so Qt offers the wheel to the parents and the page scrolls.
+            event.ignore()
+            return True
+        return False
+
+
 class Page(QWidget):
     """A routed page. The window header shows the route title, so pages do not repeat it."""
 
@@ -202,23 +400,34 @@ def divider() -> QFrame:
 
 
 class StartCard(QPushButton):
-    """A whole-surface button: icon, title and one line of detail."""
+    """A whole-surface button: step number and icon, title and one line of detail."""
 
-    def __init__(self, image: str, title: str, detail: str) -> None:
+    def __init__(self, image: str, title: str, detail: str, *, step: int = 0) -> None:
         super().__init__()
         self.setObjectName("startCard")
         self.setAccessibleName(title)
         self.setAccessibleDescription(detail)
         self.setToolTip(detail)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedHeight(144)
+        self.setFixedHeight(156)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         content = QVBoxLayout(self)
         content.setContentsMargins(20, 18, 20, 18)
         content.setSpacing(4)
+        top = QHBoxLayout()
+        top.setSpacing(10)
+        badges: list[QLabel] = []
+        if step:
+            number = QLabel(str(step))
+            number.setObjectName("stepNumber")
+            number.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            top.addWidget(number)
+            badges.append(number)
+        top.addStretch()
         glyph = QLabel()
-        glyph.setPixmap(icon(image, "#FFB27F").pixmap(QSize(22, 22)))
-        content.addWidget(glyph)
+        glyph.setPixmap(icon(image, ORANGE).pixmap(QSize(22, 22)))
+        top.addWidget(glyph)
+        content.addLayout(top)
         content.addStretch()
         heading = QLabel(title)
         heading.setObjectName("cardTitle")
@@ -227,18 +436,20 @@ class StartCard(QPushButton):
         self.detail.setObjectName("muted")
         self.detail.setWordWrap(True)
         content.addWidget(self.detail)
-        for label in (glyph, heading, self.detail):
+        for label in (glyph, heading, self.detail, *badges):
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
     # QPushButton sizes itself from text and icon only; size from the card content instead.
     def sizeHint(self) -> QSize:
-        return QSize(300, 144)
+        return QSize(260, 156)
 
     def minimumSizeHint(self) -> QSize:
-        return QSize(200, 144)
+        return QSize(150, 156)
 
 
 class HomePage(Page):
+    """Where every presentation starts: what Buddy does, and its three steps (#288)."""
+
     route_requested = Signal(int)
 
     def __init__(self, api_url: str) -> None:
@@ -247,37 +458,68 @@ class HomePage(Page):
         # Home is a starting point for work; account and service controls live in
         # the profile menu and Settings, respectively.
         self.body.addStretch(2)
-        layout = centered_column(self.body, 720)
+        layout = centered_column(self.body, 860)
         layout.setSpacing(0)
-        self.mascot = BuddyMark(88)
+        self.mascot = LiveOrb(136)
         layout.addWidget(self.mascot, alignment=Qt.AlignmentFlag.AlignHCenter)
-        layout.addSpacing(18)
+        layout.addSpacing(10)
         title = QLabel("What are you presenting today?")
         title.setObjectName("heroTitle")
         title.setWordWrap(True)
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(title)
         layout.addSpacing(8)
+        lead = QLabel(
+            "Talk to your audience. Buddy listens and moves, zooms and highlights for you."
+        )
+        lead.setObjectName("heroLead")
+        lead.setWordWrap(True)
+        lead.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(lead)
+        layout.addSpacing(8)
         # Shows the open deck's position once slides are loaded.
         self.workspace_state = QLabel()
-        self.workspace_state.setObjectName("muted")
+        self.workspace_state.setObjectName("badge")
         self.workspace_state.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self.workspace_state.hide()
         layout.addWidget(self.workspace_state)
-        layout.addSpacing(28)
-        actions = QHBoxLayout()
+        layout.addSpacing(30)
+        # Three cards side by side; stacked when the window is too narrow to read them.
+        self.start_cards = actions = QBoxLayout(QBoxLayout.Direction.LeftToRight)
         actions.setSpacing(14)
-        self.present_action = StartCard(
-            "presentation", "Present a PDF", "Open a file from this computer. No account needed."
-        )
         self.library_action = StartCard(
-            "library-big", "Library", "Upload and manage the decks saved to your account."
+            "upload",
+            "Upload a deck",
+            "PDF or PowerPoint. Buddy prepares its zooms and highlights.",
+            step=1,
         )
-        for button, route in ((self.present_action, 3), (self.library_action, 1)):
+        self.library_action.setProperty("lead", True)
+        self.review_action = StartCard(
+            "search", "Review the actions", "Check what Buddy will zoom into and highlight.", step=2
+        )
+        self.present_action = StartCard(
+            "presentation",
+            "Present with Buddy",
+            "Talk. Buddy follows you. A local PDF works too.",
+            step=3,
+        )
+        for button, route in (
+            (self.library_action, 1),
+            (self.review_action, 2),
+            (self.present_action, 3),
+        ):
             button.clicked.connect(lambda checked=False, row=route: self.route_requested.emit(row))
             actions.addWidget(button, 1)
         layout.addLayout(actions)
         self.body.addStretch(3)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        self.start_cards.setDirection(
+            QBoxLayout.Direction.LeftToRight
+            if event.size().width() >= 760
+            else QBoxLayout.Direction.TopToBottom
+        )
+        super().resizeEvent(event)
 
 
 class UnavailablePage(Page):

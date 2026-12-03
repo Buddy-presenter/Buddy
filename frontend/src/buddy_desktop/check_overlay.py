@@ -51,7 +51,7 @@ class CheckOverlay(QWidget):
         # A fixed width lets wrapped text get its full height (no clipped lines).
         card.setFixedWidth(CARD_WIDTH)
         card.setStyleSheet(
-            "#checkOverlayCard { background: #141418; border: 1px solid #2A2B31;"
+            "#checkOverlayCard { background: #0C0C0C; border: 1px solid #2C2C2C;"
             " border-radius: 16px; }"
             " #checkOverlayCard QLabel { background: transparent; }"
         )
@@ -63,17 +63,17 @@ class CheckOverlay(QWidget):
         self.title.setWordWrap(True)
         self.message = QLabel(DO_NOT_TOUCH)
         self.message.setWordWrap(True)
-        self.message.setStyleSheet("color: #D9D9DE;")
+        self.message.setStyleSheet("color: #F4F4F4;")
         self.bar = ProgressStrip()
         self.step = QLabel()
         self.step.setWordWrap(True)
-        self.step.setStyleSheet("color: #FFB477;")
+        self.step.setStyleSheet("color: #F5843D;")
         self.hint = QLabel(
             "Keep Buddy open. Each action takes about 10–30 seconds. Results become "
             "Ready automatically."
         )
         self.hint.setWordWrap(True)
-        self.hint.setStyleSheet("color: #9A9AA3;")
+        self.hint.setStyleSheet("color: #A3A3A3;")
         self.stop = QPushButton("Stop after this action")
         self.stop.setAccessibleName("Stop checking after the current action")
         self.stop.clicked.connect(self._stop)

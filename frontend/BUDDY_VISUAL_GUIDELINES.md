@@ -4,37 +4,38 @@ For every change to the desktop UI, read this guide and the [Apple Design skill]
 
 ## Color palette
 
-Current product direction: use a pure black (`#000000`) app canvas, neutral black/gray
-raised surfaces, readable white/gray text and Buddy orange as the sole chromatic UI
-accent. This supersedes blue-black/navy surfaces in the historical references below.
-Presentation slide contents retain their original colors.
+Buddy uses two colors: black and Buddy orange. Every surface is a shade of black, text is
+white or gray, and orange is the only accent. There are no blues, greens, reds or other hues
+in the app, the hosted sign-in pages (`infra/terraform/modules/environment/branding/`) or the
+browser return page. Presentation slide contents keep their original colors.
 
-The values below are sampled from the six provided Buddy reference images. Several references use grain, glow, antialiasing, and gradients, so the gradient stops and glow colors are representative samples rather than claims about a single flat source color.
+The tokens live in [theme.qss](src/buddy_desktop/theme.qss); painted widgets use the same values.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Canvas black | `#06090D` | Main dark canvas; common sampled background. |
-| Deep black | `#050508` | Darker full-bleed backgrounds. |
-| Blue-black | `#0E1019` | Subtle cool depth behind content. |
-| Raised dark surface | `#1D1E25` | Dark cards, inactive marks, and secondary shapes. |
-| Primary soft white | `#B5B8BA` | Main headlines and prominent text on dark backgrounds. |
-| Secondary gray | `#65666D` | Supporting copy and labels; verify contrast at actual text sizes. |
-| Buddy rust | `#B45032` | Restrained brand accent, including the quote-mark motif. |
-| Warm gradient start | `#F65635` | Bright coral-orange emphasis. |
-| Warm gradient middle | `#F5843D` | Transition through the Buddy orange. |
-| Warm gradient end | `#F6A142` | Amber end of warm emphasis and waveform accents. |
-| Mascot amber | `#D57D3B` | Warm, dimensional Buddy mark and glow. |
-| Spotlight cream | `#B0A69A` | Selective audience/focus highlights against muted dark figures. |
-| Light card | `#DBD9D4` | Intentional high-contrast information panel in the dashboard reference. |
-| Chart lavender | `#B6BEDF` | Supporting chart series on the light card. |
-| Chart blue | `#2E4EE8` | One strong chart highlight; reserve for data emphasis. |
+| Black | `#000000` | App canvas and page background. |
+| Surface | `#0C0C0C` | Cards, the slide stage and the sidebar. |
+| Raised | `#141414` | Inputs, secondary buttons and the selected navigation row. |
+| Hover | `#1C1C1C` | Hover on raised controls. |
+| Line | `#1E1E1E` | Card borders and dividers. |
+| Strong line | `#2C2C2C` | Control borders. |
+| Text | `#F4F4F4` | Headings and primary text. |
+| Secondary text | `#A3A3A3` | Supporting copy, captions and in-progress statuses. |
+| Muted text | `#5E5E5E` | Table headers and disabled text. |
+| Orange | `#F5843D` | The one accent: primary actions, the current step, focus, Ready. |
+| Orange hover | `#FF9852` | Hover on orange controls. |
+| Orange pressed | `#DE6F2B` | Pressed orange controls and the progress gradient start. |
+| Ember | `#1F1107` | Selected rows and quiet orange-tinted panels. |
+| Ember line | `#6B3714` | Borders of ember panels and disabled orange controls. |
+| On orange | `#140800` | Text and icons on orange. |
 
 ## Applying the palette
 
-- Keep the overall experience dark, cinematic, and calm. Use near-black backgrounds, soft-white typography, and restrained warm highlights.
-- Use the coral-to-amber ramp for meaningful emphasis, such as a key word, waveform, progress, or focused action. Avoid using the full gradient on routine controls.
-- Keep rust, mascot amber, and the coral-to-amber gradient related but distinct: rust is quiet brand detail, amber belongs to the mascot/glow, and the gradient is for high-energy emphasis.
-- Reserve the light card and blue/lavender chart colors for a deliberate data surface. They are supporting colors from one reference, not the default application palette.
-- Use the cream highlight sparingly to direct attention. Preserve readable contrast and do not communicate status through color alone.
-- The source images contain subtle grain and atmospheric glows. Keep any such treatment low-contrast and behind content so it never reduces text legibility.
-
+- One orange element leads each screen: the primary action of the path (Upload, Present) or
+  the listening orb. Secondary actions are raised black buttons; tertiary ones are quiet text.
+- Show the path as it is: upload, review, then present. The header's steps and the Home
+  cards follow that order; number steps only where they really are a sequence.
+- Status uses wording first and color second: Ready is orange; work in progress is gray.
+- Corner radii: 8 px for controls, 14 px for cards and the slide stage, full for pills.
+- Keep motion quiet and meaningful (the orb breathes while listening and flares when Buddy
+  acts) and honor reduced motion.

@@ -3,6 +3,8 @@
 Buddy uses an Amazon Cognito user pool and a public desktop app client. Account creation,
 email verification, password validation, recovery codes and recovery errors are handled
 by Cognito's managed login in the system browser. Buddy never collects a password.
+Managed login is branded in Buddy's black and orange, always in dark mode, with the Buddy
+mascot as its logo: Terraform applies `infra/terraform/modules/environment/branding/`.
 The Home page offers Sign in, Create account, Forgot password, Resume session and Sign out.
 Sign-in requires email and password, not an email code. Signup requires the email
 verification code. Forgot password sends a recovery code; enter that code and a new

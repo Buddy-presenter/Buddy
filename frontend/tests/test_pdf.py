@@ -214,7 +214,7 @@ def test_native_fullscreen_navigation_highlight_zoom_and_restore(
     page.load_pdf(FIXTURE)
     qtbot.waitUntil(lambda: not page.executor.busy, timeout=10000)
     original_surface = page.surface
-    original_index = page.body.indexOf(original_surface)
+    original_index = page.surface_layout.indexOf(original_surface)
     page.fullscreen_button.click()
     full = page.fullscreen
     qtbot.waitUntil(lambda: full.isFullScreen() and QApplication.activeWindow() == full)
@@ -239,7 +239,7 @@ def test_native_fullscreen_navigation_highlight_zoom_and_restore(
     assert page.surface.region == Region(96, 410, 480, 240)
     qtbot.keyClick(full, Qt.Key.Key_Escape)
     qtbot.waitUntil(lambda: page.fullscreen is None)
-    assert page.body.indexOf(original_surface) == original_index
+    assert page.surface_layout.indexOf(original_surface) == original_index
     assert page.surface.region == Region(96, 410, 480, 240)
     assert window.isVisible()
     page.enter_fullscreen()

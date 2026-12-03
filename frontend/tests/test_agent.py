@@ -13,7 +13,6 @@ from urllib.error import HTTPError
 from uuid import uuid4
 
 import pytest
-from PySide6.QtWidgets import QLabel
 
 from buddy_desktop.agent_loop import AgentLoop
 from buddy_desktop.agent_service import AgentService, conflict_error
@@ -721,7 +720,8 @@ def test_consumption_rechecks_live_context_before_timer_and_off_on_by_default(
     window = desktop_window()
     assert not window.present.agent_enabled.isChecked()
     assert not window.present.agent.enabled
-    assert "Cohere" in " ".join(label.text() for label in window.present.findChildren(QLabel))
+    # The cloud-processing disclosure moved from a paragraph to the Buddy switch (#288).
+    assert "Cohere" in window.present.buddy_toggle.toolTip()
     session, context = inputs()
     current = [context]
     service = Service()

@@ -11,9 +11,10 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter
+from PySide6.QtGui import QColor, QIcon, QPainter, QResizeEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QBoxLayout,
     QComboBox,
     QFileDialog,
     QHBoxLayout,
@@ -226,9 +227,14 @@ class LibraryWidget(QWidget):
         controls.addWidget(self.refresh)
         layout.addWidget(self.toolbar)
         self.selection_actions = QWidget()
-        actions = QHBoxLayout(self.selection_actions)
-        actions.setContentsMargins(0, 0, 0, 0)
-        actions.setSpacing(16)
+        self.selection_actions.setObjectName("deckCard")
+        self.selection_actions.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        # The deck's status beside its actions; on narrow windows the actions go below it.
+        self.selection_layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self.selection_actions)
+        self.selection_layout.setContentsMargins(18, 14, 14, 14)
+        self.selection_layout.setSpacing(12)
+        actions = QHBoxLayout()
+        actions.setSpacing(10)
         self.upload_button = QPushButton("Upload")
         self.upload_button.setAccessibleName("Upload PDF or PPTX")
         command(self.upload_button, "folder-open", primary=True)
@@ -243,13 +249,14 @@ class LibraryWidget(QWidget):
         self.open_button.clicked.connect(self.open_selected)
         self.review_button = QPushButton("Review")
         self.review_button.setAccessibleName("Review saved presentation")
-        command(self.review_button, "search", primary=True)
+        command(self.review_button, "search")
         self.review_button.setToolTip("Review saved summaries and validation evidence")
         self.review_button.setEnabled(False)
         self.review_button.clicked.connect(self.review_selected)
         self.delete_button = QPushButton("Delete")
         self.delete_button.setAccessibleName("Delete selected presentation")
         self.delete_button.setToolTip("Permanently delete the selected presentation and saved data")
+        self.delete_button.setObjectName("quietButton")
         self.delete_button.clicked.connect(self.delete_selected)
         self.delete_button.hide()
         self.details_button = QPushButton()
@@ -356,13 +363,15 @@ class LibraryWidget(QWidget):
         self.detail.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.detail.setAccessibleName("Selected deck processing status")
         # Selected-deck details sit beside the action that uses them.
-        actions.addWidget(self.detail, 1)
-        actions.addWidget(self.details_button, alignment=Qt.AlignmentFlag.AlignTop)
-        actions.addWidget(self.cancel_job_button, alignment=Qt.AlignmentFlag.AlignTop)
-        actions.addWidget(self.retry_job_button, alignment=Qt.AlignmentFlag.AlignTop)
-        actions.addWidget(self.review_button, alignment=Qt.AlignmentFlag.AlignTop)
-        actions.addWidget(self.open_button, alignment=Qt.AlignmentFlag.AlignTop)
-        actions.addWidget(self.delete_button, alignment=Qt.AlignmentFlag.AlignTop)
+        self.selection_layout.addWidget(self.detail, 1)
+        self.selection_layout.addLayout(actions)
+        actions.addWidget(self.details_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.addWidget(self.delete_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.addWidget(self.cancel_job_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.addWidget(self.retry_job_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.addWidget(self.review_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.addWidget(self.open_button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        actions.insertStretch(0, 1)
         layout.addWidget(self.selection_actions)
         self.empty_space = QWidget()
         layout.addWidget(self.empty_space, 1)
@@ -690,11 +699,11 @@ class LibraryWidget(QWidget):
                         item.setForeground(
                             QColor(
                                 {
-                                    "ready": "#FF9F61",
-                                    "failed": "#FF9F61",
-                                    "processing": "#FFB477",
-                                    "queued": "#FF9F61",
-                                }.get(deck.status, "#B9B9C4")
+                                    "ready": "#F5843D",
+                                    "failed": "#F4F4F4",
+                                    "processing": "#A3A3A3",
+                                    "queued": "#A3A3A3",
+                                }.get(deck.status, "#A3A3A3")
                             )
                         )
                         checks = deck.processing.checks if deck.processing else None
@@ -706,7 +715,7 @@ class LibraryWidget(QWidget):
                         ):
                             # The status delegate paints a progress ring before this text.
                             item.setData(CHECK_PROGRESS_ROLE, (checks.checked, checks.total))
-                            item.setForeground(QColor("#FFB477"))
+                            item.setForeground(QColor("#FF9852"))
                     self.table.setItem(row, column, item)
             self.table.show()
             self.detail.show()
@@ -762,6 +771,14 @@ class LibraryWidget(QWidget):
         )
         self.previous.setEnabled(self.page > 1)
         self.next.setEnabled(self.page * 20 < result.total)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        self.selection_layout.setDirection(
+            QBoxLayout.Direction.LeftToRight
+            if event.size().width() >= 820
+            else QBoxLayout.Direction.TopToBottom
+        )
+        super().resizeEvent(event)
 
     def selection_changed(self, *_args: object) -> None:
         row = self.table.currentRow()

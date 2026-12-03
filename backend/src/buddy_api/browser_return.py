@@ -107,13 +107,14 @@ SCRIPT = r"""(() => {
   window.addEventListener('pageshow', event => { if (event.persisted) invalid(); });
 })();"""
 
-STYLE = """html {color-scheme: dark; background: #06090D; color: #E5E5E7;
+# Buddy black and orange, matching the desktop app and the hosted sign-in pages.
+STYLE = """html {color-scheme: dark; background: #000000; color: #F4F4F4;
 font: 17px/1.6 system-ui, sans-serif;} body {margin: 0; min-height: 100svh;
 display: grid; place-items: center;} main {max-width: 34rem; margin: 2rem; padding: 2.5rem;
-border: 1px solid #34343B; border-radius: 20px; background: #0E1019;}
-.brand {color: #F6A142; font-weight: 700; letter-spacing: .12em; font-size: .8rem;}
+border: 1px solid #1E1E1E; border-radius: 14px; background: #0C0C0C;}
+.brand {color: #F5843D; font-weight: 700; letter-spacing: .12em; font-size: .8rem;}
 h1 {font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; margin: 1rem 0;}
-p {color: #B5B8BA;}"""
+p {color: #A3A3A3;}"""
 
 
 def csp_hash(content: str) -> str:

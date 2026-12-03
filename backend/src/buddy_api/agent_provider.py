@@ -450,6 +450,13 @@ def jev_request(passage: dict[str, object]) -> tuple[dict[str, object], dict[str
     if operator is not None and not isinstance(operator, dict):
         raise ValueError
     current_number = view.get("slide_number")
+    slide_count = view.get("slide_count")
+    # "The last slide", "the middle one": each option says where it is in the deck (#288).
+    places: dict[int, str] = {}
+    if isinstance(slide_count, int) and slide_count > 1:
+        places = {1: " (the first slide)", slide_count: " (the last slide)"}
+        if slide_count > 2:
+            places.setdefault((slide_count + 1) // 2, " (the middle slide)")
     # The live operator (#280) counts "next"/"previous" from where the sentence began, and
     # offers items on every slide, so each option names its slide.
     start_number = operator.get("start_slide_number") if operator else None
@@ -493,11 +500,16 @@ def jev_request(passage: dict[str, object]) -> tuple[dict[str, object], dict[str
                     start_number + 1: " (the next slide)",
                     start_number - 1: " (the previous slide)",
                 }.get(number, "")
+            if isinstance(number, int):
+                relative += places.get(number, "")
             text = f"Go to slide {number}{relative}: {content}"
         else:
             where = {"next_slide": "the next slide", "previous_slide": "the previous slide"}.get(
                 tool, f"slide {option.get('slide_number')}"
             )
+            number = option.get("slide_number")
+            if isinstance(number, int):
+                where += places.get(number, "")
             text = f"Go to {where}: {content}"
         criteria[str(option["id"])] = text[:1600]
     if passage.get("web_search"):
@@ -509,6 +521,8 @@ def jev_request(passage: dict[str, object]) -> tuple[dict[str, object], dict[str
         "earlier_sentences": segments[:-1],
         "current_slide": {"number": view.get("slide_number"), "summary": view.get("summary")},
     }
+    if isinstance(slide_count, int):
+        state["deck"] = f"{slide_count} slides"
     focus, purpose = view.get("focus"), view.get("focused_purpose")
     if focus in {"zoom_region", "highlight_region"}:
         # What is on screen now, so "zoom out" or "enough of that chart" has a referent (#257).

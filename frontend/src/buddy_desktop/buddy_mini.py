@@ -86,7 +86,7 @@ class BuddyMini(QWidget):
         self.mascot.setStyleSheet(
             f"QPushButton {{ background: transparent; border: none; "
             f"border-radius: {self._mascot_radius}px; }}"
-            "QPushButton:focus { border: 2px solid #ff9f61; }"
+            "QPushButton:focus { border: 2px solid #F5843D; }"
         )
         self.mascot.setMouseTracking(True)
         self.mascot.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -113,10 +113,10 @@ class BuddyMini(QWidget):
             button.setIconSize(QSize(17, 17))
             button.setFixedSize(32, 32)
             button.setStyleSheet(
-                "QPushButton { background: #f5843d; border: 1px solid #e56c27; "
+                "QPushButton { background: #f5843d; border: 1px solid #DE6F2B; "
                 "border-radius: 16px; padding: 0; min-width: 0; min-height: 0; }"
                 "QPushButton:hover, QPushButton:focus { border: 2px solid #171717; }"
-                "QPushButton:disabled { background: #b88060; border-color: #b88060; }"
+                "QPushButton:disabled { background: #6B3714; border-color: #6B3714; }"
             )
             button.clicked.connect(callback)
             self.buttons.append(button)
