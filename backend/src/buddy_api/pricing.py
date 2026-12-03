@@ -45,6 +45,13 @@ PRICES: dict[str, Price] = {
         checked="2026-12-03",
         source="https://deepgram.com/pricing",
     ),
+    # Claude Sonnet 4.6 judging visual QA screenshots (PDF and PowerPoint checks), same rate.
+    "bedrock_visual_qa": Price(
+        usd_per_million_input_tokens=3.30,
+        usd_per_million_output_tokens=16.50,
+        checked="2026-12-03",
+        source="https://aws.amazon.com/bedrock/pricing/",
+    ),
     # Claude Sonnet 4.6 on Bedrock through the EU inference profile (regional rate).
     "bedrock": Price(
         usd_per_million_input_tokens=3.30,

@@ -79,7 +79,8 @@ Resources:
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-api-5xx",
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-end-to-end-model",
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-end-to-end-local",
-              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-daily-cost"]}},
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-daily-cost",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-visual-qa-unavailable"]}},
             {"type": "metric", "x": 0, "y": 6, "width": 12, "height": 6, "properties": {"title": "Decisions by outcome (per 5 min)", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
               ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "decision", "Outcome", "action", {"label": "action"}],
               ["...", "stay", {"label": "stay"}],
@@ -374,6 +375,29 @@ Resources:
       EvaluationPeriods: 1
       Threshold: !Ref DailyCostLimitUsd
       ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  VisualQaUnavailableAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-visual-qa-unavailable
+      AlarmDescription: >-
+        Claude (Bedrock) could not judge 3 or more visual QA screenshot pairs in 30 minutes, so
+        actions stay unchecked. Check Bedrock quotas and access for the visual model in Sentry.
+      Namespace: Buddy/Operational
+      MetricName: StageOutcome
+      Dimensions:
+        - { Name: Environment, Value: !Ref Environment }
+        - { Name: Service, Value: api }
+        - { Name: Stage, Value: visual_judgement }
+        - { Name: Outcome, Value: failed }
+      Statistic: Sum
+      Period: 1800
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
       AlarmActions: [!Ref LiveTopic]
       OKActions: [!Ref LiveTopic]

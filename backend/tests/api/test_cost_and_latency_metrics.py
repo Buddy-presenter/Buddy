@@ -5,7 +5,12 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from buddy_api.observability import emit_live_metric, emit_usage
+from buddy_api.observability import (
+    converse_usage,
+    emit_live_metric,
+    emit_usage,
+    visual_qa_metric,
+)
 from buddy_api.presentation_sessions import TimingReport
 from buddy_api.pricing import PRICES, estimated_cost_usd
 
@@ -80,3 +85,28 @@ def test_timing_reports_carry_only_bounded_numbers_and_labels(sample):
         TimingReport.model_validate({"samples": [sample]})
     with pytest.raises(ValidationError):
         TimingReport.model_validate({"samples": []})
+
+
+def test_visual_qa_records_verdicts_times_and_judge_tokens(capsys, monkeypatch):
+    # #302: the analysis path's visual QA is measured like the live path.
+    monkeypatch.setenv("BUDDY_ENVIRONMENT", "staging")
+    visual_qa_metric("visual_judgement", "rejected", 2100.5)
+    visual_qa_metric("visual_check", "success", 61000)
+    tokens = converse_usage({"usage": {"inputTokens": 3200, "outputTokens": 180}})
+    emit_usage("bedrock_visual_qa", input_tokens=tokens[0], output_tokens=tokens[1])
+    count, duration, check_count, check_duration, usage = events(capsys)
+    assert count["_aws"]["CloudWatchMetrics"][0]["Dimensions"][0] == [
+        "Environment",
+        "Service",
+        "Stage",
+        "Outcome",
+    ]
+    assert (count["Stage"], count["Outcome"], count["StageOutcome"]) == (
+        "visual_judgement",
+        "rejected",
+        1,
+    )
+    assert duration["DurationMs"] == 2100.5 and check_duration["Stage"] == "visual_check"
+    assert usage["Provider"] == "bedrock_visual_qa"
+    assert usage["CostMicroUsd"] == pytest.approx((3200 * 3.30 + 180 * 16.50) / 1_000_000 * 1e6)
+    assert converse_usage({"usage": "odd"}) == (0, 0) and converse_usage(None) == (0, 0)

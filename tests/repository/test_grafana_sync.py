@@ -40,6 +40,13 @@ def test_dashboard_has_cost_latency_and_log_panels_on_known_metrics():
         "Buddy Mini vs window (p50 ms, model decisions)",
         "API errors and warnings (latest)",
         "Slowest API requests (last hour)",
+        "Uploads and analysis jobs by outcome",
+        "Analysis time per stage (p90, ms)",
+        "Cost per analysed deck (USD)",
+        "Analysis queue",
+        "Visual QA: judgements and checks by result",
+        "Visual QA time (ms)",
+        "Visual QA spend and cost per check (USD)",
     ):
         assert title in titles
     namespaces = {
@@ -48,4 +55,4 @@ def test_dashboard_has_cost_latency_and_log_panels_on_known_metrics():
         for target in panel.get("targets", [])
         if target.get("namespace")
     }
-    assert {"Buddy/Live", "Buddy/Cost"} <= namespaces
+    assert {"Buddy/Live", "Buddy/Cost", "Buddy/Operational", "AWS/SQS"} <= namespaces
