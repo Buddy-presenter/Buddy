@@ -110,3 +110,20 @@ def test_visual_qa_records_verdicts_times_and_judge_tokens(capsys, monkeypatch):
     assert usage["Provider"] == "bedrock_visual_qa"
     assert usage["CostMicroUsd"] == pytest.approx((3200 * 3.30 + 180 * 16.50) / 1_000_000 * 1e6)
     assert converse_usage({"usage": "odd"}) == (0, 0) and converse_usage(None) == (0, 0)
+
+
+@pytest.mark.parametrize("stage", ["pptx_metadata.v1", "pptx_analysis.v1", "pptx_inspection"])
+def test_powerpoint_processing_stages_are_recorded(capsys, monkeypatch, stage):
+    # #302: these stages used to be dropped, hiding PowerPoint analysis from the dashboard.
+    from buddy_api.observability import emit_metric
+
+    emit_metric(
+        environment="staging",
+        service="worker",
+        stage=stage,
+        outcome="success",
+        metric="DurationMs",
+        value=1200,
+    )
+    (event,) = events(capsys)
+    assert event["Stage"] == stage and event["DurationMs"] == 1200

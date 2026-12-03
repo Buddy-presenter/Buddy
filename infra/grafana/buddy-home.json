@@ -1744,7 +1744,7 @@
     {
       "type": "timeseries",
       "title": "Analysis time per stage (p90, ms)",
-      "description": "Where a deck's processing time goes, from upload to saved actions.",
+      "description": "Where a deck's processing time goes, from upload to saved actions, for PDF and PowerPoint.",
       "datasource": {
         "type": "cloudwatch",
         "uid": "${DS_CLOUDWATCH}"
@@ -1864,6 +1864,75 @@
           "metricEditorMode": 0,
           "hide": false,
           "label": "action validation"
+        },
+        {
+          "refId": "P0",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_metadata.v1",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint metadata"
+        },
+        {
+          "refId": "P1",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_inspection",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint inspection"
+        },
+        {
+          "refId": "P2",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_analysis.v1",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint analysis job"
         }
       ],
       "gridPos": {

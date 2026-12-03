@@ -23,6 +23,11 @@ _STAGES = {
     "validation",
     "provider",
     "grounding",
+    # PowerPoint processing (#302): these stages were missing, so every PowerPoint metric was
+    # silently dropped and PowerPoint analysis never appeared on the dashboard.
+    "pptx_metadata.v1",
+    "pptx_analysis.v1",
+    "pptx_inspection",
     # Visual QA (#302): one judgement of a before/after screenshot pair, and one whole check
     # of an action (up to three judged attempts) from start to its published result.
     "visual_judgement",
