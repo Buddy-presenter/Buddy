@@ -1079,7 +1079,10 @@ class ReviewWidget(Page):
             self, "Edit action name", "Name Buddy should recognize:", text=current
         )
         name = " ".join(name.split())
-        if not accepted or not name or name == action.voice_name or len(name) > 128:
+        if not accepted or not name or name == current:
+            return
+        if len(name) > 128:
+            self.notice.setText("Action names must be 128 characters or fewer.")
             return
         access = self.token()
         if not access:
