@@ -2223,11 +2223,11 @@ class PresentWidget(Page):
         device rejected it, and on-device commands could not find it.
         """
         analysis = self._generated_analysis
+        session = self._session
+        if session is not None and session.analysis_version_id == analysis_id:
+            self.agent.invalidate_preparation(session.id)
         if analysis is not None and str(analysis.id) == analysis_id:
             self._load_generated(None)
-            session = self._session
-            if session is not None:
-                self.agent.invalidate_preparation(session.id)
 
     def _apply_generated(self) -> None:
         identifier = self.generated_actions.currentData()

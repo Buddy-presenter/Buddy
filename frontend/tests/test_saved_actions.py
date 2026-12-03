@@ -153,12 +153,13 @@ def test_manual_approval_is_executable_in_the_real_present_player(saved_player, 
         assert page.surface.highlight is not None
 
 
-def test_review_action_change_reloads_actions_and_invalidates_candidate_index(
-    saved_player, monkeypatch
+@pytest.mark.parametrize("analysis_loaded", [True, False])
+def test_review_action_change_invalidates_candidate_index_even_during_startup(
+    saved_player, monkeypatch, analysis_loaded
 ):
     page, responses, _, _, _ = saved_player
     analysis = responses[0]
-    page._generated_analysis = analysis
+    page._generated_analysis = analysis if analysis_loaded else None
     reloads = []
     invalidations = []
     monkeypatch.setattr(page, "_load_generated", reloads.append)
@@ -166,7 +167,7 @@ def test_review_action_change_reloads_actions_and_invalidates_candidate_index(
 
     page.reload_saved_actions(str(analysis.id))
 
-    assert reloads == [None]
+    assert reloads == ([None] if analysis_loaded else [])
     assert invalidations == [page._session.id]
 
 
