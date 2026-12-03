@@ -116,7 +116,8 @@ QPushButton#accountButton {
 }
 QPushButton#accountButton:hover { background: #141414; border-color: #3A3A3A; }
 QPushButton#accountButton[avatar="true"] {
-    background: #F5843D; border: 0; border-radius: 16px; padding: 0; color: #140800; __FONT_STRONG__; font-size: 14px;
+    background: #F5843D; border: 0; border-radius: 16px; padding: 0; text-align: center;
+    color: #140800; __FONT_STRONG__; font-size: 14px;
 }
 QPushButton#accountButton[avatar="true"]:hover { background: #FF9852; }
 QPushButton#accountButton[avatar="true"]:focus { border: 2px solid #F4F4F4; }
