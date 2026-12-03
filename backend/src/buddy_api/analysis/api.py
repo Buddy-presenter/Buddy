@@ -308,7 +308,11 @@ def analysis_router() -> APIRouter:
     ) -> PowerPointAnalysisResponse:
         result = await powerpoint_for_deck_v2(deck_id, request, response, principal)
         try:
-            legacy = LegacyPowerPointAnalysisResult.model_validate(result.data.model_dump())
+            legacy = LegacyPowerPointAnalysisResult.model_validate(
+                result.data.model_dump(
+                    exclude={"slides": {"__all__": {"actions": {"__all__": {"voice_name"}}}}}
+                )
+            )
         except ValueError:
             raise HTTPException(
                 409, "Upgrade Buddy to read this analysis with the v2 endpoint."
