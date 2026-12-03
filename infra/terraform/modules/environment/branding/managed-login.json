@@ -57,22 +57,22 @@
     },
     "divider": {
       "darkMode": {
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       },
       "lightMode": {
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       }
     },
     "dropDown": {
       "borderRadius": 8.0,
       "darkMode": {
         "defaults": {
-          "itemBackgroundColor": "141414ff"
+          "itemBackgroundColor": "000000ff"
         },
         "hover": {
-          "itemBackgroundColor": "1c1c1cff",
-          "itemBorderColor": "2c2c2cff",
-          "itemTextColor": "f4f4f4ff"
+          "itemBackgroundColor": "1f1107ff",
+          "itemBorderColor": "f5843d66",
+          "itemTextColor": "ffffffff"
         },
         "match": {
           "itemBackgroundColor": "1f1107ff",
@@ -81,12 +81,12 @@
       },
       "lightMode": {
         "defaults": {
-          "itemBackgroundColor": "141414ff"
+          "itemBackgroundColor": "000000ff"
         },
         "hover": {
-          "itemBackgroundColor": "1c1c1cff",
-          "itemBorderColor": "2c2c2cff",
-          "itemTextColor": "f4f4f4ff"
+          "itemBackgroundColor": "1f1107ff",
+          "itemBorderColor": "f5843d66",
+          "itemTextColor": "ffffffff"
         },
         "match": {
           "itemBackgroundColor": "1f1107ff",
@@ -111,33 +111,33 @@
       "borderRadius": 8.0,
       "darkMode": {
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66"
         },
-        "placeholderColor": "8c8c8cff"
+        "placeholderColor": "de6f2bff"
       },
       "lightMode": {
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66"
         },
-        "placeholderColor": "8c8c8cff"
+        "placeholderColor": "de6f2bff"
       }
     },
     "inputDescription": {
       "darkMode": {
-        "textColor": "a3a3a3ff"
+        "textColor": "ffffffff"
       },
       "lightMode": {
-        "textColor": "a3a3a3ff"
+        "textColor": "ffffffff"
       }
     },
     "inputLabel": {
       "darkMode": {
-        "textColor": "f4f4f4ff"
+        "textColor": "ffffffff"
       },
       "lightMode": {
-        "textColor": "f4f4f4ff"
+        "textColor": "ffffffff"
       }
     },
     "link": {
@@ -161,22 +161,22 @@
     "optionControls": {
       "darkMode": {
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66"
         },
         "selected": {
           "backgroundColor": "f5843dff",
-          "foregroundColor": "140800ff"
+          "foregroundColor": "000000ff"
         }
       },
       "lightMode": {
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66"
         },
         "selected": {
           "backgroundColor": "f5843dff",
-          "foregroundColor": "140800ff"
+          "foregroundColor": "000000ff"
         }
       }
     },
@@ -188,7 +188,7 @@
           "indicatorColor": "f5843dff"
         },
         "pending": {
-          "indicatorColor": "a3a3a3ff"
+          "indicatorColor": "ffffffff"
         },
         "success": {
           "backgroundColor": "1f1107ff",
@@ -208,7 +208,7 @@
           "indicatorColor": "f5843dff"
         },
         "pending": {
-          "indicatorColor": "a3a3a3ff"
+          "indicatorColor": "ffffffff"
         },
         "success": {
           "backgroundColor": "1f1107ff",
@@ -250,12 +250,12 @@
       },
       "borderRadius": 14.0,
       "darkMode": {
-        "backgroundColor": "0c0c0cff",
-        "borderColor": "1e1e1eff"
+        "backgroundColor": "000000ff",
+        "borderColor": "f5843d40"
       },
       "lightMode": {
-        "backgroundColor": "0c0c0cff",
-        "borderColor": "1e1e1eff"
+        "backgroundColor": "000000ff",
+        "borderColor": "f5843d40"
       },
       "logo": {
         "enabled": true,
@@ -269,36 +269,36 @@
       "standard": {
         "darkMode": {
           "active": {
-            "backgroundColor": "0c0c0cff",
+            "backgroundColor": "000000ff",
             "borderColor": "f5843dff",
-            "textColor": "f4f4f4ff"
+            "textColor": "ffffffff"
           },
           "defaults": {
-            "backgroundColor": "141414ff",
-            "borderColor": "2c2c2cff",
-            "textColor": "f4f4f4ff"
+            "backgroundColor": "000000ff",
+            "borderColor": "f5843d66",
+            "textColor": "ffffffff"
           },
           "hover": {
-            "backgroundColor": "1c1c1cff",
+            "backgroundColor": "1f1107ff",
             "borderColor": "f5843dff",
-            "textColor": "f4f4f4ff"
+            "textColor": "ffffffff"
           }
         },
         "lightMode": {
           "active": {
-            "backgroundColor": "0c0c0cff",
+            "backgroundColor": "000000ff",
             "borderColor": "f5843dff",
-            "textColor": "f4f4f4ff"
+            "textColor": "ffffffff"
           },
           "defaults": {
-            "backgroundColor": "141414ff",
-            "borderColor": "2c2c2cff",
-            "textColor": "f4f4f4ff"
+            "backgroundColor": "000000ff",
+            "borderColor": "f5843d66",
+            "textColor": "ffffffff"
           },
           "hover": {
-            "backgroundColor": "1c1c1cff",
+            "backgroundColor": "1f1107ff",
             "borderColor": "f5843dff",
-            "textColor": "f4f4f4ff"
+            "textColor": "ffffffff"
           }
         }
       }
@@ -322,13 +322,13 @@
         "background": {
           "color": "000000ff"
         },
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       },
       "lightMode": {
         "background": {
           "color": "000000ff"
         },
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       },
       "logo": {
         "enabled": false,
@@ -343,13 +343,13 @@
         "background": {
           "color": "000000ff"
         },
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       },
       "lightMode": {
         "background": {
           "color": "000000ff"
         },
-        "borderColor": "1e1e1eff"
+        "borderColor": "f5843d40"
       },
       "logo": {
         "enabled": false,
@@ -358,14 +358,14 @@
     },
     "pageText": {
       "darkMode": {
-        "bodyColor": "a3a3a3ff",
-        "descriptionColor": "a3a3a3ff",
-        "headingColor": "f4f4f4ff"
+        "bodyColor": "ffffffff",
+        "descriptionColor": "ffffffff",
+        "headingColor": "ffffffff"
       },
       "lightMode": {
-        "bodyColor": "a3a3a3ff",
-        "descriptionColor": "a3a3a3ff",
-        "headingColor": "f4f4f4ff"
+        "bodyColor": "ffffffff",
+        "descriptionColor": "ffffffff",
+        "headingColor": "ffffffff"
       }
     },
     "phoneNumberSelector": {
@@ -375,11 +375,11 @@
       "darkMode": {
         "active": {
           "backgroundColor": "de6f2bff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         },
         "defaults": {
           "backgroundColor": "f5843dff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         },
         "disabled": {
           "backgroundColor": "6b3714ff",
@@ -387,17 +387,17 @@
         },
         "hover": {
           "backgroundColor": "ff9852ff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         }
       },
       "lightMode": {
         "active": {
           "backgroundColor": "de6f2bff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         },
         "defaults": {
           "backgroundColor": "f5843dff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         },
         "disabled": {
           "backgroundColor": "6b3714ff",
@@ -405,43 +405,43 @@
         },
         "hover": {
           "backgroundColor": "ff9852ff",
-          "textColor": "140800ff"
+          "textColor": "000000ff"
         }
       }
     },
     "secondaryButton": {
       "darkMode": {
         "active": {
-          "backgroundColor": "0c0c0cff",
+          "backgroundColor": "000000ff",
           "borderColor": "f5843dff",
-          "textColor": "f4f4f4ff"
+          "textColor": "ffffffff"
         },
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff",
-          "textColor": "f4f4f4ff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66",
+          "textColor": "ffffffff"
         },
         "hover": {
-          "backgroundColor": "1c1c1cff",
+          "backgroundColor": "1f1107ff",
           "borderColor": "f5843dff",
-          "textColor": "f4f4f4ff"
+          "textColor": "ffffffff"
         }
       },
       "lightMode": {
         "active": {
-          "backgroundColor": "0c0c0cff",
+          "backgroundColor": "000000ff",
           "borderColor": "f5843dff",
-          "textColor": "f4f4f4ff"
+          "textColor": "ffffffff"
         },
         "defaults": {
-          "backgroundColor": "141414ff",
-          "borderColor": "2c2c2cff",
-          "textColor": "f4f4f4ff"
+          "backgroundColor": "000000ff",
+          "borderColor": "f5843d66",
+          "textColor": "ffffffff"
         },
         "hover": {
-          "backgroundColor": "1c1c1cff",
+          "backgroundColor": "1f1107ff",
           "borderColor": "f5843dff",
-          "textColor": "f4f4f4ff"
+          "textColor": "ffffffff"
         }
       }
     }
