@@ -1897,6 +1897,7 @@ class ReviewWidget(Page):
             edit_name = QToolButton()
             edit_name.setText("✎")
             edit_name.setObjectName("editActionNameButton")
+            edit_name.setFixedSize(28, 28)
             edit_name.setToolTip("Edit the name Buddy recognizes for this action")
             edit_name.setAccessibleName(f"Edit name for action {index + 1}")
             edit_name.clicked.connect(lambda _checked=False, row=index: self.edit_action_name(row))

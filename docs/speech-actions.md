@@ -76,7 +76,7 @@ availability.
 
 ## Status the presenter sees
 
-- After a run: `Highlighted: <action purpose>. Undo is available.` (or `Zoomed: …`).
+- After a run: `Highlighted: <action name>. Undo is available.` (or `Zoomed: …`).
 - A reference to an action that is not verified: `Buddy matched an action that is not
   verified for live use, so it did nothing.`
 - Saved actions still loading: Buddy says so and acts on the next mention.
