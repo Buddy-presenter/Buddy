@@ -13,6 +13,7 @@ import httpx
 from pydantic import Field
 
 from buddy_api.analysis.contracts import Model
+from buddy_api.observability import emit_usage
 
 MODEL = "command-a-03-2025"
 JEV_MODEL = "jev-1.14.0"
@@ -62,6 +63,23 @@ class Selection(Model):
     search: Literal["web", "images"] | None = None
     # Set when Jev decided the presenter wants the open search panel closed or scrolled.
     panel: Literal["close", "scroll_down", "scroll_up"] | None = None
+
+
+def cohere_billed(result: object) -> object:
+    """Cohere v2 responses report billed tokens under usage.billed_units."""
+    usage = result.get("usage") if isinstance(result, dict) else None
+    return usage.get("billed_units") if isinstance(usage, dict) else None
+
+
+def record_usage(provider: str, usage: object) -> None:
+    """Token counts only (#296); a missing or odd usage block records just the call."""
+    if not isinstance(usage, dict):
+        usage = {}
+    emit_usage(
+        provider,
+        input_tokens=usage.get("input_tokens", 0),
+        output_tokens=usage.get("output_tokens", 0),
+    )
 
 
 class DecisionProvider(Protocol):
@@ -255,6 +273,7 @@ class CohereDecisionProvider:
                         if len(body) > 65536:
                             raise AgentFailure("invalid_output")
             result = json.loads(body)
+            record_usage("cohere_chat", cohere_billed(result))
             message = result["message"]
             content = message["content"]
             if (
@@ -643,7 +662,9 @@ class JevDecisionProvider:
                         if len(body) + len(chunk) > 65536:
                             raise AgentFailure("invalid_output")
                         body.extend(chunk)
-            answers = json.loads(body)["answers"]
+            decoded = json.loads(body)
+            record_usage("jev", decoded.get("usage") if isinstance(decoded, dict) else None)
+            answers = decoded["answers"]
             choice = answers["action"]["choice"]
             probability = float(answers["action"]["probabilities"][choice])
             presenting = float(answers["presenting_now"]["noul"]) if not operator else 1.0
