@@ -79,8 +79,10 @@ $env:BUDDY_API_URL = 'http://127.0.0.1:8000'
 .\.venv\Scripts\python.exe -m buddy_desktop
 ```
 
-For testing, `$env:BUDDY_LOG_SPEECH = '1'` adds the recognized words to the desktop's
-decision log, next to each decision and its timing.
+The desktop log (the terminal and `%LOCALAPPDATA%\Buddy\logs\desktop.log`) records each
+decision with its timing and the words it was about, so a missed action can be matched to
+what was said. The words stay on your computer; start Buddy with `BUDDY_LOG_SPEECH=0` to
+leave them out. See [decision traces](docs/decision-traces.md).
 
 Desktop PowerPoint control (open a `.pptx`, or connect to a running slideshow) needs
 desktop Microsoft PowerPoint on Windows; see [PowerPoint presentations](docs/powerpoint-presentations.md).
