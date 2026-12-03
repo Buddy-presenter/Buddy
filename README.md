@@ -4,6 +4,10 @@ Buddy is a PySide6 desktop companion for presentations, backed by a separate API
 repository keeps the desktop client, backend, and the small identity package shared by
 both in separate component directories.
 
+**Monitoring:** one Grafana dashboard ("Buddy — home") shows decisions, latency (server and
+end to end), cost per provider, errors (Sentry), AI traces (Langfuse) and logs. How to open
+it and how teammates get access: [docs/operations-monitoring.md](docs/operations-monitoring.md#team-access).
+
 ## Quick start
 
 Use Python 3.12, 3.13, or 3.14 and create a virtual environment at the repository root.

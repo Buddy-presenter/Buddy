@@ -4,6 +4,7 @@ import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import suppress
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
@@ -13,7 +14,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.exceptions import HTTPException
 
-from buddy_api.agent_provider import MODEL, AgentFailure, AgentSettings
+from buddy_api.agent_provider import MODEL, AgentFailure, AgentSettings, cohere_billed, record_usage
 from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
 from buddy_api.observability import emit_live_metric
@@ -266,6 +267,9 @@ class InformationSearchService:
             return sentence[:300]
         if response.status_code == 429:
             raise InformationSearchFailure("rate_limited")
+        if response.status_code == 200:
+            with suppress(ValueError):
+                record_usage("cohere_chat", cohere_billed(response.json()))
         if response.status_code != 200:
             return sentence[:300]
         try:
@@ -335,6 +339,9 @@ class InformationSearchService:
             ) from exc
         except (TimeoutError, httpx.HTTPError) as exc:
             raise InformationSearchFailure("answer_unavailable") from exc
+        if response.status_code == 200:
+            with suppress(ValueError):
+                record_usage("cohere_chat", cohere_billed(response.json()))
         if response.status_code != 200:
             raise InformationSearchFailure(
                 "rate_limited" if response.status_code == 429 else "answer_unavailable"
