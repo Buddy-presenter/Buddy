@@ -20,6 +20,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSessionTransaction
 from starlette.requests import Request
 
+from buddy_api.analysis.action_names import ActionNameRequest, set_action_name
 from buddy_api.analysis.contracts import Region, digest
 from buddy_api.analysis.corrections import ActionCorrectionRequest, correct_action
 from buddy_api.app import create_app
@@ -27,6 +28,7 @@ from buddy_api.auth import CognitoVerifier, VerifiedIdentity
 from buddy_api.config import Environment, Settings
 from buddy_api.persistence.models import (
     ActionCheck,
+    ActionNameOverride,
     ActionValidation,
     AnalysisCorrection,
     AnalysisSlide,
@@ -357,6 +359,22 @@ def test_analyzed_deck_cleanup_removes_immutable_revision_tree(upload_app, monke
                         ),
                     ),
                 )
+                corrected_analysis = await repos.analyses.read(
+                    corrected.result_analysis_id, owner_id=owner_id
+                )
+                corrected_action = corrected_analysis.slides[0].actions[0].action
+                await set_action_name(
+                    session,
+                    owner_id=owner_id,
+                    analysis_id=corrected.result_analysis_id,
+                    instance_id=corrected_action.instance_id,
+                    request_id=uuid4(),
+                    inputs=ActionNameRequest(
+                        expected_analysis_sha256=corrected_analysis.analysis_sha256,
+                        expected_action_sha256=digest(corrected_action),
+                        name="Deletable custom action name",
+                    ),
+                )
                 assert (
                     await session.scalar(
                         select(func.count())
@@ -381,6 +399,7 @@ def test_analyzed_deck_cleanup_removes_immutable_revision_tree(upload_app, monke
                 assert await session.get(Deck, deck_id) is None
                 for model in (
                     ActionValidation,
+                    ActionNameOverride,
                     AnalysisCorrection,
                     SlideAction,
                     AnalysisSlide,

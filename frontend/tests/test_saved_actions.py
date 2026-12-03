@@ -153,6 +153,23 @@ def test_manual_approval_is_executable_in_the_real_present_player(saved_player, 
         assert page.surface.highlight is not None
 
 
+def test_review_action_change_reloads_actions_and_invalidates_candidate_index(
+    saved_player, monkeypatch
+):
+    page, responses, _, _, _ = saved_player
+    analysis = responses[0]
+    page._generated_analysis = analysis
+    reloads = []
+    invalidations = []
+    monkeypatch.setattr(page, "_load_generated", reloads.append)
+    monkeypatch.setattr(page.agent, "invalidate_preparation", invalidations.append)
+
+    page.reload_saved_actions(str(analysis.id))
+
+    assert reloads == [None]
+    assert invalidations == [page._session.id]
+
+
 @pytest.mark.parametrize("state", ["empty", "unsupported", "execution", "stale", "failed"])
 def test_unavailable_actions_are_clear_and_never_enabled(saved_player, qtbot, state):
     page, responses, *_ = saved_player

@@ -2225,6 +2225,9 @@ class PresentWidget(Page):
         analysis = self._generated_analysis
         if analysis is not None and str(analysis.id) == analysis_id:
             self._load_generated(None)
+            session = self._session
+            if session is not None:
+                self.agent.invalidate_preparation(session.id)
 
     def _apply_generated(self) -> None:
         identifier = self.generated_actions.currentData()
