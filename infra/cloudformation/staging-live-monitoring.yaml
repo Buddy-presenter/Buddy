@@ -24,6 +24,10 @@ Parameters:
   ApiLogGroup:
     Type: String
     Default: /buddy/staging/api
+  DailyCostLimitUsd:
+    Type: Number
+    Default: 5
+    Description: Estimated provider spend per day (USD, list prices) that sends an alert.
 
 Resources:
   LiveTopic:
@@ -72,7 +76,10 @@ Resources:
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-decision-latency",
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-speech-failures",
               "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-search-failures",
-              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-api-5xx"]}},
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-api-5xx",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-end-to-end-model",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-live-end-to-end-local",
+              "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:buddy-${Environment}-daily-cost"]}},
             {"type": "metric", "x": 0, "y": 6, "width": 12, "height": 6, "properties": {"title": "Decisions by outcome (per 5 min)", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "stat": "Sum", "period": 300, "metrics": [
               ["Buddy/Live", "Count", "Environment", "${Environment}", "Feature", "decision", "Outcome", "action", {"label": "action"}],
               ["...", "stay", {"label": "stay"}],
@@ -131,7 +138,24 @@ Resources:
               ["...", "panel", {"label": "search panel"}],
               ["...", "regressions", {"label": "fixed bugs (must stay 100%)"}]]}},
             {"type": "log", "x": 0, "y": 35, "width": 24, "height": 6, "properties": {"title": "Latest decision problems (content-free)", "region": "${AWS::Region}", "view": "table",
-              "query": "SOURCE '${ApiLogGroup}' | filter event = 'presentation_agent_decision' and reason not in ['stay', 'topic', 'explicit', 'uncertain', 'correction'] | fields @timestamp, reason, tool, phase, elapsed_ms, failure_detail | sort @timestamp desc | limit 25"}}
+              "query": "SOURCE '${ApiLogGroup}' | filter event = 'presentation_agent_decision' and reason not in ['stay', 'topic', 'explicit', 'uncertain', 'correction'] | fields @timestamp, reason, tool, phase, elapsed_ms, failure_detail | sort @timestamp desc | limit 25"}},
+            {"type": "metric", "x": 0, "y": 41, "width": 12, "height": 6, "properties": {"title": "End to end: words to slide change (ms, from the desktop)", "view": "timeSeries", "region": "${AWS::Region}", "period": 300, "metrics": [
+              ["Buddy/Live", "DurationMs", "Environment", "${Environment}", "Feature", "end_to_end", "Outcome", "local_window", {"stat": "p50", "label": "instant, window p50"}],
+              ["...", "model_window", {"stat": "p50", "label": "Jev, window p50"}],
+              ["...", "model_window", {"stat": "p95", "label": "Jev, window p95"}],
+              ["...", "model_mini", {"stat": "p50", "label": "Jev, Buddy Mini p50"}],
+              ["...", "local_mini", {"stat": "p50", "label": "instant, Buddy Mini p50"}]]}},
+            {"type": "metric", "x": 12, "y": 41, "width": 12, "height": 6, "properties": {"title": "Estimated provider spend per day (USD, list prices)", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}", "period": 86400, "stat": "Sum", "metrics": [
+              [{"expression": "m1/1000000", "label": "Jev", "id": "e1"}],
+              [{"expression": "m2/1000000", "label": "Cohere (search)", "id": "e2"}],
+              [{"expression": "m3/1000000", "label": "Cohere (embeddings)", "id": "e3"}],
+              [{"expression": "m4/1000000", "label": "Deepgram (speech)", "id": "e4"}],
+              [{"expression": "m5/1000000", "label": "Bedrock (deck analysis)", "id": "e5"}],
+              ["Buddy/Cost", "CostMicroUsd", "Environment", "${Environment}", "Provider", "jev", {"id": "m1", "visible": false}],
+              ["...", "cohere_chat", {"id": "m2", "visible": false}],
+              ["...", "cohere_embed", {"id": "m3", "visible": false}],
+              ["...", "deepgram", {"id": "m4", "visible": false}],
+              ["...", "bedrock", {"id": "m5", "visible": false}]]}}
           ]
         }
 
@@ -276,6 +300,80 @@ Resources:
       EvaluationPeriods: 1
       Threshold: 5
       ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  EndToEndModelAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-end-to-end-model
+      AlarmDescription: >-
+        From the presenter's words to the slide changing, decisions by Jev took over 3 s at
+        p90 for 15 minutes (measured on the desktop). Compare with the server decision time:
+        if the server is fast, the delay is the network, speech recognition or the desktop.
+      Namespace: Buddy/Live
+      MetricName: DurationMs
+      Dimensions:
+        - { Name: Environment, Value: !Ref Environment }
+        - { Name: Feature, Value: end_to_end }
+        - { Name: Outcome, Value: model_window }
+      ExtendedStatistic: p90
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 3000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  EndToEndLocalAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-live-end-to-end-local
+      AlarmDescription: >-
+        Instant commands decided on the laptop ("next slide", "zoom into the chart") took over
+        1 s at p90 for 15 minutes from the words to the slide changing. These never wait for a
+        model: look at speech recognition finals and the desktop's drawing time.
+      Namespace: Buddy/Live
+      MetricName: DurationMs
+      Dimensions:
+        - { Name: Environment, Value: !Ref Environment }
+        - { Name: Feature, Value: end_to_end }
+        - { Name: Outcome, Value: local_window }
+      ExtendedStatistic: p90
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 1000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref LiveTopic]
+      OKActions: [!Ref LiveTopic]
+
+  DailyCostAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub buddy-${Environment}-daily-cost
+      AlarmDescription: >-
+        Estimated provider spend (Jev, Cohere, Deepgram, Bedrock at list prices) passed the
+        daily limit. Check the spend-by-provider panel; provider bills are authoritative.
+      Metrics:
+        - Id: spend
+          Expression: total / 1000000
+          Label: Estimated USD per day
+        - Id: total
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: Buddy/Cost
+              MetricName: CostMicroUsd
+              Dimensions:
+                - { Name: Environment, Value: !Ref Environment }
+            Period: 86400
+            Stat: Sum
+      EvaluationPeriods: 1
+      Threshold: !Ref DailyCostLimitUsd
+      ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions: [!Ref LiveTopic]
       OKActions: [!Ref LiveTopic]

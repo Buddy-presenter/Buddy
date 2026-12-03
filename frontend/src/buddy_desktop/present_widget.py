@@ -5,6 +5,7 @@ import logging
 import re
 import sys
 import time
+from collections import deque
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import replace
@@ -96,6 +97,7 @@ from buddy_desktop.slide_image_service import SlideImageService, slide_jpeg
 from buddy_desktop.slide_surface import SlideSurface
 from buddy_desktop.speech import SpeechController
 from buddy_desktop.tasks import TaskRunner
+from buddy_desktop.timing_service import TimingService
 from buddy_desktop.transcript_context import ContextSnapshot, TranscriptContext
 from buddy_desktop.transition_policy import (
     VERSION as POLICY_VERSION,
@@ -384,7 +386,7 @@ class PresentWidget(Page):
             self.agent_service,
             self,
             self.transcript_context.snapshot,
-            self._local_navigation_proposal,
+            self._local_proposal,
         )
         self.policy = TransitionPolicy()
         self.agent.unavailable.connect(self.policy.clear_pending)
@@ -427,6 +429,14 @@ class PresentWidget(Page):
         self.powerpoint_runner = TaskRunner(self)
         # The slide on screen, uploaded once per slide change for Jev's decisions (#259).
         self.slide_image_runner = TaskRunner(self)
+        # End-to-end timings for monitoring (#296): sent in small batches, numbers only.
+        self.timing_runner = TaskRunner(self)
+        self._timing_samples: list[dict[str, object]] = []
+        self._local_decision_ids: deque[str] = deque(maxlen=200)
+        self._timing_flush = QTimer(self)
+        self._timing_flush.setInterval(15000)
+        self._timing_flush.timeout.connect(self._send_timings)
+        self._timing_flush.start()
         self._slide_image_sent: tuple[str, str] | None = None
         self._powerpoint_frame: tuple[str | None, bytes] | None = None
         self.powerpoint_runner.succeeded.connect(self._powerpoint_succeeded)
@@ -1201,6 +1211,28 @@ class PresentWidget(Page):
             context if live else replace(context, fresh=False),
         )
 
+    def _local_proposal(
+        self, session: PresentationSession, context: ContextSnapshot
+    ) -> dict[str, object] | None:
+        """The on-device decision, remembered so its timing is labelled local (#296)."""
+        proposal = self._local_navigation_proposal(session, context)
+        if proposal is not None:
+            self._local_decision_ids.append(str(proposal["decision_id"]))
+        return proposal
+
+    def _send_timings(self) -> None:
+        """Send the speech-to-slide timings collected since the last batch (#296)."""
+        session = self._session if isinstance(self._session, PresentationSession) else None
+        access = self._session_access
+        if not self._timing_samples or session is None or access is None:
+            return
+        if self.timing_runner.busy:
+            return
+        samples, self._timing_samples = self._timing_samples[:50], self._timing_samples[50:]
+        service = TimingService(self.config)
+        session_id = session.id
+        self.timing_runner.submit(lambda: service.send(access, session_id, samples))
+
     def _local_navigation_proposal(
         self, session: PresentationSession, context: ContextSnapshot
     ) -> dict[str, object] | None:
@@ -1723,16 +1755,26 @@ class PresentWidget(Page):
         # How long until the GUI thread is free to draw the change, with or without Buddy Mini
         # (#284: the instant path felt slower with Mini open).
         mini = self.mini_active
+        path = "local" if prediction.decision_id in self._local_decision_ids else "model"
 
         def drawn() -> None:
+            elapsed = max(0, (time.monotonic_ns() - capture_end_ns) // 1_000_000)
             logger.info(
                 "presentation_latency event=action_drawn decision_id=%s tool=%s mini=%s "
                 "capture_to_drawn_ms=%d",
                 prediction.decision_id,
                 prediction.target.tool,
                 mini,
-                max(0, (time.monotonic_ns() - capture_end_ns) // 1_000_000),
+                elapsed,
             )
+            if len(self._timing_samples) < 200:
+                self._timing_samples.append(
+                    {
+                        "path": path,
+                        "view": "mini" if mini else "window",
+                        "capture_to_drawn_ms": min(elapsed, 120_000),
+                    }
+                )
 
         QTimer.singleShot(0, self, drawn)
 

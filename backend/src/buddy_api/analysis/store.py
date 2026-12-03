@@ -640,5 +640,17 @@ class Analyses:
         await self.session.flush()
         current = await self.read(value.id, owner_id=owner_id)
         value.publication = current.publication
+        # The deck's job follows its analysis (#304). Any check that publishes a partial
+        # analysis (visual QA, corrections, desktop preflight) marks the job ready, so the
+        # Library, Review and Present agree; jobs still processing are left alone.
+        job = (
+            await self.session.get(ProcessingJob, value.job_id, with_for_update=True)
+            if value.job_id
+            else None
+        )
+        if job is not None and job.status in {"analysis_ready", "analysis_partial", "succeeded"}:
+            job.status = (
+                "analysis_ready" if current.publication == "published" else "analysis_partial"
+            )
         await self.session.flush()
         return current

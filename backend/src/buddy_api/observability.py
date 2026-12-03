@@ -11,6 +11,8 @@ import time
 from collections.abc import Mapping
 from typing import Literal
 
+from buddy_api.pricing import PRICES, estimated_cost_usd
+
 _ENVIRONMENTS = {"development", "test", "staging", "production"}
 _SERVICES = {"api", "worker"}
 _STAGES = {
@@ -116,7 +118,12 @@ def emit_metric(
 # Live presenting path (#263): decisions, web search, speech and slide images. A separate
 # namespace keeps upload/analysis dashboards (#39) unchanged. Dimensions are bounded
 # allowlists; no speech, slide text, identifiers or provider messages ever reach a metric.
-_LIVE_FEATURES = {"decision", "search", "speech", "slide_image"}
+# Where a slide action came from (decided on the device or by the server's model) and where
+# the presenter watched it (the main window or Buddy Mini): one bounded label each (#296).
+END_TO_END_OUTCOMES = frozenset(
+    f"{path}_{view}" for path in ("local", "model") for view in ("window", "mini")
+)
+_LIVE_FEATURES = {"decision", "search", "speech", "slide_image", "session", "end_to_end"}
 _LIVE_OUTCOMES = {
     # decisions
     "action",
@@ -159,6 +166,10 @@ _LIVE_OUTCOMES = {
     "stored",
     "rejected",
     "session_ended",
+    # presentation sessions (#296)
+    "started",
+    # end-to-end speech-to-slide timing reported by the desktop: path and view (#296)
+    *END_TO_END_OUTCOMES,
     # fallback for anything new
     "other",
 }
@@ -237,3 +248,68 @@ def emit_live_metric(
         sys.stdout.flush()
     except OSError:
         return  # Telemetry never fails a live request.
+
+
+# Provider usage and estimated cost (#296): one EMF event per paid provider call, with the
+# provider as the only label. Token and audio counts only; never prompts or responses.
+USAGE_PROVIDERS = frozenset(PRICES)
+
+
+def _count(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+
+def emit_usage(
+    provider: str,
+    *,
+    input_tokens: object = 0,
+    output_tokens: object = 0,
+    audio_seconds: object = 0.0,
+) -> None:
+    """Record one provider call's usage and its estimated list-price cost in USD."""
+    environment = os.environ.get("BUDDY_ENVIRONMENT", "development")
+    if environment not in _ENVIRONMENTS or provider not in USAGE_PROVIDERS:
+        return
+    tokens_in, tokens_out = _count(input_tokens), _count(output_tokens)
+    seconds = (
+        float(audio_seconds)
+        if isinstance(audio_seconds, (int, float))
+        and not isinstance(audio_seconds, bool)
+        and math.isfinite(audio_seconds)
+        and audio_seconds >= 0
+        else 0.0
+    )
+    cost = estimated_cost_usd(
+        provider, input_tokens=tokens_in, output_tokens=tokens_out, audio_seconds=seconds
+    )
+    document: dict[str, object] = {
+        "Environment": environment,
+        "Provider": provider,
+        "Calls": 1,
+        "InputTokens": tokens_in,
+        "OutputTokens": tokens_out,
+        "AudioSeconds": round(seconds, 2),
+        # Micro-dollars keep small per-call costs exact in CloudWatch sums.
+        "CostMicroUsd": round(cost * 1_000_000, 3),
+        "_aws": {
+            "Timestamp": time.time_ns() // 1_000_000,
+            "CloudWatchMetrics": [
+                {
+                    "Namespace": "Buddy/Cost",
+                    "Dimensions": [["Environment", "Provider"], ["Environment"]],
+                    "Metrics": [
+                        {"Name": "Calls", "Unit": "Count"},
+                        {"Name": "InputTokens", "Unit": "Count"},
+                        {"Name": "OutputTokens", "Unit": "Count"},
+                        {"Name": "AudioSeconds", "Unit": "Seconds"},
+                        {"Name": "CostMicroUsd", "Unit": "None"},
+                    ],
+                }
+            ],
+        },
+    }
+    try:
+        sys.stdout.write(json.dumps(document, separators=(",", ":"), allow_nan=False) + "\n")
+        sys.stdout.flush()
+    except OSError:
+        return  # Telemetry never fails a request or a job.
