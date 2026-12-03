@@ -161,3 +161,14 @@ def test_the_operator_menu_keeps_the_presenter_phrases_at_the_end_of_a_summary()
     )
     costs = next(i for i, t in enumerate(targets) if t.slide_id == "costs" and not t.action_id)
     assert descriptions[costs]["content"].endswith("Presenters may say: our spending")
+
+
+def test_jev_knows_the_deck_size_and_which_slides_are_first_middle_and_last():
+    # "Go to the last slide" and "the middle slide" need places, not topics (#288).
+    count = len(ANALYSIS.slides)
+    state, criteria = jev_request(passage(current="team", start="team", done=(), acted=""))
+    assert state["deck"] == f"{count} slides"
+    texts = list(criteria.values())
+    assert any(t.startswith(f"Go to slide {count} (the last slide):") for t in texts)
+    assert any(t.startswith("Go to slide 1 (the first slide):") for t in texts)
+    assert any(f"Go to slide {(count + 1) // 2}" in t and "(the middle slide)" in t for t in texts)

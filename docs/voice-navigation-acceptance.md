@@ -28,8 +28,8 @@ Keep the issue open until its linked PR merges, following the repository workflo
    embeddings model, enabled features, and provider quotas; source defaults alone do
    not prove the deployed configuration. See [speech setup](speech-recognition.md) and
    [agent setup](presentation-agent.md).
-5. Have the speaker explicitly start the microphone and enable **Live suggestions**.
-   Wait for Ready, then enable **Automatic transitions**. Keep unrelated conversations
+5. Have the speaker explicitly start the microphone and click **Turn on Buddy**, which
+   turns on live suggestions and automatic transitions together. Keep unrelated conversations
    out of range. Do not start microphone capture unattended. Stop capture after each run.
 
 Exact next/previous/numbered commands can use deterministic navigation without a model

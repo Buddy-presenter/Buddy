@@ -58,7 +58,7 @@ from buddy_desktop.review_service import (
 )
 from buddy_desktop.services import ServiceError
 from buddy_desktop.tasks import TaskRunner
-from buddy_desktop.views import Page, ProgressStrip, StatePanel, group
+from buddy_desktop.views import Page, ProgressStrip, StatePanel, StatusLabel, group
 from buddy_desktop.visuals import command
 from buddy_identity.config import SessionExpired
 
@@ -250,14 +250,6 @@ def _action_status(action: ReviewAction, source_format: str) -> str:
     return action.state.replace("-", " ")
 
 
-class _Notice(QLabel):
-    """A status line that is hidden while it has nothing to say."""
-
-    def setText(self, text: str) -> None:
-        super().setText(text)
-        self.setVisible(bool(text))
-
-
 class ReviewWidget(Page):
     """Saved review; PowerPoint actions run only after an explicit presenter command."""
 
@@ -346,7 +338,8 @@ class ReviewWidget(Page):
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(20)
-        self.notice = _Notice()
+        self.notice = StatusLabel()
+        self.notice.setText("")  # hidden until there is something to say
         self.notice.setObjectName("muted")
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.TextFormat.PlainText)

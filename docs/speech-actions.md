@@ -41,6 +41,10 @@ never triggers anything.
    (ambiguous figures log `local_mention_unresolved`).
    Short whole-sentence moves ("Okay, next.", "Let's move on.", "Go back a slide.") also run
    locally; a sentence that names a topic ("moving on to costs") goes to the server (#243).
+   Slide commands accept the same small lead-ins as zoom and highlight ("Okay, next slide",
+   "So let's move to the next slide", "Can we go to the next slide?"), and places in the
+   deck: "the last/final slide" and "the middle slide" (slide 6 of 12) run locally too. The
+   server's Jev menu labels the first, middle and last slides and gets the deck size (#288).
    "Remove the highlight", "zoom out" and "show the whole slide" reset the view the same
    way. A recognised command that cannot be resolved locally logs
    `presentation_policy event=local_command_unresolved tool=… reason=…` (for example

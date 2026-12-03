@@ -10,6 +10,7 @@ import shiboken6
 from PySide6.QtCore import QByteArray, QRect, QSettings, QSize, Qt, QTimer, Slot
 from PySide6.QtGui import QAction, QCloseEvent, QGuiApplication, QIcon, QKeySequence, QScreen
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QHBoxLayout,
     QLabel,
@@ -40,7 +41,7 @@ from buddy_desktop.services import Health, HealthService, ServiceError
 from buddy_desktop.slide_executor import Completion
 from buddy_desktop.tasks import TaskRunner
 from buddy_desktop.tutorial_page import TutorialPage
-from buddy_desktop.views import HomePage, JourneyBar, SettingsPage, divider
+from buddy_desktop.views import HomePage, JourneyBar, SettingsPage, WheelGuard, divider
 from buddy_desktop.visuals import BuddyMark, app_icon, command, icon
 from buddy_desktop.window_focus import (
     activate_native_window,
@@ -71,6 +72,11 @@ class MainWindow(QMainWindow):
         self._library_busy = False
         self._verified_profile: AccountProfile | None = None
         self._present_access: tuple[AccountSession, AccessProvider] | None = None
+        # Scrolling never changes a drop-down by accident, anywhere in the app.
+        self._wheel_guard = WheelGuard(self)
+        application = QApplication.instance()
+        if application is not None:
+            application.installEventFilter(self._wheel_guard)
         self.runner = TaskRunner(self)
         self.runner.succeeded.connect(self._health_succeeded)
         self.runner.failed.connect(self._health_failed)

@@ -32,8 +32,8 @@ def test_tutorial_navigation_scroll_and_actions(desktop_window, qapp, size):
         window.present.policy_undo_button,
     ):
         assert button.text() in text
-    assert window.present.agent_enabled.text() in text
-    assert window.present.policy_enabled.text() in text
+    # One switch turns on live suggestions and automatic moves (#288).
+    assert window.present.buddy_toggle.text() in text
     assert "Ctrl+Shift+P" in text and "Ctrl+Shift+Z" in text
     assert "Reset zoom" in text and "PPTX" in text
     assert not window.runner.busy and not window.library.runner.busy

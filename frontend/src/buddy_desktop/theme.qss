@@ -237,3 +237,11 @@ QLabel#deckTitle { __FONT_DISPLAY__; font-size: 22px; color: #F4F4F4; }
 QLabel#slideCounter { color: #A3A3A3; }
 /* Row buttons get the full row height: actions pad only at the sides. */
 QTableWidget#reviewActions::item { padding: 0 12px; }
+
+/* Present: one Buddy switch. Off reads as the call to action; on is a calm, lit state. */
+QPushButton#buddyToggle { background: #F5843D; border-color: #F5843D; color: #140800; __FONT_STRONG__; }
+QPushButton#buddyToggle:hover { background: #FF9852; border-color: #FF9852; }
+QPushButton#buddyToggle:checked { background: #1F1107; border-color: #F5843D; color: #F5843D; }
+QPushButton#buddyToggle:checked:hover { background: #2A170A; }
+QPushButton#buddyToggle:disabled { background: #141414; border-color: #2C2C2C; color: #5E5E5E; }
+QLabel#railSubhead { color: #5E5E5E; font-size: 12px; }

@@ -2,7 +2,7 @@
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QBrush,
     QColor,
@@ -16,6 +16,7 @@ from PySide6.QtGui import (
     QResizeEvent,
 )
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QBoxLayout,
     QCheckBox,
     QComboBox,
@@ -324,6 +325,26 @@ class StatePanel(QWidget):
         self.retry.setVisible(retry)
         self.show()
         self.state_changed.emit()
+
+
+class WheelGuard(QObject):
+    """Scrolling over a closed drop-down or an unfocused number field scrolls the page.
+
+    Without this, scrolling through Present over the microphone or language list
+    silently changed it (and a language change stops the microphone).
+    """
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() != QEvent.Type.Wheel:
+            return False
+        guarded = (isinstance(watched, QComboBox) and not watched.view().isVisible()) or (
+            isinstance(watched, QAbstractSpinBox) and not watched.hasFocus()
+        )
+        if guarded:
+            # Ignored, so Qt offers the wheel to the parents and the page scrolls.
+            event.ignore()
+            return True
+        return False
 
 
 class Page(QWidget):

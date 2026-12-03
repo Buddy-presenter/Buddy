@@ -19,9 +19,10 @@ Independent calibration/holdout claims remain out of scope for this delivery; us
 
 ## Presenter controls
 
-1. Open a saved PDF or supported saved PowerPoint session, enable **Live suggestions**
-   with its existing cloud-processing disclosure, and start the microphone.
-2. Explicitly enable **Automatic transitions**. Clear next/previous/numbered-slide
+1. Open a saved PDF or supported saved PowerPoint session and start the microphone.
+2. Click **Turn on Buddy**. This one switch turns on live suggestions and automatic
+   transitions together; its tooltip carries the cloud-processing disclosure. Moves start
+   as soon as the local presentation is ready. Clear next/previous/numbered-slide
    commands use the deterministic navigation path. A stable interim phrase or completed
    speech can execute the single eligible action selected by the live agent, including a current-slide
    highlight, zoom, or reset. Ambiguous speech and a `no_action` decision leave the view

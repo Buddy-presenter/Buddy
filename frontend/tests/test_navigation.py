@@ -63,3 +63,40 @@ def test_short_whole_sentence_moves_are_local(text, expected):
     from buddy_desktop.navigation import navigation_intent
 
     assert navigation_intent(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # Lead-ins presenters actually say before a command (#288).
+        ("Okay, next slide.", ("relative", 1)),
+        ("Um, next slide.", ("relative", 1)),
+        ("So let's move to the next slide.", ("relative", 1)),
+        ("Now the next slide.", ("relative", 1)),
+        ("On to the next slide.", ("relative", 1)),
+        ("Can we go to the next slide?", ("relative", 1)),
+        ("Okay, previous slide.", ("relative", -1)),
+        ("Go back.", ("relative", -1)),
+        ("Okay, go to slide seven.", ("absolute", 7)),
+        ("Slide seven.", ("absolute", 7)),
+        # The same command twice in one recognized sentence moves at once.
+        ("Next slide next slide", ("relative", 1)),
+        # Places in the deck.
+        ("Let's go to the last slide.", ("last", 0)),
+        ("Go to the very last slide.", ("last", 0)),
+        ("Final slide.", ("last", 0)),
+        ("Jump to the middle slide.", ("middle", 0)),
+        ("Let's go to the middle of the deck.", ("middle", 0)),
+        ("Go to the first slide.", ("absolute", 1)),
+        # Still the contextual decision's call.
+        ("Should we go to the next slide?", None),
+        ("Next slide?", None),
+        ("The next slide shows revenue.", None),
+        ("The last slide was about costs.", None),
+        ("Go to the last slide or the first.", None),
+        ("Slide seven shows the risks.", None),
+        ("Next slide if we have time.", None),
+    ],
+)
+def test_navigation_accepts_lead_ins_and_places_in_the_deck(text, expected):
+    assert navigation_intent(text) == expected

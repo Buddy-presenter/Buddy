@@ -657,7 +657,6 @@ class PresentWidget(Page):
         self.microphone_button.setToolTip("Start or stop microphone capture")
         self.microphone_button.clicked.connect(self._microphone_toggle)
         microphone_row.addWidget(self.microphone_button)
-        microphone_row.addWidget(self.microphone_device)
         microphone_layout.addLayout(microphone_row)
         self.microphone_compatibility = QCheckBox("Use microphone compatibility mode")
         self.microphone_compatibility.setAccessibleName("Windows microphone compatibility mode")
@@ -672,25 +671,25 @@ class PresentWidget(Page):
         )
         self.microphone.set_compatibility(self.microphone_compatibility.isChecked())
         self.microphone_compatibility.toggled.connect(self._microphone_compatibility_changed)
-        microphone_layout.addWidget(self.microphone_compatibility)
         microphone_controls = QHBoxLayout()
+        microphone_controls.setSpacing(8)
         self.microphone_mute = QPushButton("Mute")
         self.microphone_mute.setAccessibleName("Mute microphone")
         self.microphone_mute.setToolTip("Mute or unmute microphone capture")
         self.microphone_mute.setCheckable(True)
         self.microphone_mute.toggled.connect(self._microphone_mute_changed)
-        microphone_controls.addWidget(self.microphone_mute)
+        microphone_controls.addWidget(self.microphone_mute, 1)
         self.microphone_pause = QPushButton("Pause")
         self.microphone_pause.setAccessibleName("Pause microphone")
         self.microphone_pause.setToolTip("Pause or resume microphone capture")
         self.microphone_pause.setCheckable(True)
         self.microphone_pause.toggled.connect(self._microphone_pause_changed)
-        microphone_controls.addWidget(self.microphone_pause)
-        microphone_controls.addStretch()
+        microphone_controls.addWidget(self.microphone_pause, 1)
         microphone_layout.addLayout(microphone_controls)
         self.microphone_status = StatusLabel()
         self.microphone_status.setAccessibleName("Microphone status")
         self.microphone_status.setText("Microphone off")
+        self.microphone_status.setObjectName("caption")
         self.microphone_status.setWordWrap(True)
         microphone_layout.addWidget(self.microphone_status)
         self.speech_language = QComboBox()
@@ -705,7 +704,6 @@ class PresentWidget(Page):
         ):
             self.speech_language.addItem(label, code)
         self.speech_language.currentIndexChanged.connect(lambda _index: self.microphone.stop())
-        microphone_layout.addWidget(self.speech_language)
         self.speech_status = QLabel(
             "Saved PDF and PowerPoint sessions: audio is sent to Deepgram (EU). "
             "Transcript text is available for session sync for five minutes."
@@ -714,7 +712,6 @@ class PresentWidget(Page):
         self.speech_status.setObjectName("caption")
         self.speech_status.setWordWrap(True)
         self.speech_status.setAccessibleName("Speech recognition status and privacy")
-        microphone_layout.addWidget(self.speech_status)
         self.voice_command_status = QLabel()
         self.voice_command_status.setWordWrap(True)
         self.voice_command_status.setObjectName("muted")
@@ -740,6 +737,15 @@ class PresentWidget(Page):
         self.speech_text.setPlaceholderText("The latest partial or final transcript appears here.")
         self.speech_text.setAccessibleName("Latest speech transcript")
         microphone_layout.addWidget(self.speech_text)
+        # Set once before presenting: input, language and compatibility, then the privacy note.
+        microphone_settings = QLabel("Microphone and language")
+        microphone_settings.setObjectName("railSubhead")
+        microphone_layout.addSpacing(4)
+        microphone_layout.addWidget(microphone_settings)
+        microphone_layout.addWidget(self.microphone_device)
+        microphone_layout.addWidget(self.speech_language)
+        microphone_layout.addWidget(self.microphone_compatibility)
+        microphone_layout.addWidget(self.speech_status)
         self.speech.status_changed.connect(self.speech_status.setText)
         self.speech.transcript_received.connect(self._speech_transcript)
         self.speech.cleared.connect(self.speech_text.clear)
@@ -756,22 +762,35 @@ class PresentWidget(Page):
         self.agent_enabled.setAccessibleName("Enable live presentation suggestions")
         self.agent_enabled.toggled.connect(self.agent.set_enabled)
         self.agent_enabled.toggled.connect(self._suggestions_toggled)
+        # One switch turns on live suggestions and automatic moves together (#288). The two
+        # underlying settings stay separate so Pause, Undo and Buddy Mini keep working.
+        self.agent_enabled.hide()
         buddy_layout.addWidget(self.agent_enabled)
-        agent_privacy = QLabel(
-            "When enabled, ordinary speech and slide summaries are sent to the model chosen "
-            "below (Jev or Cohere). Spoken web searches are handled separately: their search "
-            "terms go to Buddy's web search and results show in a panel over the slides. "
-            "Suggestions leave slide changes manual unless you enable automatic transitions."
+        buddy_top = QHBoxLayout()
+        buddy_top.setSpacing(8)
+        self.buddy_toggle = QPushButton("Turn on Buddy")
+        self.buddy_toggle.setObjectName("buddyToggle")
+        self.buddy_toggle.setCheckable(True)
+        self.buddy_toggle.setAccessibleName("Let Buddy act on your speech")
+        self.buddy_toggle.setToolTip(
+            "Buddy follows your speech and moves, zooms and highlights for you. "
+            "Your speech and slide summaries are sent to Buddy's model (Jev or Cohere); "
+            "spoken web searches "
+            "go to Buddy's web search. Manual controls always take priority."
         )
-        agent_privacy.setWordWrap(True)
-        agent_privacy.setObjectName("caption")
-        buddy_layout.addWidget(agent_privacy)
+        self.buddy_toggle.setEnabled(False)
+        self.buddy_toggle.clicked.connect(self._buddy_toggled)
+        self._buddy_pending_auto = False
+        buddy_top.addWidget(self.buddy_toggle, 1)
+        buddy_layout.addLayout(buddy_top)
         self.agent_status = QLabel("Suggestions off")
         self.agent_status.setWordWrap(True)
         self.agent_status.setTextFormat(Qt.TextFormat.PlainText)
         self.agent_status.setAccessibleName("Live suggestion status")
+        self.agent_status.setObjectName("caption")
         buddy_layout.addWidget(self.agent_status)
-        self.agent_proposal = QLabel("")
+        self.agent_proposal = StatusLabel()
+        self.agent_proposal.setText("")  # hidden until there is something to say
         self.agent_proposal.setWordWrap(True)
         self.agent_proposal.setTextFormat(Qt.TextFormat.PlainText)
         self.agent_proposal.setAccessibleName("Latest presentation suggestion")
@@ -780,7 +799,8 @@ class PresentWidget(Page):
         self.agent.proposed.connect(self._agent_proposed)
         # After a step runs, Buddy asks again about the same words from the new view (#280).
         self.transition_observed.connect(self.agent.action_completed)
-        policy_row = QHBoxLayout()
+        # Pause/resume and undo each get a full row, so their labels read in full.
+        policy_row = QVBoxLayout()
         self.policy_enabled = QCheckBox("Automatic transitions")
         self.policy_enabled.setAccessibleName("Allow automatic presentation transitions")
         self.policy_enabled.setToolTip(
@@ -788,28 +808,31 @@ class PresentWidget(Page):
             "Manual controls always take priority."
         )
         self.policy_enabled.toggled.connect(self._policy_toggled)
+        self.policy_enabled.hide()
         buddy_layout.addWidget(self.policy_enabled)
+        policy_row.setSpacing(8)
         self.policy_pause_button = QPushButton("Resume automatic moves")
         self.policy_pause_button.setAccessibleName("Resume automatic moves")
         self.policy_pause_button.setToolTip("Resume automatic moves (Ctrl+Shift+P)")
         self.policy_pause_button.setShortcut("Ctrl+Shift+P")
         self.policy_pause_button.setEnabled(False)
         self.policy_pause_button.clicked.connect(self._toggle_policy_pause)
-        buddy_layout.addWidget(self.policy_pause_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        policy_row.addWidget(self.policy_pause_button)
         self.policy_undo_button = QPushButton("Undo automatic move")
         command(self.policy_undo_button, "rotate-ccw")
         self.policy_undo_button.setShortcut("Ctrl+Shift+Z")
         self.policy_undo_button.setEnabled(False)
         self.policy_undo_button.clicked.connect(self._undo_policy_move)
         policy_row.addWidget(self.policy_undo_button)
-        self.mini_button = QPushButton("Enter Buddy Mini")
+        self.mini_button = QPushButton("Buddy Mini")
         command(self.mini_button, "external-link")
+        self.mini_button.setAccessibleName("Enter Buddy Mini")
         self.mini_button.setToolTip(
             "Hide the workspace and show the floating presenter controls. "
             "Mini may be visible when sharing the entire screen."
         )
         self.mini_button.clicked.connect(self.mini_requested)
-        buddy_layout.addWidget(self.mini_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        buddy_top.addWidget(self.mini_button)
         self.mini_chime = QCheckBox("Buddy Mini completion sound")
         self.mini_chime.setToolTip(
             "Play a short sound after a completed move. Listening continues."
@@ -820,18 +843,20 @@ class PresentWidget(Page):
         self.mini_chime.toggled.connect(
             lambda enabled: settings.setValue("presentation/mini_chime", enabled)
         )
-        buddy_layout.addWidget(self.mini_chime)
-        policy_row.addStretch()
         buddy_layout.addLayout(policy_row)
         self.policy_status = StatusLabel("Automatic transitions off")
         self.policy_status.setWordWrap(True)
         self.policy_status.setTextFormat(Qt.TextFormat.PlainText)
         self.policy_status.setAccessibleName("Automatic transition status")
+        self.policy_status.setObjectName("caption")
         buddy_layout.addWidget(self.policy_status)
+        buddy_layout.addWidget(self.mini_chime)
         self.generated_actions = QComboBox()
         self.generated_actions.setAccessibleName("Saved analysis actions for the current slide")
+        self.generated_actions.setPlaceholderText("No saved actions loaded")
         saved_layout.addWidget(self.generated_actions)
         generated_row = QHBoxLayout()
+        generated_row.setSpacing(8)
         self.generated_reload = QPushButton("Load saved actions")
         self.generated_reload.setAccessibleName("Load saved analysis actions")
         self.generated_reload.setToolTip("Load eligible saved actions for the current slide")
@@ -843,10 +868,11 @@ class PresentWidget(Page):
         )
         self.generated_apply.clicked.connect(self._apply_generated)
         self.generated_actions.currentIndexChanged.connect(lambda _: self._refresh_generated())
-        generated_row.addWidget(self.generated_reload)
-        generated_row.addWidget(self.generated_apply)
+        generated_row.addWidget(self.generated_reload, 1)
+        generated_row.addWidget(self.generated_apply, 1)
         saved_layout.addLayout(generated_row)
         self.generated_status = StatusLabel("Load current analysis to choose an action.")
+        self.generated_status.setObjectName("caption")
         self.generated_status.setWordWrap(True)
         self.generated_status.setTextFormat(Qt.TextFormat.PlainText)
         saved_layout.addWidget(self.generated_status)
@@ -1158,6 +1184,16 @@ class PresentWidget(Page):
                 "Automatic actions on; waiting for the local presentation to be ready."
             )
         self.policy_pause_button.setEnabled(self.policy.enabled or self.policy_enabled.isEnabled())
+        if not self.agent_enabled.isChecked():
+            self._buddy_pending_auto = False
+        elif (
+            self._buddy_pending_auto
+            and self.policy_enabled.isEnabled()
+            and not self.policy_enabled.isChecked()
+        ):
+            self._buddy_pending_auto = False
+            self.policy_enabled.setChecked(True)
+        self._sync_buddy_toggle()
         self._retry_deferred_policy()
         context = self.transcript_context.snapshot()
         self.agent.update(
@@ -1193,7 +1229,15 @@ class PresentWidget(Page):
         except ValueError:
             return None
         kind, value = intent
-        destination = current_index + value if kind == "relative" else value - 1
+        destination = (
+            current_index + value
+            if kind == "relative"
+            else len(slide_ids) - 1
+            if kind == "last"
+            else (len(slide_ids) - 1) // 2
+            if kind == "middle"
+            else value - 1
+        )
         if not 0 <= destination < len(slide_ids) or destination == current_index:
             return None
         target_tool = (
@@ -1375,6 +1419,30 @@ class PresentWidget(Page):
             "_client_context": context,
             "_client_segment_ids": [segment.segment_id for segment in segments],
         }
+
+    @Slot(bool)
+    def _buddy_toggled(self, on: bool) -> None:
+        """Turn live suggestions and automatic moves on or off together."""
+        if not on:
+            self._buddy_pending_auto = False
+            self.agent_enabled.setChecked(False)
+        elif self.agent_enabled.isEnabled():
+            self.agent_enabled.setChecked(True)
+            self._update_agent()
+            if self.policy_enabled.isEnabled():
+                self.policy_enabled.setChecked(True)
+            else:
+                # Moves turn on as soon as the local presentation is ready.
+                self._buddy_pending_auto = True
+        self._sync_buddy_toggle()
+
+    def _sync_buddy_toggle(self) -> None:
+        on = self.agent_enabled.isChecked()
+        self.buddy_toggle.blockSignals(True)
+        self.buddy_toggle.setChecked(on)
+        self.buddy_toggle.blockSignals(False)
+        self.buddy_toggle.setEnabled(on or self.agent_enabled.isEnabled())
+        self.buddy_toggle.setText("Buddy is on" if on else "Turn on Buddy")
 
     @Slot(bool)
     def _suggestions_toggled(self, enabled: bool) -> None:

@@ -151,66 +151,98 @@ def _number(tokens: list[str]) -> int | None:
     return None
 
 
+# Small lead-ins a command may start with (#286, #288): "okay so", "um", "can we"...
+_COMMAND_LEAD = (
+    r"^(?:(?:ok|okay|alright|right|so|and|now|then|um|uh|yeah|well) )*(?:please )?"
+    r"(?:let us |can you |could you |can we |could we |now )?"
+)
+
+
 def navigation_intent(text: str) -> tuple[str, int] | None:
-    """Return a slide move only for an unambiguous imperative; otherwise defer to server."""
+    """Return a slide move only for an unambiguous imperative; otherwise defer to server.
+
+    ``("relative", n)`` moves n slides, ``("absolute", n)`` goes to slide n, and
+    ``("last", 0)`` / ``("middle", 0)`` go to the deck's last or middle slide (#288).
+    The command opens the sentence, after small lead-ins ("okay so", "can we"); what
+    follows must be a safe continuation or another command ("next slide, next slide").
+    """
     normalized = unicodedata.normalize("NFKC", text).casefold().strip()
-    if any(char in normalized for char in '?？"“”‘’«»'):
+    if any(char in normalized for char in '"“”‘’«»'):
         return None
     tokens = _tokens(normalized)
     if not tokens:
         return None
+    # Questions defer to the contextual decision, except polite requests that speech-to-text
+    # punctuates as questions: "Can we go to the next slide?" (#288).
+    if any(char in normalized for char in "?？") and not re.match(
+        r"(?:(?:ok|okay|alright|so|and|now|um|uh|yeah|well) )*(?:please )?"
+        r"(?:can|could|would|will) (?:you|we) ",
+        " ".join(tokens),
+    ):
+        return None
     # Relative navigation. Keep the recognized command prefix small and strict.
     relative_patterns = (
         (
-            r"^(?:please )?(?:let us )?"
-            r"(?:(?:go|move|switch|advance) to (?:the )?)?"
-            r"(next|previous) (?:slide|page)",
+            _COMMAND_LEAD + r"(?:(?:go|move|switch|advance|skip|jump|move on|moving on|"
+            r"carry on|on) to (?:the )?|(?:let us )?(?:see|show|have|do) (?:the )?|the )?"
+            r"(next|previous|prior) (?:slide|page)",
         ),
-        (
-            r"^(?:please )?(?:let us )?"
-            r"(?:go|move) (forward|back|backward) (?:by )?one (?:slide|page)",
-        ),
-        (r"^(?:please )?(?:let us )?go back one (?:slide|page)",),
+        (_COMMAND_LEAD + r"(?:go|move) (forward|back|backward) (?:by )?(?:one|a) (?:slide|page)",),
+        (_COMMAND_LEAD + r"go back one (?:slide|page)",),
     )
     phrase = " ".join(tokens)
     # Short whole-sentence moves ("Okay, next.", "Let's move on.", "Go back a slide.") that
     # the server model handled least reliably (#243). Only the entire sentence counts, so
     # "moving on to costs" still goes to the contextual decision.
     short = re.fullmatch(
-        r"(?:(?:ok|okay|alright|right|so|and|now) )*(?:please )?(?:let us )?"
+        r"(?:(?:ok|okay|alright|right|so|and|now|um|uh|yeah|well) )*(?:please )?(?:let us )?"
         r"(?:(next)(?: one)?(?: please)?|(?:moving|move) on(?: please)?"
         r"|go (back) (?:a|one) (?:slide|page)|(back) (?:a|one) (?:slide|page)"
-        r"|(?:go )?(back) one)",
+        r"|(?:go )?(back) one|go (back)(?: please)?|(previous)(?: one)?(?: please)?)",
         phrase,
     )
     if short:
-        return ("relative", -1 if "back" in short.groups() else 1)
+        return ("relative", -1 if {"back", "previous"} & set(short.groups()) else 1)
     for (pattern,) in relative_patterns:
         match = re.match(pattern, phrase)
-        if match and _safe_continuation(tokens[len(_tokens(match.group(0))) :]):
+        if match and _continues(tokens[len(_tokens(match.group(0))) :]):
             direction = match.group(1) if match.lastindex else "back"
             return ("relative", 1 if direction in {"next", "forward"} else -1)
 
+    # A place in the deck: "go to the last slide", "the final one", "jump to the middle".
+    position = re.match(
+        _COMMAND_LEAD + r"(?:(?:go|move|jump|skip|navigate|switch|return|head|take us|take me) "
+        r"(?:back |straight |right )?to |(?:let us )?(?:see|show|have) )?"
+        r"(?:the )?(?:very )?(last|final|middle|first)"
+        r"(?: (?:slide|page|one)| of the (?:deck|presentation|slides))",
+        phrase,
+    )
+    if position and _continues(tokens[len(_tokens(position.group(0))) :]):
+        place = position.group(1)
+        return (
+            ("absolute", 1) if place == "first" else ("middle" if place == "middle" else "last", 0)
+        )
+
     # Ordinal before slide/page: "go back to the first slide".
     ordinal = re.match(
-        r"^(?:please )?(?:let us )?"
-        r"(?:go|move|jump|navigate|switch|return) (?:back )?to "
+        _COMMAND_LEAD + r"(?:go|move|jump|navigate|switch|return) (?:back )?to "
         r"(?:the )?(.+?) (?:slide|page)",
         phrase,
     )
-    if ordinal and _safe_continuation(tokens[len(_tokens(ordinal.group(0))) :]):
+    if ordinal and _continues(tokens[len(_tokens(ordinal.group(0))) :]):
         value = _number(ordinal.group(1).split())
         if value is not None and value > 0:
             return ("absolute", value)
 
     prefixes = (
-        r"^(?:please )?(?:let us )?"
-        r"(?:go|move|jump|navigate|switch|turn) (?:to|over to) "
+        _COMMAND_LEAD + r"(?:go|move|jump|navigate|switch|turn|skip) (?:to|over to) "
         r"(?:the )?(?:slide|page) (?:number )?",
-        r"^(?:please )?(?:let us )?(?:go|move|return) back to (?:the )?(?:slide|page) (?:number )?",
-        r"^(?:please )?show (?:me )?(?:the )?(?:slide|page) (?:number )?",
-        r"^(?:please )?take me to (?:the )?(?:slide|page) (?:number )?",
-        r"^(?:please )?i want to (?:go|move|jump) to (?:the )?(?:slide|page) (?:number )?",
+        _COMMAND_LEAD + r"(?:go|move|return) back to (?:the )?(?:slide|page) (?:number )?",
+        _COMMAND_LEAD + r"show (?:me |us )?(?:the )?(?:slide|page) (?:number )?",
+        _COMMAND_LEAD + r"take (?:me|us) to (?:the )?(?:slide|page) (?:number )?",
+        _COMMAND_LEAD + r"i want to (?:go|move|jump) to (?:the )?(?:slide|page) (?:number )?",
+        # A bare "slide seven." names where to go; only a safe continuation may follow.
+        _COMMAND_LEAD + r"(?:slide|page) (?:number )?",
     )
     for prefix in prefixes:
         match = re.match(prefix + r"(.+)", phrase)
@@ -219,9 +251,16 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
         number_words = match.group(1).split()
         for end in range(len(number_words), 0, -1):
             value = _number(number_words[:end])
-            if value is not None and _safe_continuation(number_words[end:]):
+            if value is not None and _continues(number_words[end:]):
                 return ("absolute", value)
     return None
+
+
+def _continues(rest: list[str]) -> bool:
+    """What follows a command is talk that carries on, or another command right after it."""
+    return _safe_continuation(rest) or (
+        bool(rest) and navigation_intent(" ".join(rest)) is not None and not _HEDGES & set(rest)
+    )
 
 
 # Zoom, highlight and zoom-out commands are handled like slide navigation (#286): the command
@@ -229,10 +268,6 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
 # continuation ("...and here you can see", "...because"), never "if", "not", "or",
 # "actually"... Questions and quotes defer to the contextual decision. Each action has its
 # own words; the words between the verb and the continuation name the item.
-_COMMAND_LEAD = (
-    r"^(?:(?:ok|okay|alright|right|so|and|now|then|um|uh|yeah|well) )*(?:please )?"
-    r"(?:let us |can you |could you |can we |could we |now )?"
-)
 _REGION_COMMANDS = (
     (
         "zoom_region",

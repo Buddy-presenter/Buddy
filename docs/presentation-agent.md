@@ -88,7 +88,7 @@ automatic rollback step. The table contains credential hashes/counts/timestamps 
 
 ## Buddy Mini
 
-On a synced saved PDF or PowerPoint session, click **Enter Buddy Mini** in Present.
+On a synced saved PDF or PowerPoint session, click **Buddy Mini** in Present.
 PDF opens its slideshow if needed. Buddy floats in its own window while the main
 workspace is hidden. With two displays, Mini stays off the slideshow display.
 With one display, the overlay can be visible in whole-screen shares. In Settings >
@@ -106,7 +106,7 @@ live suggestions stop; enter Mini again to resume presenting.
 Mini remains visible in standby when an Office slideshow or session disconnects. Its
 voice controls become available again when a verified show is connected.
 On Windows, sleep returns Buddy to the main workspace and stops capture and
-automatic moves. Use **Enter Buddy Mini** to restart the overlay after waking.
+automatic moves. Use **Buddy Mini** to restart the overlay after waking.
 Listening ripples appear only to either side. Reduce motion keeps the mascot and
 listening marks still.
 
