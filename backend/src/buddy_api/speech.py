@@ -24,7 +24,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 from buddy_api.auth import Principal, authenticated
-from buddy_api.observability import emit_live_metric
+from buddy_api.observability import emit_live_metric, emit_usage
 from buddy_api.presentation_sessions import owned_session
 from buddy_api.session_events import SpeechEvent, publish_live_speech_event
 
@@ -457,6 +457,7 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
         owner: UUID | None = None
         provider: ProviderStream | None = None
         started = time.monotonic()
+        provider_opened: float | None = None
         outcome = "closed"
         stage = "session_verification"
         provider_status: int | None = None
@@ -490,6 +491,7 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
                 raise SpeechFailure("unsupported_language")
             stage = "provider_connection"
             provider = await asyncio.wait_for(adapter.open(start), 10)
+            provider_opened = time.monotonic()
             stream_id = uuid4()
             await socket.send_json({"type": "ready", "version": 1, "stream_id": str(stream_id)})
             stage = "streaming"
@@ -550,6 +552,8 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
                     exception_type or "none",
                     provider_close_code if provider_close_code is not None else "none",
                 )
+            if provider_opened is not None:
+                emit_usage("deepgram", audio_seconds=time.monotonic() - provider_opened)
             # One content-free datapoint per speech stream (#263).
             emit_live_metric(
                 feature="speech",

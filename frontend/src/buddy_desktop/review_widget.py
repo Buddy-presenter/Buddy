@@ -202,7 +202,7 @@ class PagePreview(QWidget):
         if self._image.isNull():
             if self._source_size is None:
                 return
-            painter.setPen(QColor("#A3A3A3"))
+            painter.setPen(QColor("#FFFFFF"))
             painter.drawText(
                 self.rect(),
                 Qt.AlignmentFlag.AlignCenter,

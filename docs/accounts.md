@@ -375,7 +375,7 @@ other native-callback Buddy instance first. macOS acceptance must use the instal
 ## Read-only account profile (#75)
 
 Open the top-right **Account** button (keyboard: Tab then Space, or Workspace > Account
-profile / Alt+5). The existing sidebar stays unchanged. A signed-in account sees its
+profile / Alt+5). The navigation stays unchanged. A signed-in account sees its
 email and **Email verified**. Signed-out users get a link to the existing account controls
 on Home; the same controls provide Sign in, Sign out and Forgot password. No editing,
 avatars or administrative controls are added.

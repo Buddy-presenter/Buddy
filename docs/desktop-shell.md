@@ -1,6 +1,6 @@
 # Desktop shell boundaries
 
-The sidebar's **How to use** page (Alt+7) provides an offline guide to local PDF
+The top bar's **How to use** page (the ? button, Alt+7) provides an offline guide to local PDF
 presentation, account and Library uploads, saved analysis review, keyboard shortcuts,
 Windows PowerPoint controls, saved-session speech and opt-in automatic moves, and
 troubleshooting. The guide distinguishes cloud transcription for saved PDF/PPTX sessions

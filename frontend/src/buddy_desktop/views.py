@@ -6,9 +6,11 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, 
 from PySide6.QtGui import (
     QBrush,
     QColor,
+    QFont,
     QIcon,
     QLinearGradient,
     QPainter,
+    QPainterPath,
     QPaintEvent,
     QPen,
     QPixmap,
@@ -33,7 +35,7 @@ from PySide6.QtWidgets import (
 from buddy_desktop.visuals import BuddyMark, command, icon, mascot_image
 
 ORANGE = "#F5843D"
-TRACK = "#1C1C1C"
+TRACK = "#1F1107"
 
 
 def _progress_gradient(rect: QRectF) -> QLinearGradient:
@@ -214,14 +216,14 @@ def _step_icon(number: int, current: bool) -> QIcon:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(ORANGE))
     else:
-        painter.setPen(QPen(QColor("#5E5E5E"), 3))
+        painter.setPen(QPen(QColor("#6B3714"), 3))
         painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawEllipse(disc)
     font = painter.font()
     font.setPixelSize(22)
     font.setBold(True)
     painter.setFont(font)
-    painter.setPen(QColor("#140800" if current else "#A3A3A3"))
+    painter.setPen(QColor("#000000" if current else "#FFFFFF"))
     painter.drawText(disc, Qt.AlignmentFlag.AlignCenter, str(number))
     painter.end()
     return QIcon(pixmap)
@@ -249,7 +251,7 @@ class JourneyBar(QWidget):
             if number > 1:
                 link = QFrame()
                 link.setFixedSize(14, 1)
-                link.setStyleSheet("background: #2C2C2C;")
+                link.setStyleSheet("background: #6B3714;")
                 layout.addWidget(link, alignment=Qt.AlignmentFlag.AlignVCenter)
             button = QPushButton(name)
             button.setObjectName("journeyStep")
@@ -447,60 +449,396 @@ class StartCard(QPushButton):
         return QSize(150, 156)
 
 
+HOME_FEATURES = (
+    (
+        "presentation",
+        "Moves on with you",
+        "Say next slide, name a topic, or just start talking about it.",
+        "“So, what does this cost us?”",
+    ),
+    (
+        "scan",
+        "Zooms into what you mention",
+        "Charts, tables and figures fill the screen the moment you bring them up.",
+        "“Look at the Q4 chart”",
+    ),
+    (
+        "highlighter",
+        "Highlights what matters",
+        "The number or line you are talking about gets marked for the room.",
+        "“We hired 20 people”",
+    ),
+)
+HOME_PHRASES = (
+    "next slide",
+    "go back",
+    "the last slide",
+    "slide seven",
+    "zoom into the chart",
+    "highlight 48 million",
+    "zoom out",
+    "yalla, next",
+)
+
+
+def _home_label(text: str, name: str, *, wrap: bool = True) -> QLabel:
+    label = QLabel(text)
+    label.setObjectName(name)
+    label.setWordWrap(wrap)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    return label
+
+
+class _Flip(QWidget):
+    """Children side by side on wide pages, stacked on narrow ones."""
+
+    def __init__(self, wide: int, spacing: int = 16) -> None:
+        super().__init__()
+        self.wide = wide
+        self.box = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self.box.setContentsMargins(0, 0, 0, 0)
+        self.box.setSpacing(spacing)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        self.box.setDirection(
+            QBoxLayout.Direction.LeftToRight
+            if event.size().width() >= self.wide
+            else QBoxLayout.Direction.TopToBottom
+        )
+        super().resizeEvent(event)
+
+
+# The Home animation (#294): what a presenter says, typed out, and Buddy acting on a slide.
+# (said, what Buddy did, action). The loop returns to where it started.
+DEMO_SCENES = (
+    ("Let's zoom into the revenue chart.", "Buddy zooms into the chart", "zoom_in"),
+    ("Okay, back to the full slide.", "Buddy shows the whole slide", "zoom_out"),
+    ("Retention held at 92% this year.", "Buddy highlights 92%", "highlight"),
+    ("Next slide, please.", "Buddy moves to the next slide", "next"),
+    ("Let's go back one slide.", "Buddy goes back", "previous"),
+)
+DEMO_SCENE_MS = 4200
+DEMO_TYPE_MS = 1500  # the words appear as they are spoken
+DEMO_ACT_MS = 1900  # Buddy acts once the words make the intent clear
+DEMO_MOVE_MS = 650
+
+
+def _ease(value: float) -> float:
+    value = min(1.0, max(0.0, value))
+    return value * value * (3 - 2 * value)
+
+
+class HeroDemo(QWidget):
+    """A looping, painted demo of Buddy at work: speech in, slide action out.
+
+    Black, white and orange only. Under reduced motion it holds one finished frame.
+    """
+
+    acted = Signal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setMinimumSize(300, 270)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setAccessibleName("Animated example of Buddy following a presenter")
+        self.reduced_motion = False
+        self.elapsed = 0
+        self._last_scene_acted = -1
+        self.timer = QTimer(self)
+        self.timer.setInterval(33)
+        self.timer.timeout.connect(self._tick)
+
+    def showEvent(self, event: object) -> None:  # noqa: D401 - Qt override
+        if not self.reduced_motion:
+            self.timer.start()
+        super().showEvent(event)  # type: ignore[arg-type]
+
+    def hideEvent(self, event: object) -> None:
+        self.timer.stop()
+        super().hideEvent(event)  # type: ignore[arg-type]
+
+    def set_reduced_motion(self, reduced: bool) -> None:
+        self.reduced_motion = reduced
+        if reduced:
+            self.timer.stop()
+            self.elapsed = DEMO_SCENE_MS - 1  # a finished first scene
+        elif self.isVisible():
+            self.timer.start()
+        self.update()
+
+    def _tick(self) -> None:
+        self.elapsed = (self.elapsed + self.timer.interval()) % (DEMO_SCENE_MS * len(DEMO_SCENES))
+        scene = self.elapsed // DEMO_SCENE_MS
+        if self.elapsed % DEMO_SCENE_MS >= DEMO_ACT_MS and scene != self._last_scene_acted:
+            self._last_scene_acted = scene
+            self.acted.emit()
+        self.update()
+
+    def _state(self) -> tuple[int, float, float, float, float]:
+        """Scene, typed fraction, slide position (0 first, 1 second), zoom, highlight."""
+        scene = self.elapsed // DEMO_SCENE_MS
+        local = self.elapsed % DEMO_SCENE_MS
+        typed = min(1.0, local / DEMO_TYPE_MS)
+        move = _ease((local - DEMO_ACT_MS) / DEMO_MOVE_MS)
+        kind = DEMO_SCENES[scene][2]
+        position, zoom, highlight = 0.0, 0.0, 0.0
+        if kind == "zoom_in":
+            zoom = move
+        elif kind == "zoom_out":
+            zoom = 1 - move
+        elif kind == "highlight":
+            highlight = move
+        elif kind == "next":
+            position, highlight = move, 1.0
+        elif kind == "previous":
+            position = 1 - move
+        return scene, typed, position, zoom, highlight
+
+    def paintEvent(self, _event: QPaintEvent) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        scene, typed, position, zoom, highlight = self._state()
+        said, did, _kind = DEMO_SCENES[scene]
+        local = self.elapsed % DEMO_SCENE_MS
+        caption_h = 74.0
+        area = QRectF(self.rect()).adjusted(4, 4, -4, -caption_h)
+        width = min(area.width(), area.height() * 16 / 9)
+        slide = QRectF(0, 0, width, width * 9 / 16)
+        slide.moveCenter(area.center())
+        # The slide frame: a thin orange line around the presenter's screen.
+        painter.setPen(QPen(QColor(245, 132, 61, 150), 1.2))
+        painter.setBrush(QColor("#FFFFFF"))
+        painter.drawRoundedRect(slide, 8, 8)
+        painter.save()
+        clip = QPainterPath()
+        clip.addRoundedRect(slide, 8, 8)
+        painter.setClipPath(clip)
+        unit = slide.width() / 160
+        # Zoom: the chart grows to fill the slide.
+        chart = QRectF(10, 28, 78, 52)
+        # Zoom: the chart grows to fill the slide. The point being zoomed into slides to the
+        # middle as the scale grows, so the move reads as one smooth camera push.
+        scale = 1 + zoom * (160 / chart.width() * 0.92 - 1)
+        focus = QPointF(
+            (80 + (chart.center().x() - 80) * zoom) * unit,
+            (45 + (chart.center().y() - 45) * zoom) * unit,
+        )
+        painter.translate(slide.center())
+        painter.scale(scale, scale)
+        painter.translate(-focus)
+        offset = -position * slide.width()
+        self._paint_review(painter, unit, offset, highlight)
+        self._paint_customers(painter, unit, offset + slide.width())
+        painter.restore()
+        # Speech in, action out.
+        text_top = slide.bottom() + 14
+        said_font = QFont(self.font())
+        said_font.setPixelSize(16)
+        said_font.setBold(True)
+        painter.setFont(said_font)
+        painter.setPen(QColor("#FFFFFF"))
+        shown = said[: max(1, round(len(said) * typed))]
+        cursor = "|" if typed < 1 and (local // 300) % 2 == 0 else ""
+        painter.drawText(
+            QRectF(0, text_top, self.width(), 24),
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+            f"“{shown}{cursor}”" if typed >= 1 else f"“{shown}{cursor}",
+        )
+        did_font = QFont(self.font())
+        did_font.setPixelSize(14)
+        painter.setFont(did_font)
+        if local >= DEMO_ACT_MS:
+            alpha = round(255 * _ease((local - DEMO_ACT_MS) / 300))
+            painter.setPen(QColor(245, 132, 61, alpha))
+            painter.drawText(
+                QRectF(0, text_top + 28, self.width(), 22),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                f"→  {did}",
+            )
+        elif typed >= 1:
+            # Listening: three orange dots while Buddy decides.
+            for index in range(3):
+                phase = (local // 160 + index) % 3
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(245, 132, 61, 255 if phase == 0 else 110))
+                painter.drawEllipse(
+                    QPointF(self.width() / 2 - 12 + index * 12, text_top + 39), 3.2, 3.2
+                )
+
+    @staticmethod
+    def _text(
+        painter: QPainter, unit: float, rect: QRectF, text: str, size: float, bold: bool
+    ) -> None:
+        font = painter.font()
+        font.setPixelSize(max(1, round(size * unit)))
+        font.setBold(bold)
+        painter.setFont(font)
+        painter.setPen(QColor("#000000"))
+        painter.drawText(
+            QRectF(rect.x() * unit, rect.y() * unit, rect.width() * unit, rect.height() * unit),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            text,
+        )
+
+    def _paint_review(
+        self, painter: QPainter, unit: float, offset: float, highlight: float
+    ) -> None:
+        painter.save()
+        painter.translate(offset, 0)
+        self._text(painter, unit, QRectF(10, 8, 120, 14), "Q4 review", 10, True)
+        # Revenue chart: orange bars on a black axis.
+        painter.setPen(QPen(QColor("#000000"), max(1.0, 0.6 * unit)))
+        painter.drawLine(QPointF(14 * unit, 76 * unit), QPointF(86 * unit, 76 * unit))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#F5843D"))
+        for index, height in enumerate((16, 24, 31, 42)):
+            painter.drawRoundedRect(
+                QRectF((18 + index * 17) * unit, (76 - height) * unit, 11 * unit, height * unit),
+                1.2 * unit,
+                1.2 * unit,
+            )
+        self._text(painter, unit, QRectF(14, 78, 70, 8), "Revenue by quarter", 4.2, False)
+        # The pen highlight sweeps under "92%" as Buddy marks it.
+        if highlight > 0:
+            painter.setBrush(QColor(245, 132, 61, 120))
+            painter.drawRoundedRect(
+                QRectF(99 * unit, 40 * unit, 46 * unit * highlight, 20 * unit), 3 * unit, 3 * unit
+            )
+        self._text(painter, unit, QRectF(102, 38, 60, 24), "92%", 18, True)
+        self._text(painter, unit, QRectF(102, 62, 60, 8), "retention", 5, False)
+        painter.restore()
+
+    def _paint_customers(self, painter: QPainter, unit: float, offset: float) -> None:
+        painter.save()
+        painter.translate(offset, 0)
+        self._text(painter, unit, QRectF(10, 8, 140, 14), "Our customers", 10, True)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for row in range(3):
+            y = 32 + row * 16
+            painter.setBrush(QColor("#F5843D"))
+            painter.drawEllipse(QPointF(16 * unit, (y + 3) * unit), 3 * unit, 3 * unit)
+            painter.setBrush(QColor("#000000"))
+            painter.drawRoundedRect(
+                QRectF(24 * unit, (y + 1) * unit, (70 - row * 14) * unit, 4 * unit),
+                2 * unit,
+                2 * unit,
+            )
+        painter.setBrush(QColor(245, 132, 61, 60))
+        painter.drawEllipse(QPointF(122 * unit, 52 * unit), 22 * unit, 22 * unit)
+        painter.setBrush(QColor("#F5843D"))
+        painter.drawEllipse(QPointF(122 * unit, 52 * unit), 9 * unit, 9 * unit)
+        painter.restore()
+
+
 class HomePage(Page):
-    """Where every presentation starts: what Buddy does, and its three steps (#288)."""
+    """Buddy's front page: what it is, how it works, and where to start (#288, #294)."""
 
     route_requested = Signal(int)
 
     def __init__(self, api_url: str) -> None:
         super().__init__("", "")
         self.setObjectName("homePage")
-        # Home is a starting point for work; account and service controls live in
-        # the profile menu and Settings, respectively.
-        self.body.addStretch(2)
-        layout = centered_column(self.body, 860)
+        self.body.setContentsMargins(32, 24, 32, 40)
+        layout = centered_column(self.body, 1080)
         layout.setSpacing(0)
-        self.mascot = LiveOrb(136)
-        layout.addWidget(self.mascot, alignment=Qt.AlignmentFlag.AlignHCenter)
-        layout.addSpacing(10)
-        title = QLabel("What are you presenting today?")
-        title.setObjectName("heroTitle")
-        title.setWordWrap(True)
-        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        layout.addWidget(title)
-        layout.addSpacing(8)
-        lead = QLabel(
-            "Talk to your audience. Buddy listens and moves, zooms and highlights for you."
+
+        # Hero: the promise, the two ways in, and Buddy itself, listening.
+        hero = _Flip(860, 40)
+        words = QWidget()
+        text = QVBoxLayout(words)
+        text.setContentsMargins(0, 24, 0, 24)
+        text.setSpacing(0)
+        text.addWidget(_home_label("YOUR LIVE SLIDE OPERATOR", "eyebrow"))
+        text.addSpacing(14)
+        title = _home_label("Just talk.\nBuddy runs the slides.", "heroTitle")
+        text.addWidget(title)
+        text.addSpacing(16)
+        text.addWidget(
+            _home_label(
+                "Buddy listens while you present. It moves, zooms and highlights the moment "
+                "you mean it, so you never reach for a clicker or say “next slide, please”.",
+                "heroLead",
+            )
         )
-        lead.setObjectName("heroLead")
-        lead.setWordWrap(True)
-        lead.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        layout.addWidget(lead)
-        layout.addSpacing(8)
+        text.addSpacing(26)
+        actions = QHBoxLayout()
+        actions.setSpacing(10)
+        self.hero_upload = QPushButton("Upload a deck")
+        command(self.hero_upload, "upload", primary=True)
+        self.hero_upload.setObjectName("heroAction")
+        self.hero_upload.setAccessibleName("Upload a deck")
+        self.hero_upload.setToolTip("Upload a PDF or PowerPoint to your library")
+        self.hero_upload.clicked.connect(lambda: self.route_requested.emit(1))
+        actions.addWidget(self.hero_upload)
+        self.hero_present = QPushButton("Present a PDF")
+        command(self.hero_present, "presentation")
+        self.hero_present.setObjectName("heroAction")
+        self.hero_present.setAccessibleName("Present a PDF now")
+        self.hero_present.setToolTip("Open a PDF on this computer and present it with Buddy")
+        self.hero_present.clicked.connect(lambda: self.route_requested.emit(3))
+        actions.addWidget(self.hero_present)
+        actions.addStretch()
+        text.addLayout(actions)
+        text.addSpacing(14)
         # Shows the open deck's position once slides are loaded.
         self.workspace_state = QLabel()
         self.workspace_state.setObjectName("badge")
-        self.workspace_state.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self.workspace_state.hide()
-        layout.addWidget(self.workspace_state)
-        layout.addSpacing(30)
-        # Three cards side by side; stacked when the window is too narrow to read them.
-        self.start_cards = actions = QBoxLayout(QBoxLayout.Direction.LeftToRight)
-        actions.setSpacing(14)
+        text.addWidget(self.workspace_state)
+        text.addStretch()
+        hero.box.addWidget(words, 3)
+
+        stage = QWidget()
+        stage.setObjectName("heroStage")
+        stage.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        stage.setMinimumWidth(300)
+        stage_layout = QVBoxLayout(stage)
+        stage_layout.setContentsMargins(24, 28, 24, 24)
+        stage_layout.setSpacing(14)
+        top = QHBoxLayout()
+        top.setSpacing(10)
+        self.mascot = LiveOrb(56)
+        self.mascot.set_listening(True)
+        top.addWidget(self.mascot)
+        listening = QVBoxLayout()
+        listening.setSpacing(0)
+        listening.addWidget(_home_label("Buddy is listening", "demoTitle", wrap=False))
+        listening.addWidget(_home_label("Watch it follow a presenter", "demoCaption", wrap=False))
+        top.addLayout(listening, 1)
+        stage_layout.addLayout(top)
+        # The live demo: speech typed out, then Buddy acting on the slide, on a loop.
+        self.demo = HeroDemo()
+        self.demo.acted.connect(self.mascot.flare)
+        stage_layout.addWidget(self.demo, 1)
+        hero.box.addWidget(stage, 3)
+        layout.addWidget(hero)
+
+        # How it works: the real path of a deck, so it is numbered.
+        layout.addSpacing(56)
+        layout.addWidget(_home_label("HOW IT WORKS", "eyebrow"))
+        layout.addSpacing(8)
+        layout.addWidget(_home_label("Three steps from file to stage", "sectionHeading"))
+        layout.addSpacing(20)
+        steps = _Flip(760, 14)
+        self.start_cards = steps.box
         self.library_action = StartCard(
             "upload",
             "Upload a deck",
-            "PDF or PowerPoint. Buddy prepares its zooms and highlights.",
+            "PDF or PowerPoint. Buddy reads every slide and prepares its zooms and highlights.",
             step=1,
         )
         self.library_action.setProperty("lead", True)
         self.review_action = StartCard(
-            "search", "Review the actions", "Check what Buddy will zoom into and highlight.", step=2
+            "search",
+            "Review the actions",
+            "See what Buddy will zoom into and highlight on each slide, and adjust it.",
+            step=2,
         )
         self.present_action = StartCard(
             "presentation",
             "Present with Buddy",
-            "Talk. Buddy follows you. A local PDF works too.",
+            "Start the microphone and talk. Buddy follows you, slide by slide.",
             step=3,
         )
         for button, route in (
@@ -509,17 +847,58 @@ class HomePage(Page):
             (self.present_action, 3),
         ):
             button.clicked.connect(lambda checked=False, row=route: self.route_requested.emit(row))
-            actions.addWidget(button, 1)
-        layout.addLayout(actions)
-        self.body.addStretch(3)
+            steps.box.addWidget(button, 1)
+        layout.addWidget(steps)
 
-    def resizeEvent(self, event: QResizeEvent) -> None:
-        self.start_cards.setDirection(
-            QBoxLayout.Direction.LeftToRight
-            if event.size().width() >= 760
-            else QBoxLayout.Direction.TopToBottom
+        # What Buddy does on the slide.
+        layout.addSpacing(56)
+        layout.addWidget(_home_label("ON YOUR SLIDES", "eyebrow"))
+        layout.addSpacing(8)
+        layout.addWidget(_home_label("It does what a great operator would", "sectionHeading"))
+        layout.addSpacing(20)
+        features = _Flip(760, 14)
+        for glyph_name, heading, detail, example in HOME_FEATURES:
+            tile = QWidget()
+            tile.setObjectName("featureTile")
+            tile.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+            tile_layout = QVBoxLayout(tile)
+            tile_layout.setContentsMargins(20, 20, 20, 20)
+            tile_layout.setSpacing(8)
+            glyph = QLabel()
+            glyph.setPixmap(icon(glyph_name, ORANGE).pixmap(QSize(26, 26)))
+            tile_layout.addWidget(glyph)
+            tile_layout.addSpacing(4)
+            tile_layout.addWidget(_home_label(heading, "cardTitle"))
+            tile_layout.addWidget(_home_label(detail, "muted"))
+            tile_layout.addStretch()
+            tile_layout.addWidget(_home_label(example, "examplePhrase"))
+            features.box.addWidget(tile, 1)
+        layout.addWidget(features)
+
+        # Say it your way: phrases that work, in plain words.
+        layout.addSpacing(56)
+        layout.addWidget(_home_label("SAY IT YOUR WAY", "eyebrow"))
+        layout.addSpacing(8)
+        layout.addWidget(
+            _home_label("No commands to learn. Talk like you always do.", "sectionHeading")
         )
-        super().resizeEvent(event)
+        layout.addSpacing(18)
+        for row_phrases in (HOME_PHRASES[:4], HOME_PHRASES[4:]):
+            row = QHBoxLayout()
+            row.setSpacing(10)
+            for phrase in row_phrases:
+                row.addWidget(_home_label(f"“{phrase}”", "phraseChip", wrap=False))
+            row.addStretch()
+            layout.addLayout(row)
+            layout.addSpacing(10)
+        layout.addSpacing(30)
+        layout.addWidget(
+            _home_label(
+                "Works with PDF and PowerPoint, in English, Arabic, French, German and Spanish.",
+                "homeFooter",
+            )
+        )
+        self.body.addStretch(1)
 
 
 class UnavailablePage(Page):
