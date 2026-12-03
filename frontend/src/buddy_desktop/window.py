@@ -98,26 +98,12 @@ class MainWindow(QMainWindow):
         self.resize(1200, 800)
         self.setWindowIcon(app_icon())
         root = QWidget()
-        layout = QHBoxLayout(root)
+        layout = QVBoxLayout(root)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        sidebar = QWidget()
-        sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(212)
-        sidebar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        sidebar_layout = QVBoxLayout(sidebar)
-        sidebar_layout.setContentsMargins(12, 18, 12, 16)
-        wordmark = QHBoxLayout()
-        wordmark.setContentsMargins(8, 0, 0, 0)
-        wordmark.setSpacing(10)
-        wordmark.addWidget(BuddyMark(30))
-        brand = QLabel("Buddy")
-        brand.setObjectName("brand")
-        wordmark.addWidget(brand)
-        wordmark.addStretch()
-        sidebar_layout.addLayout(wordmark)
-        sidebar_layout.addSpacing(26)
-        self.navigation = QListWidget()
+        # One top bar replaces the side menu (#294). The route list stays as the single source
+        # of the current route (shortcuts, Alt+1..6 and every caller use it) but is not shown.
+        self.navigation = QListWidget(root)
         self.navigation.setObjectName("navigation")
         self.navigation.setIconSize(QSize(18, 18))
         self.navigation.setAccessibleName("Workspace navigation")
@@ -134,12 +120,7 @@ class MainWindow(QMainWindow):
             glyph = icon(image)
             glyph.addPixmap(icon(image, "#F5843D").pixmap(40, 40), QIcon.Mode.Selected)
             self.navigation.addItem(QListWidgetItem(glyph, name))
-        sidebar_layout.addWidget(self.navigation)
-        sidebar_layout.addStretch()
-        sidebar_note = QLabel("Upload, review, then present.")
-        sidebar_note.setObjectName("sidebarCaption")
-        sidebar_note.setWordWrap(True)
-        sidebar_layout.addWidget(sidebar_note)
+        self.navigation.hide()
         self.pages = QStackedWidget()
         self.home = HomePage(config.api_url)
         self.tutorial = TutorialPage()
@@ -233,28 +214,58 @@ class MainWindow(QMainWindow):
             scroll.setFrameShape(QScrollArea.Shape.NoFrame)
             scroll.setWidget(page)
             self.pages.addWidget(scroll)
-        layout.addWidget(sidebar)
-        workspace = QWidget()
-        workspace_layout = QVBoxLayout(workspace)
-        workspace_layout.setContentsMargins(0, 0, 0, 0)
-        workspace_layout.setSpacing(0)
         header = QWidget()
         header.setObjectName("workspaceHeader")
         header.setFixedHeight(68)
         header.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(32, 0, 20, 0)
-        header_layout.setSpacing(12)
-        self.route_title = QLabel("Home")
+        header_layout.setContentsMargins(20, 0, 20, 0)
+        header_layout.setSpacing(10)
+        # The Buddy mark is the way Home, as on any product site.
+        self.home_button = QPushButton("Buddy")
+        self.home_button.setObjectName("brandButton")
+        self.home_button.setIcon(app_icon())
+        self.home_button.setIconSize(QSize(30, 30))
+        self.home_button.setAccessibleName("Buddy home")
+        self.home_button.setToolTip("Home")
+        self.home_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.home_button.clicked.connect(lambda: self._select_route(0))
+        header_layout.addWidget(self.home_button)
+        header_layout.addSpacing(6)
+        # Library is where every saved deck lives; it gets its own labelled place in the bar.
+        self.library_button = QPushButton("Library")
+        self.library_button.setObjectName("barLink")
+        command(self.library_button, "library-big")
+        self.library_button.setAccessibleName("Library")
+        self.library_button.setToolTip("Your saved presentations (Alt+2)")
+        self.library_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.library_button.clicked.connect(lambda: self._select_route(1))
+        header_layout.addWidget(self.library_button)
+        # The page name is announced to assistive tech and kept for callers; the bar shows
+        # where you are through the highlighted step or icon instead.
+        self.route_title = QLabel("Home", header)
         self.route_title.setObjectName("routeTitle")
-        self.route_title.setMinimumWidth(96)
-        header_layout.addWidget(self.route_title)
+        self.route_title.hide()
         header_layout.addStretch()
         # Upload, review, present: the deck's path through Buddy (#288).
         self.journey = JourneyBar()
         self.journey.step_requested.connect(self._select_route)
         header_layout.addWidget(self.journey)
         header_layout.addStretch()
+        self.route_buttons: dict[int, QPushButton] = {}
+        for route, glyph_name, name in (
+            (6, "circle-help", "How to use"),
+            (4, "settings-2", "Settings"),
+        ):
+            button = QPushButton()
+            button.setObjectName("barIcon")
+            command(button, glyph_name, compact=True)
+            button.setAccessibleName(name)
+            button.setToolTip(name)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda _checked=False, target=route: self._select_route(target))
+            header_layout.addWidget(button)
+            self.route_buttons[route] = button
         self.connection_status = QLabel("Connection not checked")
         self.connection_status.setObjectName("connectionStatus")
         self.connection_status.hide()
@@ -312,13 +323,12 @@ class MainWindow(QMainWindow):
         self.account.profile_loaded.connect(self._profile_identity)
         self._account_identity()
         self.library.signin_requested.connect(self._show_account_controls)
-        workspace_layout.addWidget(header)
-        workspace_layout.addWidget(self.pages, 1)
-        layout.addWidget(workspace, 1)
+        layout.addWidget(header)
+        layout.addWidget(self.pages, 1)
         self.setCentralWidget(root)
         self._motion_changed(self.preferences.reduce_motion.isChecked())
         # Profile keeps its existing page index and Alt+6 shortcut. The sixth
-        # sidebar item opens the guide, which follows Profile in the page stack.
+        # route opens the guide, which follows Profile in the page stack.
         self.navigation.currentRowChanged.connect(lambda row: self.navigate(6 if row == 5 else row))
         self.navigation.setCurrentRow(0)
         self._create_menu()
@@ -549,13 +559,13 @@ class MainWindow(QMainWindow):
         if initial:
             self.account_avatar.setText(initial)
         else:
-            self.account_avatar.setPixmap(icon("circle-user-round", "#140800").pixmap(20, 20))
+            self.account_avatar.setPixmap(icon("circle-user-round", "#000000").pixmap(20, 20))
         button = self.account_button
         button.setProperty("avatar", signed_in)
         if signed_in:
             button.setFixedSize(32, 32)
             button.setText(initial)
-            button.setIcon(QIcon() if initial else icon("circle-user-round", "#140800"))
+            button.setIcon(QIcon() if initial else icon("circle-user-round", "#000000"))
             button.setAccessibleName("Open your account menu")
         else:
             button.setMinimumSize(0, 0)
@@ -584,6 +594,14 @@ class MainWindow(QMainWindow):
             previous = self.pages.currentIndex()
             self.pages.setCurrentIndex(index)
             self.journey.set_route(index)
+            for route, button in (
+                *self.route_buttons.items(),
+                (0, self.home_button),
+                (1, self.library_button),
+            ):
+                button.setProperty("current", route == index)
+                button.style().unpolish(button)
+                button.style().polish(button)
             self.route_title.setText(
                 ("Home", "Library", "Review", "Present", "Settings", "Profile", "How to use")[index]
             )

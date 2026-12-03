@@ -99,7 +99,7 @@ class PowerPointPreview(QWidget):
         painter.fillRect(self.rect(), QColor("#000000"))
         info = self.info
         if info is None or self.image.isNull():
-            painter.setPen(QColor("#A3A3A3"))
+            painter.setPen(QColor("#FFFFFF"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Slide preview unavailable")
             return
         mapping = viewport_mapping(

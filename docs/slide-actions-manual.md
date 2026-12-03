@@ -21,7 +21,7 @@ the file chooser below. The macOS launch command, from the same repository folde
 `.venv/bin/python -m buddy_desktop`. Use the native Qt platform for manual testing; unset
 `QT_QPA_PLATFORM=offscreen` if you previously enabled it for automated tests.
 
-1. Select **Present** in the sidebar, or use **Alt+3**.
+1. Select **Present** in the top bar, or use **Alt+3**.
 2. Click **Open rendered slides…**.
 3. In the file chooser, open `frontend/tests/fixtures/slide_actions/manual-manifest.json`
    inside your checkout. On Windows, you can paste the full path printed by the first

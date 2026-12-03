@@ -19,7 +19,7 @@ class TutorialPage(Page):
         sections = (
             (
                 "Start here: present your first PDF",
-                "1. Open Present in the sidebar and choose Open PDF…\n"
+                "1. Choose Present in the top bar and then Open PDF…\n"
                 "2. Select a PDF on your computer. No account or internet connection is needed.\n"
                 "3. Use Next, Previous or Go to slide to move through the pages.\n"
                 "4. Drag over an area of the slide, then choose Highlight or Zoom. "

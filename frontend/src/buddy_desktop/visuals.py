@@ -22,7 +22,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 
-def icon(name: str, color: str = "#A3A3A3") -> QIcon:
+def icon(name: str, color: str = "#FFFFFF") -> QIcon:
     data = files("buddy_desktop").joinpath("assets", "icons", name + ".svg").read_bytes()
     renderer = QSvgRenderer(QByteArray(data))
     pixmap = QPixmap(40, 40)
@@ -41,7 +41,7 @@ def command(
     label = button.text().replace("&", "").replace("...", "").replace("\u2026", "")
     button.setAccessibleName(button.accessibleName() or label)
     button.setToolTip(label or button.accessibleName())
-    button.setIcon(icon(name, "#140800" if primary else "#D0D0D0"))
+    button.setIcon(icon(name, "#000000" if primary else "#FFFFFF"))
     button.setIconSize(QSize(18, 18))
     button.setCursor(Qt.CursorShape.PointingHandCursor)
     button.setProperty("primary", primary)
@@ -86,21 +86,21 @@ def apply_theme(app: QApplication) -> None:
     for role, color in (
         # Black and Buddy orange only (#288); see theme.qss for the token names.
         (QPalette.ColorRole.Window, "#000000"),
-        (QPalette.ColorRole.WindowText, "#F4F4F4"),
-        (QPalette.ColorRole.Base, "#141414"),
-        (QPalette.ColorRole.AlternateBase, "#0C0C0C"),
-        (QPalette.ColorRole.Text, "#F4F4F4"),
-        (QPalette.ColorRole.Button, "#141414"),
-        (QPalette.ColorRole.ButtonText, "#F4F4F4"),
+        (QPalette.ColorRole.WindowText, "#FFFFFF"),
+        (QPalette.ColorRole.Base, "#000000"),
+        (QPalette.ColorRole.AlternateBase, "#000000"),
+        (QPalette.ColorRole.Text, "#FFFFFF"),
+        (QPalette.ColorRole.Button, "#000000"),
+        (QPalette.ColorRole.ButtonText, "#FFFFFF"),
         (QPalette.ColorRole.Highlight, "#F5843D"),
-        (QPalette.ColorRole.HighlightedText, "#140800"),
-        (QPalette.ColorRole.ToolTipBase, "#141414"),
-        (QPalette.ColorRole.ToolTipText, "#F4F4F4"),
-        (QPalette.ColorRole.PlaceholderText, "#8C8C8C"),
+        (QPalette.ColorRole.HighlightedText, "#000000"),
+        (QPalette.ColorRole.ToolTipBase, "#000000"),
+        (QPalette.ColorRole.ToolTipText, "#FFFFFF"),
+        (QPalette.ColorRole.PlaceholderText, "#DE6F2B"),
     ):
         palette.setColor(role, QColor(color))
-    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor("#6E6E6E"))
-    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor("#6E6E6E"))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor("#6B3714"))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor("#6B3714"))
     app.setPalette(palette)
     fonts = interface_fonts()
     font = QFont(app.font())

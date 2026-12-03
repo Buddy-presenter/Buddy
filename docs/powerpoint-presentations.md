@@ -45,7 +45,7 @@ python -m pip install -e ".\frontend[dev]"
 python -m buddy_desktop
 ```
 
-1. Open **Present** from Buddy's sidebar (or press `Alt+3`). Select **Open PowerPoint…**
+1. Open **Present** from Buddy's top bar (or press `Alt+3`). Select **Open PowerPoint…**
    and choose `tests/fixtures/slides/Buddy_Extraction_Geometry.pptx`.
 2. Confirm desktop PowerPoint opens the file in read-only mode and begins its slideshow.
    Buddy should show the selected filename and “slide 1 of 2”.
