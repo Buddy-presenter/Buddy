@@ -853,7 +853,6 @@ class PresentWidget(Page):
         buddy_layout.addWidget(self.mini_chime)
         self.generated_actions = QComboBox()
         self.generated_actions.setAccessibleName("Saved analysis actions for the current slide")
-        self.generated_actions.setPlaceholderText("No saved actions loaded")
         saved_layout.addWidget(self.generated_actions)
         generated_row = QHBoxLayout()
         generated_row.setSpacing(8)
