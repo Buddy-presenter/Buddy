@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -16,6 +16,7 @@ from buddy_api.analysis.contracts import ValidationInput
 from buddy_api.analysis.store import action_is_usable, check_validation_evidence
 from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
+from buddy_api.observability import emit_live_metric
 from buddy_api.persistence.errors import PersistenceConflict
 from buddy_api.persistence.models import (
     ActionApproval,
@@ -74,6 +75,22 @@ class UpdateSessionState(SessionState):
 
 class EndSession(SessionContract):
     expected_state_version: int = Field(ge=0)
+
+
+class TimingSample(SessionContract):
+    """How long one slide action took, from the presenter's words to the slide changing.
+
+    Only the timing and two fixed labels: where the action was decided (on the device or by
+    the server's model) and where the presenter watched it. Never words or identifiers.
+    """
+
+    path: Literal["local", "model"]
+    view: Literal["window", "mini"]
+    capture_to_drawn_ms: float = Field(ge=0, le=120_000)
+
+
+class TimingReport(SessionContract):
+    samples: list[TimingSample] = Field(min_length=1, max_length=50)
 
 
 class SessionSnapshot(SessionContract):
@@ -485,6 +502,8 @@ def session_router() -> APIRouter:
                         await record_state_event(db, changed)
                 if record.id not in previous_versions:
                     await record_state_event(db, record)
+                # One per presentation started or resumed: cost per presentation (#296).
+                emit_live_metric(feature="session", outcome="started")
                 return SessionResponse(data=snapshot(record), request_id=request.state.request_id)
         except HTTPException:
             raise
@@ -602,5 +621,28 @@ def session_router() -> APIRouter:
             ) from None
         except (SQLAlchemyError, OSError, TimeoutError):
             raise HTTPException(503) from None
+
+    @router.post("/{identifier}/timings", status_code=204)
+    async def timings(
+        request: Request,
+        identifier: UUID,
+        values: TimingReport,
+        principal: Annotated[Principal, Depends(authenticated)],
+    ) -> Response:
+        """Record end-to-end speech-to-slide timings from the presenter's desktop (#296)."""
+        try:
+            async with request.app.state.database.sessions() as db, db.begin():
+                await owned_session(db, principal, identifier)
+        except HTTPException:
+            raise
+        except (SQLAlchemyError, OSError, TimeoutError):
+            raise HTTPException(503) from None
+        for sample in values.samples:
+            emit_live_metric(
+                feature="end_to_end",
+                outcome=f"{sample.path}_{sample.view}",
+                duration_ms=sample.capture_to_drawn_ms,
+            )
+        return Response(status_code=204)
 
     return router

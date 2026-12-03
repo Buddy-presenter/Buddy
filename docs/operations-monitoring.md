@@ -179,7 +179,10 @@ path: decisions, speech, web search and slide images.
 
 | What | Where | Needs |
 |---|---|---|
-| **Everything on one page** | Grafana dashboard "Buddy — home" (import `infra/grafana/buddy-home.json`) | A Grafana Cloud (free) or Amazon Managed Grafana workspace, with CloudWatch, Sentry and Infinity (Langfuse) data sources |
+| **Everything on one page** | Grafana dashboard "Buddy — home", published from `infra/grafana/buddy-home.json` on every merge (see [Team access](#team-access)) | A Grafana Cloud stack with CloudWatch, Sentry and Infinity (Langfuse) data sources |
+| Cost: spend per provider, per presentation, per slide action | Grafana "Cost and the time you feel" row; CloudWatch dashboard spend widget | Metrics namespace `Buddy/Cost` (see [Cost and end-to-end latency](#cost-and-end-to-end-latency)) |
+| The time you feel: words to slide change, Buddy Mini vs window | Grafana end-to-end panels; CloudWatch dashboard end-to-end widget | Desktop builds from #296 on, signed in to a saved session |
+| Logs: API and worker errors, slowest API routes | Grafana log panels (CloudWatch Logs Insights) | The CloudWatch data source can read `/buddy/<environment>/api` and `/worker` |
 | Live metrics, alarms and recent problems | CloudWatch dashboard **`buddy-staging-live`** (AWS console → CloudWatch → Dashboards) | AWS console access |
 | Alarm emails | SNS topic `buddy-staging-live-alerts` | The recipient must confirm the subscription email |
 | Errors with stack traces (API, worker, desktop) | Sentry | `BUDDY_SENTRY_DSN` on the API/worker tasks and in the desktop deployment file |
@@ -216,6 +219,9 @@ path: decisions, speech, web search and slide images.
 | `live-speech-failures` | 3 or more failed speech streams in 10 minutes | The Deepgram key and Deepgram's status |
 | `live-search-failures` | 3 or more failed web searches in 15 minutes | `search_unavailable` is DuckDuckGo; `answer_unavailable`/`rate_limited` is the Cohere key or plan |
 | `live-api-5xx` | 5 or more server errors in 5 minutes | Sentry for the stack trace |
+| `live-end-to-end-model` | Words to slide change for Jev decisions above 3 s at p90 for 15 minutes | If server decision time is fast, the delay is speech recognition, the network or the desktop |
+| `live-end-to-end-local` | Words to slide change for instant (on-laptop) commands above 1 s at p90 for 15 minutes | Speech finals and the desktop's drawing time; these never wait for a model |
+| `daily-cost` | Estimated provider spend passed `DailyCostLimitUsd` (default USD 5) in a day | The spend-by-provider panel; provider bills are authoritative |
 
 ### Deploying the stack
 
@@ -231,6 +237,49 @@ aws cloudformation deploy --stack-name buddy-staging-live-monitoring `
   --profile buddy-staging-tools --region eu-central-1
 ```
 
+### Cost and end-to-end latency
+
+**Cost (#296).** Every paid provider call writes one content-free event to the `Buddy/Cost`
+namespace, labelled only with the provider: `jev` (live decisions), `cohere_chat` (web search
+queries and answers, Cohere decisions), `cohere_embed` (slide retrieval), `deepgram` (speech:
+audio seconds while the provider stream is open) and `bedrock` (deck analysis). Each carries
+`Calls`, `InputTokens`, `OutputTokens`, `AudioSeconds` and `CostMicroUsd`, an estimate at list
+prices from `backend/src/buddy_api/pricing.py` (each price is dated and sourced; update the
+number, date and source together). Divide `CostMicroUsd` by 1,000,000 for USD. Presentations
+started or resumed are counted as `Buddy/Live` `Feature=session`, `Outcome=started`, so the
+dashboard shows cost per presentation and per slide action (`Outcome=action`). These are
+estimates: promotions, credits and tiers change the real bill. AWS's own spend stays in the
+`EstimatedCharges` panel and the AWS Budget alerts.
+
+**End-to-end latency (#296).** The desktop measures each slide action from the end of the
+presenter's words to the slide changing on screen, and sends the numbers every 15 seconds to
+`POST /api/v1/sessions/{id}/timings` (owner only). Each sample is a duration plus two fixed
+labels: `local` (decided on the laptop) or `model` (decided by Jev), and `window` or `mini`
+(Buddy Mini). They become `Buddy/Live` `Feature=end_to_end` with
+`Outcome=local_window|local_mini|model_window|model_mini`. No words, slide text or other
+identifiers are sent. The desktop log keeps the same numbers as `event=action_drawn`.
+
+### Team access
+
+The team uses one Grafana Cloud stack; nobody imports dashboards by hand.
+
+1. **Open it:** go to the stack URL (for example `https://<stack>.grafana.net`), sign in, and
+   open **Dashboards → Buddy — home**. Bookmark it.
+2. **Invite teammates:** a stack admin opens **Administration → Users and access → Users →
+   Invite**, enters their email and gives them the **Viewer** role (Editor for people who
+   change panels). The free tier covers a small team.
+3. **Keep it in sync:** the **Grafana dashboards** workflow publishes `infra/grafana/*.json`
+   after every merge to main. Set these once in GitHub → Settings → Secrets and variables →
+   Actions: variable `GRAFANA_URL` (the stack URL), secret `GRAFANA_TOKEN` (a Grafana
+   service-account token with the Editor role), and variables `GRAFANA_DS_CLOUDWATCH`,
+   `GRAFANA_DS_SENTRY`, `GRAFANA_DS_LANGFUSE` (each data source's UID, shown in its settings
+   URL). Optional: `GRAFANA_SENTRY_URL`, `GRAFANA_LANGFUSE_URL`, `GRAFANA_FOLDER_UID`. Run
+   the workflow from the Actions tab once to publish immediately. Without the URL and token
+   it skips and changes nothing.
+4. **Change a panel:** edit `infra/grafana/buddy-home.json` in a PR (export the panel JSON
+   from Grafana if you designed it there). Changes made only in Grafana are replaced by the
+   next publish.
+
 ### Grafana setup (one-time)
 
 1. Create a free Grafana Cloud stack, or an Amazon Managed Grafana workspace.
@@ -240,5 +289,8 @@ aws cloudformation deploy --stack-name buddy-staging-live-monitoring `
      access to issues.
    - **Infinity:** for Langfuse, with base URL `https://cloud.langfuse.com` and basic
      authentication using the Langfuse public key and secret key.
-3. Dashboards → Import → upload `infra/grafana/buddy-home.json`, choose the three data
-   sources, and fill in the Sentry and Langfuse project URLs.
+3. Set the GitHub variables and secret in [Team access](#team-access) and run the
+   **Grafana dashboards** workflow. (Importing `infra/grafana/buddy-home.json` by hand also
+   works, but the next publish replaces it.)
+4. The CloudWatch data source's identity also needs `logs:StartQuery`, `logs:GetQueryResults`
+   and `logs:DescribeLogGroups` on `/buddy/<environment>/*` for the log panels.

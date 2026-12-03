@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from buddy_api.analysis.contracts import MAX_GENERATED_ACTIONS_PER_DECK, GroundingTrace, Manifest
 from buddy_api.analysis.text_candidates import TextCandidates
 from buddy_api.extraction.contracts import Extraction
-from buddy_api.observability import emit_metric
+from buddy_api.observability import emit_metric, emit_usage
 
 MODEL_ID = "eu.anthropic.claude-sonnet-4-6"
 # InvokeModel JSON-encodes the PDF as base64. Keep its complete body below Bedrock's
@@ -700,6 +700,12 @@ class BedrockProvider:
             value=elapsed,
             correlation_ids={"deck_id": deck_id, "source_revision": source_revision},
         )
+        if isinstance(usage, dict) and outcome == "success":
+            emit_usage(
+                "bedrock",
+                input_tokens=usage.get("input_tokens", 0),
+                output_tokens=usage.get("output_tokens", 0),
+            )
         if isinstance(usage, dict):
             for field, metric in (
                 ("input_tokens", "InputTokens"),
