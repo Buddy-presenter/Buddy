@@ -33,7 +33,7 @@
       "sessionTimerDisplay": "NONE"
     },
     "global": {
-      "colorSchemeMode": "DARK",
+      "colorSchemeMode": "LIGHT",
       "pageFooter": {
         "enabled": false
       },
