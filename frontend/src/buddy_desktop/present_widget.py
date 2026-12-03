@@ -1358,7 +1358,10 @@ class PresentWidget(Page):
             index, reason = resolve_item(
                 named,
                 [
-                    (a.voice_name or a.purpose, getattr(a, "shown_text", None) or "")
+                    (
+                        getattr(a, "voice_name", None) or a.purpose,
+                        getattr(a, "shown_text", None) or "",
+                    )
                     for a in actions
                 ],
                 text,
@@ -1699,7 +1702,7 @@ class PresentWidget(Page):
             analysis = self._generated_analysis
             purpose = next(
                 (
-                    a.voice_name or a.purpose
+                    getattr(a, "voice_name", None) or a.purpose
                     for s in (analysis.slides if analysis else ())
                     for a in s.actions
                     if a.instance_id == target.action_id
@@ -2254,7 +2257,7 @@ class PresentWidget(Page):
                     eligible = saved_action_eligible(analysis.source_format, action)
                     reason = saved_action_unavailable(analysis.source_format, action)
                     label = (
-                        f"{action.voice_name or action.purpose} · "
+                        f"{getattr(action, 'voice_name', None) or action.purpose} · "
                         f"{action.action_type.replace('_', ' ')}"
                     )
                     if reason:
