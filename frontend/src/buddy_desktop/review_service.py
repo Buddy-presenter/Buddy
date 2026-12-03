@@ -63,6 +63,7 @@ class ReviewAction:
     # Used only to match spoken commands on the device (#239); never logged.
     shown_text: str | None = None
     manual_approved: bool = False
+    voice_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -399,6 +400,11 @@ def parse_analysis(payload: object, expected_deck: UUID) -> ReviewAnalysis:
             manual_approved = result.get("manual_approved", False)
             if type(manual_approved) is not bool:
                 raise ValueError
+            voice_name = result.get("voice_name")
+            if voice_name is not None and (
+                not isinstance(voice_name, str) or not voice_name.strip() or len(voice_name) > 128
+            ):
+                raise ValueError
             usable = manual_approved or (
                 result["state"] == "validated" and result_semantic_verified
             )
@@ -468,6 +474,7 @@ def parse_analysis(payload: object, expected_deck: UUID) -> ReviewAnalysis:
                         None,
                     ),
                     manual_approved,
+                    voice_name,
                 )
             )
         slides.append(
@@ -740,6 +747,87 @@ class ReviewService:
             raise ServiceError("Cannot reach saved Review. Retry the action approval.") from None
         except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
             raise ServiceError("The backend returned an invalid approval result.") from None
+
+    def set_action_name(
+        self, analysis: ReviewAnalysis, action: ReviewAction, *, name: str
+    ) -> ReviewAnalysis:
+        """Persist an owner-authored voice label and reload the canonical analysis."""
+        if action.raw is None or not action.action_sha256 or not analysis.analysis_sha256:
+            raise ServiceError("This action cannot be renamed. Refresh Review.")
+        name = " ".join(name.split())
+        if not name or len(name) > 128:
+            raise ServiceError("Action names must contain 1 to 128 characters.")
+        body = {
+            "expected_analysis_sha256": analysis.analysis_sha256,
+            "expected_action_sha256": action.action_sha256,
+            "name": name,
+        }
+        path = f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/name"
+        request = Request(
+            self.config.api_url + path,
+            data=json.dumps(body, separators=(",", ":"), allow_nan=False).encode(),
+            headers={
+                "Authorization": "Bearer " + self.access,
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "Idempotency-Key": str(uuid4()),
+            },
+            method="POST",
+        )
+        try:
+            with build_opener(NoRedirects()).open(
+                request, timeout=self.config.request_timeout
+            ) as response:
+                content = response.read(65537)
+                if (
+                    len(content) > 65536
+                    or response.headers.get_content_type() != "application/json"
+                ):
+                    raise ValueError
+            data = _dict(_dict(json.loads(content)).get("data"))
+            if (
+                data.get("analysis_id") != str(analysis.id)
+                or data.get("action_instance_id") != action.instance_id
+                or data.get("name") != name
+            ):
+                raise ValueError
+            updated = self.analysis(analysis.deck_id, analysis.source_format)
+            updated_action = next(
+                (
+                    a
+                    for slide in updated.slides
+                    for a in slide.actions
+                    if a.instance_id == action.instance_id
+                ),
+                None,
+            )
+            if (
+                updated.id != analysis.id
+                or updated_action is None
+                or updated_action.voice_name != name
+            ):
+                raise ValueError
+            return updated
+        except HTTPError as exc:
+            status = exc.code
+            message = "Action name could not be saved. Refresh Review and try again."
+            try:
+                body_data = json.loads(exc.read(65536))
+                detail = body_data.get("detail") if isinstance(body_data, dict) else None
+                if isinstance(detail, str) and detail:
+                    message = detail[:500]
+            except (ValueError, OSError):
+                pass
+            exc.close()
+            if status in {401, 403}:
+                raise LibraryAccessExpired("Sign in again to edit this saved review.") from None
+            if status in {404, 409, 422}:
+                raise ServiceError(message) from None
+            raise ServiceError("Action name could not be saved. Check the backend.") from None
+        except (URLError, OSError, http.client.HTTPException):
+            raise ServiceError("Cannot reach saved Review. Retry the action name change.") from None
+        except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+            raise ServiceError("The backend returned an invalid action name result.") from None
 
     def visual_qa(self, analysis: ReviewAnalysis, action: ReviewAction) -> ReviewAnalysis:
         """Ask the backend to execute, inspect and persist a visual verdict."""

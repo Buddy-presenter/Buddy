@@ -1357,7 +1357,10 @@ class PresentWidget(Page):
             # matches for speech-to-text slips. Only a clear winner acts here.
             index, reason = resolve_item(
                 named,
-                [(a.purpose, getattr(a, "shown_text", None) or "") for a in actions],
+                [
+                    (a.voice_name or a.purpose, getattr(a, "shown_text", None) or "")
+                    for a in actions
+                ],
                 text,
             )
             if index is None:
@@ -1696,7 +1699,7 @@ class PresentWidget(Page):
             analysis = self._generated_analysis
             purpose = next(
                 (
-                    a.purpose
+                    a.voice_name or a.purpose
                     for s in (analysis.slides if analysis else ())
                     for a in s.actions
                     if a.instance_id == target.action_id
@@ -2250,7 +2253,10 @@ class PresentWidget(Page):
                 for action in slide.actions if slide else ():
                     eligible = saved_action_eligible(analysis.source_format, action)
                     reason = saved_action_unavailable(analysis.source_format, action)
-                    label = f"{action.purpose} · {action.action_type.replace('_', ' ')}"
+                    label = (
+                        f"{action.voice_name or action.purpose} · "
+                        f"{action.action_type.replace('_', ' ')}"
+                    )
                     if reason:
                         label += " · " + reason
                     self.generated_actions.addItem(label, action.instance_id if eligible else None)
