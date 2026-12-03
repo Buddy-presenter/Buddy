@@ -5,8 +5,11 @@ local stack with a scripted presentation. The generated tables are in
 [operating-cost/results.md](operating-cost/results.md); every number there regenerates
 from the raw records in [operating-cost/runs/](operating-cost/runs/).
 
-At the shipped setting (Buddy checks unfinished speech about every two words), measured
-on 2026-12-02:
+For the whole system (AWS, upload and analysis, visual QA, speech and web search as well as
+live decisions) see [cost and latency](cost-and-latency.md).
+
+At the setting shipped when these runs were made (Buddy checked unfinished speech about every
+two words), measured on 2026-12-02:
 
 | | PDF | PowerPoint |
 |---|---|---|
@@ -99,8 +102,9 @@ Full tables: [operating-cost/results.md](operating-cost/results.md).
 ## How often Buddy checks unfinished speech
 
 The one operating condition varied is `PARTIAL_GROWTH_CHARS`: how many new characters of
-a sentence still being spoken trigger another check. Shipped is 10 (about two words); the
-comparison is 30 (about six words). Everything else is identical, including the script.
+a sentence still being spoken trigger another check. These runs used 10 (about two words, then
+shipped); the comparison is 30 (about six words). The desktop now checks every 4 characters
+(about one word, #285), with up to 4 decisions in flight; that setting has not been re-measured. Everything else is identical, including the script.
 
 | | PDF, ~2 words (shipped) | PDF, ~6 words | PowerPoint, ~2 words | PowerPoint, ~6 words |
 |---|---|---|---|---|
