@@ -259,8 +259,6 @@ QWidget#heroStage {
     border: 1px solid rgba(245, 132, 61, 0.35); border-radius: 20px;
 }
 QWidget#heroStage QLabel { background: transparent; }
-QLabel#demoSaid { color: #FFFFFF; font-size: 17px; __FONT_STRONG__; }
-QLabel#demoDid { color: #F5843D; font-size: 14px; }
 QWidget#featureTile {
     background: #000000; border: 1px solid rgba(245, 132, 61, 0.3); border-radius: 14px;
 }
@@ -271,3 +269,5 @@ QLabel#phraseChip {
     border-radius: 16px; padding: 6px 14px; font-size: 14px;
 }
 QLabel#homeFooter { color: #FFFFFF; font-size: 12px; }
+QLabel#demoTitle { color: #FFFFFF; __FONT_STRONG__; font-size: 15px; }
+QLabel#demoCaption { color: #F5843D; font-size: 12px; }

@@ -6,9 +6,11 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, 
 from PySide6.QtGui import (
     QBrush,
     QColor,
+    QFont,
     QIcon,
     QLinearGradient,
     QPainter,
+    QPainterPath,
     QPaintEvent,
     QPen,
     QPixmap,
@@ -447,15 +449,6 @@ class StartCard(QPushButton):
         return QSize(150, 156)
 
 
-# What a presenter says, and what Buddy does about it: the Home demo line (#294).
-HOME_EXAMPLES = (
-    ("Let's move on to the next slide.", "Moves to the next slide"),
-    ("Can you zoom into the revenue chart?", "Zooms into the chart"),
-    ("Retention held at 92% this year.", "Highlights the 92%"),
-    ("Okay, back to the full slide.", "Shows the whole slide again"),
-    ("Let's jump to the last slide.", "Goes to the last slide"),
-    ("Who are our customers?", "Finds the customers slide"),
-)
 HOME_FEATURES = (
     (
         "presentation",
@@ -513,6 +506,229 @@ class _Flip(QWidget):
             else QBoxLayout.Direction.TopToBottom
         )
         super().resizeEvent(event)
+
+
+# The Home animation (#294): what a presenter says, typed out, and Buddy acting on a slide.
+# (said, what Buddy did, action). The loop returns to where it started.
+DEMO_SCENES = (
+    ("Let's zoom into the revenue chart.", "Buddy zooms into the chart", "zoom_in"),
+    ("Okay, back to the full slide.", "Buddy shows the whole slide", "zoom_out"),
+    ("Retention held at 92% this year.", "Buddy highlights 92%", "highlight"),
+    ("Next slide, please.", "Buddy moves to the next slide", "next"),
+    ("Let's go back one slide.", "Buddy goes back", "previous"),
+)
+DEMO_SCENE_MS = 4200
+DEMO_TYPE_MS = 1500  # the words appear as they are spoken
+DEMO_ACT_MS = 1900  # Buddy acts once the words make the intent clear
+DEMO_MOVE_MS = 650
+
+
+def _ease(value: float) -> float:
+    value = min(1.0, max(0.0, value))
+    return value * value * (3 - 2 * value)
+
+
+class HeroDemo(QWidget):
+    """A looping, painted demo of Buddy at work: speech in, slide action out.
+
+    Black, white and orange only. Under reduced motion it holds one finished frame.
+    """
+
+    acted = Signal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setMinimumSize(300, 270)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setAccessibleName("Animated example of Buddy following a presenter")
+        self.reduced_motion = False
+        self.elapsed = 0
+        self._last_scene_acted = -1
+        self.timer = QTimer(self)
+        self.timer.setInterval(33)
+        self.timer.timeout.connect(self._tick)
+
+    def showEvent(self, event: object) -> None:  # noqa: D401 - Qt override
+        if not self.reduced_motion:
+            self.timer.start()
+        super().showEvent(event)  # type: ignore[arg-type]
+
+    def hideEvent(self, event: object) -> None:
+        self.timer.stop()
+        super().hideEvent(event)  # type: ignore[arg-type]
+
+    def set_reduced_motion(self, reduced: bool) -> None:
+        self.reduced_motion = reduced
+        if reduced:
+            self.timer.stop()
+            self.elapsed = DEMO_SCENE_MS - 1  # a finished first scene
+        elif self.isVisible():
+            self.timer.start()
+        self.update()
+
+    def _tick(self) -> None:
+        self.elapsed = (self.elapsed + self.timer.interval()) % (DEMO_SCENE_MS * len(DEMO_SCENES))
+        scene = self.elapsed // DEMO_SCENE_MS
+        if self.elapsed % DEMO_SCENE_MS >= DEMO_ACT_MS and scene != self._last_scene_acted:
+            self._last_scene_acted = scene
+            self.acted.emit()
+        self.update()
+
+    def _state(self) -> tuple[int, float, float, float, float]:
+        """Scene, typed fraction, slide position (0 first, 1 second), zoom, highlight."""
+        scene = self.elapsed // DEMO_SCENE_MS
+        local = self.elapsed % DEMO_SCENE_MS
+        typed = min(1.0, local / DEMO_TYPE_MS)
+        move = _ease((local - DEMO_ACT_MS) / DEMO_MOVE_MS)
+        kind = DEMO_SCENES[scene][2]
+        position, zoom, highlight = 0.0, 0.0, 0.0
+        if kind == "zoom_in":
+            zoom = move
+        elif kind == "zoom_out":
+            zoom = 1 - move
+        elif kind == "highlight":
+            highlight = move
+        elif kind == "next":
+            position, highlight = move, 1.0
+        elif kind == "previous":
+            position = 1 - move
+        return scene, typed, position, zoom, highlight
+
+    def paintEvent(self, _event: QPaintEvent) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        scene, typed, position, zoom, highlight = self._state()
+        said, did, _kind = DEMO_SCENES[scene]
+        local = self.elapsed % DEMO_SCENE_MS
+        caption_h = 74.0
+        area = QRectF(self.rect()).adjusted(4, 4, -4, -caption_h)
+        width = min(area.width(), area.height() * 16 / 9)
+        slide = QRectF(0, 0, width, width * 9 / 16)
+        slide.moveCenter(area.center())
+        # The slide frame: a thin orange line around the presenter's screen.
+        painter.setPen(QPen(QColor(245, 132, 61, 150), 1.2))
+        painter.setBrush(QColor("#FFFFFF"))
+        painter.drawRoundedRect(slide, 8, 8)
+        painter.save()
+        clip = QPainterPath()
+        clip.addRoundedRect(slide, 8, 8)
+        painter.setClipPath(clip)
+        unit = slide.width() / 160
+        # Zoom: the chart grows to fill the slide.
+        chart = QRectF(10, 28, 78, 52)
+        # Zoom: the chart grows to fill the slide. The point being zoomed into slides to the
+        # middle as the scale grows, so the move reads as one smooth camera push.
+        scale = 1 + zoom * (160 / chart.width() * 0.92 - 1)
+        focus = QPointF(
+            (80 + (chart.center().x() - 80) * zoom) * unit,
+            (45 + (chart.center().y() - 45) * zoom) * unit,
+        )
+        painter.translate(slide.center())
+        painter.scale(scale, scale)
+        painter.translate(-focus)
+        offset = -position * slide.width()
+        self._paint_review(painter, unit, offset, highlight)
+        self._paint_customers(painter, unit, offset + slide.width())
+        painter.restore()
+        # Speech in, action out.
+        text_top = slide.bottom() + 14
+        said_font = QFont(self.font())
+        said_font.setPixelSize(16)
+        said_font.setBold(True)
+        painter.setFont(said_font)
+        painter.setPen(QColor("#FFFFFF"))
+        shown = said[: max(1, round(len(said) * typed))]
+        cursor = "|" if typed < 1 and (local // 300) % 2 == 0 else ""
+        painter.drawText(
+            QRectF(0, text_top, self.width(), 24),
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+            f"“{shown}{cursor}”" if typed >= 1 else f"“{shown}{cursor}",
+        )
+        did_font = QFont(self.font())
+        did_font.setPixelSize(14)
+        painter.setFont(did_font)
+        if local >= DEMO_ACT_MS:
+            alpha = round(255 * _ease((local - DEMO_ACT_MS) / 300))
+            painter.setPen(QColor(245, 132, 61, alpha))
+            painter.drawText(
+                QRectF(0, text_top + 28, self.width(), 22),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                f"→  {did}",
+            )
+        elif typed >= 1:
+            # Listening: three orange dots while Buddy decides.
+            for index in range(3):
+                phase = (local // 160 + index) % 3
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(245, 132, 61, 255 if phase == 0 else 110))
+                painter.drawEllipse(
+                    QPointF(self.width() / 2 - 12 + index * 12, text_top + 39), 3.2, 3.2
+                )
+
+    @staticmethod
+    def _text(
+        painter: QPainter, unit: float, rect: QRectF, text: str, size: float, bold: bool
+    ) -> None:
+        font = painter.font()
+        font.setPixelSize(max(1, round(size * unit)))
+        font.setBold(bold)
+        painter.setFont(font)
+        painter.setPen(QColor("#000000"))
+        painter.drawText(
+            QRectF(rect.x() * unit, rect.y() * unit, rect.width() * unit, rect.height() * unit),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            text,
+        )
+
+    def _paint_review(
+        self, painter: QPainter, unit: float, offset: float, highlight: float
+    ) -> None:
+        painter.save()
+        painter.translate(offset, 0)
+        self._text(painter, unit, QRectF(10, 8, 120, 14), "Q4 review", 10, True)
+        # Revenue chart: orange bars on a black axis.
+        painter.setPen(QPen(QColor("#000000"), max(1.0, 0.6 * unit)))
+        painter.drawLine(QPointF(14 * unit, 76 * unit), QPointF(86 * unit, 76 * unit))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#F5843D"))
+        for index, height in enumerate((16, 24, 31, 42)):
+            painter.drawRoundedRect(
+                QRectF((18 + index * 17) * unit, (76 - height) * unit, 11 * unit, height * unit),
+                1.2 * unit,
+                1.2 * unit,
+            )
+        self._text(painter, unit, QRectF(14, 78, 70, 8), "Revenue by quarter", 4.2, False)
+        # The pen highlight sweeps under "92%" as Buddy marks it.
+        if highlight > 0:
+            painter.setBrush(QColor(245, 132, 61, 120))
+            painter.drawRoundedRect(
+                QRectF(99 * unit, 40 * unit, 46 * unit * highlight, 20 * unit), 3 * unit, 3 * unit
+            )
+        self._text(painter, unit, QRectF(102, 38, 60, 24), "92%", 18, True)
+        self._text(painter, unit, QRectF(102, 62, 60, 8), "retention", 5, False)
+        painter.restore()
+
+    def _paint_customers(self, painter: QPainter, unit: float, offset: float) -> None:
+        painter.save()
+        painter.translate(offset, 0)
+        self._text(painter, unit, QRectF(10, 8, 140, 14), "Our customers", 10, True)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for row in range(3):
+            y = 32 + row * 16
+            painter.setBrush(QColor("#F5843D"))
+            painter.drawEllipse(QPointF(16 * unit, (y + 3) * unit), 3 * unit, 3 * unit)
+            painter.setBrush(QColor("#000000"))
+            painter.drawRoundedRect(
+                QRectF(24 * unit, (y + 1) * unit, (70 - row * 14) * unit, 4 * unit),
+                2 * unit,
+                2 * unit,
+            )
+        painter.setBrush(QColor(245, 132, 61, 60))
+        painter.drawEllipse(QPointF(122 * unit, 52 * unit), 22 * unit, 22 * unit)
+        painter.setBrush(QColor("#F5843D"))
+        painter.drawEllipse(QPointF(122 * unit, 52 * unit), 9 * unit, 9 * unit)
+        painter.restore()
 
 
 class HomePage(Page):
@@ -580,27 +796,23 @@ class HomePage(Page):
         stage_layout = QVBoxLayout(stage)
         stage_layout.setContentsMargins(24, 28, 24, 24)
         stage_layout.setSpacing(14)
-        self.mascot = LiveOrb(150)
+        top = QHBoxLayout()
+        top.setSpacing(10)
+        self.mascot = LiveOrb(56)
         self.mascot.set_listening(True)
-        stage_layout.addWidget(self.mascot, alignment=Qt.AlignmentFlag.AlignHCenter)
-        # The demo line: something a presenter says, and what Buddy does about it.
-        self.demo_said = _home_label("", "demoSaid")
-        self.demo_said.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.demo_said.setAccessibleName("Example of what you can say")
-        stage_layout.addWidget(self.demo_said)
-        self.demo_did = _home_label("", "demoDid")
-        self.demo_did.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.demo_did.setAccessibleName("What Buddy does")
-        stage_layout.addWidget(self.demo_did)
-        stage_layout.addStretch()
-        hero.box.addWidget(stage, 2)
+        top.addWidget(self.mascot)
+        listening = QVBoxLayout()
+        listening.setSpacing(0)
+        listening.addWidget(_home_label("Buddy is listening", "demoTitle", wrap=False))
+        listening.addWidget(_home_label("Watch it follow a presenter", "demoCaption", wrap=False))
+        top.addLayout(listening, 1)
+        stage_layout.addLayout(top)
+        # The live demo: speech typed out, then Buddy acting on the slide, on a loop.
+        self.demo = HeroDemo()
+        self.demo.acted.connect(self.mascot.flare)
+        stage_layout.addWidget(self.demo, 1)
+        hero.box.addWidget(stage, 3)
         layout.addWidget(hero)
-        self._demo = 0
-        self._show_demo()
-        self.demo_timer = QTimer(self)
-        self.demo_timer.setInterval(2800)
-        self.demo_timer.timeout.connect(self._next_demo)
-        self.demo_timer.start()
 
         # How it works: the real path of a deck, so it is numbered.
         layout.addSpacing(56)
@@ -687,19 +899,6 @@ class HomePage(Page):
             )
         )
         self.body.addStretch(1)
-
-    def _show_demo(self) -> None:
-        said, did = HOME_EXAMPLES[self._demo]
-        self.demo_said.setText(f"“{said}”")
-        self.demo_did.setText(did)
-
-    def _next_demo(self) -> None:
-        # Holds still under reduced motion, and costs nothing while Home is not shown.
-        if self.mascot.reduced_motion or not self.isVisible():
-            return
-        self._demo = (self._demo + 1) % len(HOME_EXAMPLES)
-        self._show_demo()
-        self.mascot.flare()
 
 
 class UnavailablePage(Page):

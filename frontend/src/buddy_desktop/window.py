@@ -621,6 +621,7 @@ class MainWindow(QMainWindow):
         for mark in self.findChildren(BuddyMark):
             mark.reduced_motion = reduced
             mark.set_activity(mark.active)
+        self.home.demo.set_reduced_motion(reduced)
 
     @Slot()
     def check_connection(self) -> None:
