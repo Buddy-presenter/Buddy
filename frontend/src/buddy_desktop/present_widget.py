@@ -27,10 +27,12 @@ from PySide6.QtGui import (
     QPainter,
     QPaintEvent,
     QPen,
+    QResizeEvent,
     QScreen,
     QStandardItemModel,
 )
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -43,6 +45,8 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -106,7 +110,7 @@ from buddy_desktop.transition_policy import (
 from buddy_desktop.transition_policy import (
     View as PolicyView,
 )
-from buddy_desktop.views import Page, StatusLabel
+from buddy_desktop.views import LiveOrb, Page, StatusLabel
 from buddy_desktop.visuals import BuddyMark, command
 from buddy_desktop.voice_commands import (
     ReturnToPresentation,
@@ -245,13 +249,80 @@ class SelectionSurface(SlideSurface):
         if mapping is None or selection is None:
             return
         painter = QPainter(self)
-        painter.setPen(QPen(QColor("#B0A69A"), 2, Qt.PenStyle.DashLine))
+        painter.setPen(QPen(QColor("#F5843D"), 2, Qt.PenStyle.DashLine))
         painter.drawRect(
             QRectF(
                 mapping.point(selection.x, selection.y),
                 mapping.point(selection.x + selection.width, selection.y + selection.height),
             )
         )
+
+
+def _rail_card(title: str) -> QWidget:
+    """A titled card in the Present rail (#288)."""
+    card = QWidget()
+    card.setObjectName("railCard")
+    card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+    card.setAccessibleName(title)
+    layout = QVBoxLayout(card)
+    layout.setContentsMargins(16, 14, 16, 16)
+    layout.setSpacing(8)
+    heading = QLabel(title)
+    heading.setObjectName("groupTitle")
+    layout.addWidget(heading)
+    return card
+
+
+class _StageSplit(QWidget):
+    """Slide stage beside the rail on wide windows, the rail under the stage on narrow ones."""
+
+    WIDE = 860
+    RAIL = 340
+
+    def __init__(self, stage: QWidget, rail: QWidget) -> None:
+        super().__init__()
+        self.stage, self.rail = stage, rail
+        self.rail_scroll = QScrollArea()
+        self.rail_scroll.setObjectName("railScroll")
+        self.rail_scroll.setWidgetResizable(True)
+        self.rail_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.rail_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.rail_scroll.setWidget(rail)
+        self.split = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self.split.setContentsMargins(0, 0, 0, 0)
+        self.split.setSpacing(20)
+        self.split.addWidget(stage, 1)
+        self.split.addWidget(self.rail_scroll)
+        self.wide: bool | None = None
+        self._arrange(self.WIDE)
+
+    def _arrange(self, width: int) -> None:
+        wide = width >= self.WIDE
+        if wide == self.wide:
+            if not wide:
+                self.rail_scroll.setMinimumHeight(self.rail.sizeHint().height())
+            return
+        self.wide = wide
+        if wide:
+            self.split.setDirection(QBoxLayout.Direction.LeftToRight)
+            # The rail's own width is fixed so long labels wrap and lists elide inside it.
+            self.rail.setFixedWidth(self.RAIL)
+            self.rail_scroll.setFixedWidth(self.RAIL + 12)
+            self.rail_scroll.setMinimumHeight(0)
+            self.stage.setMinimumHeight(420)
+        else:
+            # Narrow: the rail sits under the stage at full height; the page scrolls.
+            self.split.setDirection(QBoxLayout.Direction.TopToBottom)
+            self.rail.setMinimumWidth(0)
+            self.rail.setMaximumWidth(16777215)
+            self.rail_scroll.setMinimumWidth(0)
+            self.rail_scroll.setMaximumWidth(16777215)
+            self.rail_scroll.setMinimumHeight(self.rail.sizeHint().height())
+            self.stage.setMinimumHeight(360)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        self._arrange(event.size().width())
+        super().resizeEvent(event)
 
 
 class PresentWidget(Page):
@@ -396,6 +467,18 @@ class PresentWidget(Page):
         self.executor.pdf_warmup_progress.connect(self._pdf_warmup_progress)
         self.executor.pdf_warmup_finished.connect(self._pdf_warmup_finished)
         self._pdf_warming = False
+        # The stage (#288): the slide large on the left with its own controls, and a rail of
+        # cards on the right for listening and Buddy. Below ~860 px the rail moves under it.
+        self.stage = QWidget()
+        self.stage.setObjectName("presentStage")
+        stage_layout = QVBoxLayout(self.stage)
+        stage_layout.setContentsMargins(0, 0, 0, 0)
+        stage_layout.setSpacing(12)
+        self.rail = QWidget()
+        self.rail.setObjectName("presentRail")
+        rail_layout = QVBoxLayout(self.rail)
+        rail_layout.setContentsMargins(0, 0, 0, 0)
+        rail_layout.setSpacing(14)
         self.open_button = QPushButton("Open PDF…")
         command(self.open_button, "folder-open", primary=True)
         self.open_button.clicked.connect(self._choose_manifest)
@@ -441,8 +524,14 @@ class PresentWidget(Page):
         self.display_selector.setAccessibleName("Audience display")
         self.display_selector.currentIndexChanged.connect(self._display_changed)
         self.display_selector.hide()
-        self.body.addLayout(opening)
-        self.body.addWidget(self.surface, 1)
+        stage_layout.addLayout(opening)
+        self.stage_frame = QWidget()
+        self.stage_frame.setObjectName("stageFrame")
+        self.stage_frame.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.surface_layout = QVBoxLayout(self.stage_frame)
+        self.surface_layout.setContentsMargins(10, 10, 10, 10)
+        self.surface_layout.addWidget(self.surface, 1)
+        stage_layout.addWidget(self.stage_frame, 1)
         self.surface.setToolTip("Drag to select a region, or use Coordinates for exact values")
         self.coordinates_button = QPushButton("Coordinates")
         command(self.coordinates_button, "settings-2", compact=True)
@@ -531,25 +620,44 @@ class PresentWidget(Page):
         self.session_button.clicked.connect(self._session_button_clicked)
         session_row.addWidget(self.session_button)
         pdf_actions.addLayout(session_row)
-        self.body.addWidget(self.pdf_controls)
-        self.microphone_panel = QWidget()
-        microphone_layout = QVBoxLayout(self.microphone_panel)
-        microphone_layout.setContentsMargins(0, 0, 0, 0)
-        microphone_layout.setSpacing(8)
-        microphone_row = QHBoxLayout()
+        stage_layout.addWidget(self.pdf_controls)
+        self.microphone_panel = _rail_card("Listening")
+        microphone_layout = cast(QVBoxLayout, self.microphone_panel.layout())
+        # The live orb: Buddy's glow breathes while listening and flares when Buddy acts.
+        live = QHBoxLayout()
+        live.setSpacing(12)
+        self.live_orb = LiveOrb(72)
+        live.addWidget(self.live_orb)
+        live_text = QVBoxLayout()
+        live_text.setSpacing(2)
+        self.live_state = QLabel("Buddy is not listening")
+        self.live_state.setObjectName("liveState")
+        self.live_state.setAccessibleName("Listening state")
+        live_text.addWidget(self.live_state)
+        self.live_detail = QLabel("Start the microphone, then just present.")
+        self.live_detail.setObjectName("liveDetail")
+        self.live_detail.setWordWrap(True)
+        self.live_detail.setTextFormat(Qt.TextFormat.PlainText)
+        live_text.addWidget(self.live_detail)
+        live.addLayout(live_text, 1)
+        microphone_layout.addLayout(live)
+        microphone_row = QVBoxLayout()
+        microphone_row.setSpacing(8)
         self.microphone_device = QComboBox()
         self.microphone_device.setAccessibleName("Microphone input device")
         self.microphone_device.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self.microphone_device.setMinimumContentsLength(8)
+        self.microphone_device.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.microphone_device.currentIndexChanged.connect(self._microphone_device_changed)
-        microphone_row.addWidget(self.microphone_device, 1)
         self.microphone_button = QPushButton("Start microphone")
+        command(self.microphone_button, "mic", primary=True)
         self.microphone_button.setAccessibleName("Start microphone")
         self.microphone_button.setToolTip("Start or stop microphone capture")
         self.microphone_button.clicked.connect(self._microphone_toggle)
         microphone_row.addWidget(self.microphone_button)
+        microphone_row.addWidget(self.microphone_device)
         microphone_layout.addLayout(microphone_row)
         self.microphone_compatibility = QCheckBox("Use microphone compatibility mode")
         self.microphone_compatibility.setAccessibleName("Windows microphone compatibility mode")
@@ -603,6 +711,7 @@ class PresentWidget(Page):
             "Transcript text is available for session sync for five minutes."
         )
         self.speech_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.speech_status.setObjectName("caption")
         self.speech_status.setWordWrap(True)
         self.speech_status.setAccessibleName("Speech recognition status and privacy")
         microphone_layout.addWidget(self.speech_status)
@@ -627,6 +736,7 @@ class PresentWidget(Page):
         self.speech_text = QPlainTextEdit()
         self.speech_text.setReadOnly(True)
         self.speech_text.setMaximumHeight(88)
+        self.speech_text.setObjectName("transcript")
         self.speech_text.setPlaceholderText("The latest partial or final transcript appears here.")
         self.speech_text.setAccessibleName("Latest speech transcript")
         microphone_layout.addWidget(self.speech_text)
@@ -635,12 +745,18 @@ class PresentWidget(Page):
         self.speech.cleared.connect(self.speech_text.clear)
         self.microphone.status_changed.connect(self._microphone_status_changed)
         self.microphone.devices_changed.connect(self._microphone_devices_changed)
-        self.body.addWidget(self.microphone_panel)
+        rail_layout.addWidget(self.microphone_panel)
+        self.buddy_panel = _rail_card("Buddy")
+        buddy_layout = cast(QVBoxLayout, self.buddy_panel.layout())
+        rail_layout.addWidget(self.buddy_panel)
+        self.saved_actions_panel = _rail_card("Saved actions")
+        saved_layout = cast(QVBoxLayout, self.saved_actions_panel.layout())
+        rail_layout.addWidget(self.saved_actions_panel)
         self.agent_enabled = QCheckBox("Live suggestions")
         self.agent_enabled.setAccessibleName("Enable live presentation suggestions")
         self.agent_enabled.toggled.connect(self.agent.set_enabled)
         self.agent_enabled.toggled.connect(self._suggestions_toggled)
-        microphone_layout.addWidget(self.agent_enabled)
+        buddy_layout.addWidget(self.agent_enabled)
         agent_privacy = QLabel(
             "When enabled, ordinary speech and slide summaries are sent to the model chosen "
             "below (Jev or Cohere). Spoken web searches are handled separately: their search "
@@ -648,18 +764,18 @@ class PresentWidget(Page):
             "Suggestions leave slide changes manual unless you enable automatic transitions."
         )
         agent_privacy.setWordWrap(True)
-        agent_privacy.setObjectName("muted")
-        microphone_layout.addWidget(agent_privacy)
+        agent_privacy.setObjectName("caption")
+        buddy_layout.addWidget(agent_privacy)
         self.agent_status = QLabel("Suggestions off")
         self.agent_status.setWordWrap(True)
         self.agent_status.setTextFormat(Qt.TextFormat.PlainText)
         self.agent_status.setAccessibleName("Live suggestion status")
-        microphone_layout.addWidget(self.agent_status)
+        buddy_layout.addWidget(self.agent_status)
         self.agent_proposal = QLabel("")
         self.agent_proposal.setWordWrap(True)
         self.agent_proposal.setTextFormat(Qt.TextFormat.PlainText)
         self.agent_proposal.setAccessibleName("Latest presentation suggestion")
-        microphone_layout.addWidget(self.agent_proposal)
+        buddy_layout.addWidget(self.agent_proposal)
         self.agent.status.connect(self.agent_status.setText)
         self.agent.proposed.connect(self._agent_proposed)
         # After a step runs, Buddy asks again about the same words from the new view (#280).
@@ -672,14 +788,14 @@ class PresentWidget(Page):
             "Manual controls always take priority."
         )
         self.policy_enabled.toggled.connect(self._policy_toggled)
-        microphone_layout.addWidget(self.policy_enabled)
+        buddy_layout.addWidget(self.policy_enabled)
         self.policy_pause_button = QPushButton("Resume automatic moves")
         self.policy_pause_button.setAccessibleName("Resume automatic moves")
         self.policy_pause_button.setToolTip("Resume automatic moves (Ctrl+Shift+P)")
         self.policy_pause_button.setShortcut("Ctrl+Shift+P")
         self.policy_pause_button.setEnabled(False)
         self.policy_pause_button.clicked.connect(self._toggle_policy_pause)
-        microphone_layout.addWidget(self.policy_pause_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        buddy_layout.addWidget(self.policy_pause_button, alignment=Qt.AlignmentFlag.AlignLeft)
         self.policy_undo_button = QPushButton("Undo automatic move")
         command(self.policy_undo_button, "rotate-ccw")
         self.policy_undo_button.setShortcut("Ctrl+Shift+Z")
@@ -693,7 +809,7 @@ class PresentWidget(Page):
             "Mini may be visible when sharing the entire screen."
         )
         self.mini_button.clicked.connect(self.mini_requested)
-        microphone_layout.addWidget(self.mini_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        buddy_layout.addWidget(self.mini_button, alignment=Qt.AlignmentFlag.AlignLeft)
         self.mini_chime = QCheckBox("Buddy Mini completion sound")
         self.mini_chime.setToolTip(
             "Play a short sound after a completed move. Listening continues."
@@ -704,17 +820,17 @@ class PresentWidget(Page):
         self.mini_chime.toggled.connect(
             lambda enabled: settings.setValue("presentation/mini_chime", enabled)
         )
-        microphone_layout.addWidget(self.mini_chime)
+        buddy_layout.addWidget(self.mini_chime)
         policy_row.addStretch()
-        microphone_layout.addLayout(policy_row)
+        buddy_layout.addLayout(policy_row)
         self.policy_status = StatusLabel("Automatic transitions off")
         self.policy_status.setWordWrap(True)
         self.policy_status.setTextFormat(Qt.TextFormat.PlainText)
         self.policy_status.setAccessibleName("Automatic transition status")
-        microphone_layout.addWidget(self.policy_status)
+        buddy_layout.addWidget(self.policy_status)
         self.generated_actions = QComboBox()
         self.generated_actions.setAccessibleName("Saved analysis actions for the current slide")
-        microphone_layout.addWidget(self.generated_actions)
+        saved_layout.addWidget(self.generated_actions)
         generated_row = QHBoxLayout()
         self.generated_reload = QPushButton("Load saved actions")
         self.generated_reload.setAccessibleName("Load saved analysis actions")
@@ -729,11 +845,11 @@ class PresentWidget(Page):
         self.generated_actions.currentIndexChanged.connect(lambda _: self._refresh_generated())
         generated_row.addWidget(self.generated_reload)
         generated_row.addWidget(self.generated_apply)
-        microphone_layout.addLayout(generated_row)
+        saved_layout.addLayout(generated_row)
         self.generated_status = StatusLabel("Load current analysis to choose an action.")
         self.generated_status.setWordWrap(True)
         self.generated_status.setTextFormat(Qt.TextFormat.PlainText)
-        microphone_layout.addWidget(self.generated_status)
+        saved_layout.addWidget(self.generated_status)
         self._agent_tick = QTimer(self)
         self._agent_tick.setInterval(100)
         self._agent_tick.timeout.connect(self._update_agent)
@@ -750,7 +866,7 @@ class PresentWidget(Page):
         command(self.powerpoint_disconnect_button, "x", compact=True)
         self.powerpoint_disconnect_button.clicked.connect(self._disconnect_powerpoint)
         self.powerpoint_panel = QWidget()
-        self.powerpoint_panel.setObjectName("group")
+        self.powerpoint_panel.setObjectName("railCard")
         self.powerpoint_panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.powerpoint_panel.setAccessibleName("Desktop PowerPoint")
         powerpoint_layout = QVBoxLayout(self.powerpoint_panel)
@@ -786,14 +902,21 @@ class PresentWidget(Page):
         self.powerpoint_controls.action_requested.connect(self._queue_powerpoint_action)
         self.powerpoint_controls.preview_requested.connect(self._queue_powerpoint_preview)
         powerpoint_layout.addWidget(self.powerpoint_controls)
-        self.body.addWidget(self.powerpoint_panel)
+        rail_layout.addWidget(self.powerpoint_panel)
+        rail_layout.addStretch()
         self.feedback = StatusLabel()
         self.feedback.setObjectName("caption")
         self.feedback.setWordWrap(True)
         self.feedback.setTextFormat(Qt.TextFormat.PlainText)
         self.feedback.setAccessibleName("Presentation status")
         self.feedback.setText("")
-        self.body.addWidget(self.feedback)
+        stage_layout.addWidget(self.feedback)
+        self.stage_split = _StageSplit(self.stage, self.rail)
+        self.body.addWidget(self.stage_split, 1)
+        # The orb follows the microphone and flares on each completed step (#288).
+        self.microphone.status_changed.connect(self._live_listening)
+        self.agent.status.connect(self.live_detail.setText)
+        self.transition_observed.connect(lambda _event: self.live_orb.flare())
         self.surface.selection_changed.connect(self._selection_changed)
         application = cast(QGuiApplication | None, QGuiApplication.instance())
         if application is not None:
@@ -888,6 +1011,11 @@ class PresentWidget(Page):
         self.microphone.set_paused(paused)
 
     @Slot(str)
+    def _live_listening(self, message: str) -> None:
+        listening = message == "Microphone on"
+        self.live_orb.set_listening(listening)
+        self.live_state.setText("Buddy is listening" if listening else "Buddy is not listening")
+
     def _microphone_status_changed(self, message: str) -> None:
         self.microphone_status.setText(message)
         if message != "Microphone on":
@@ -4097,7 +4225,7 @@ class PresentWidget(Page):
             return
         self.fullscreen = FullscreenPresentation(
             self.surface,
-            self.body,
+            self.surface_layout,
             self.send,
             self.zoom_button.click,
             self.highlight_button.click,

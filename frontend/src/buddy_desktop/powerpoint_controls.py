@@ -99,7 +99,7 @@ class PowerPointPreview(QWidget):
         painter.fillRect(self.rect(), QColor("#000000"))
         info = self.info
         if info is None or self.image.isNull():
-            painter.setPen(QColor("#B5B8BA"))
+            painter.setPen(QColor("#A3A3A3"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Slide preview unavailable")
             return
         mapping = viewport_mapping(
@@ -116,7 +116,7 @@ class PowerPointPreview(QWidget):
         painter.drawImage(QRectF(0, 0, info.slide_width, info.slide_height), self.image)
         if self.selection is not None:
             (x1, y1), (x2, y2) = self.selection
-            painter.setPen(QPen(QColor("#B0A69A"), 1.5 / mapping.scale, Qt.PenStyle.DashLine))
+            painter.setPen(QPen(QColor("#F5843D"), 1.5 / mapping.scale, Qt.PenStyle.DashLine))
             if self.mode == "draw_freehand" and len(self.path) > 1:
                 for a, b in zip(self.path, self.path[1:], strict=False):
                     painter.drawLine(QPointF(*a), QPointF(*b))

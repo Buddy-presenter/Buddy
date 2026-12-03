@@ -22,7 +22,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 
-def icon(name: str, color: str = "#B6B6C0") -> QIcon:
+def icon(name: str, color: str = "#A3A3A3") -> QIcon:
     data = files("buddy_desktop").joinpath("assets", "icons", name + ".svg").read_bytes()
     renderer = QSvgRenderer(QByteArray(data))
     pixmap = QPixmap(40, 40)
@@ -41,7 +41,7 @@ def command(
     label = button.text().replace("&", "").replace("...", "").replace("\u2026", "")
     button.setAccessibleName(button.accessibleName() or label)
     button.setToolTip(label or button.accessibleName())
-    button.setIcon(icon(name, "#17100C" if primary else "#C7C7CF"))
+    button.setIcon(icon(name, "#140800" if primary else "#D0D0D0"))
     button.setIconSize(QSize(18, 18))
     button.setCursor(Qt.CursorShape.PointingHandCursor)
     button.setProperty("primary", primary)
@@ -84,22 +84,23 @@ def apply_theme(app: QApplication) -> None:
     app.setWindowIcon(app_icon())
     palette = QPalette()
     for role, color in (
+        # Black and Buddy orange only (#288); see theme.qss for the token names.
         (QPalette.ColorRole.Window, "#000000"),
-        (QPalette.ColorRole.WindowText, "#F3F0E9"),
-        (QPalette.ColorRole.Base, "#121212"),
-        (QPalette.ColorRole.AlternateBase, "#181818"),
-        (QPalette.ColorRole.Text, "#F3F0E9"),
-        (QPalette.ColorRole.Button, "#202020"),
-        (QPalette.ColorRole.ButtonText, "#F3F0E9"),
-        (QPalette.ColorRole.Highlight, "#A94427"),
-        (QPalette.ColorRole.HighlightedText, "#FFFFFF"),
-        (QPalette.ColorRole.ToolTipBase, "#252525"),
-        (QPalette.ColorRole.ToolTipText, "#F3F0E9"),
-        (QPalette.ColorRole.PlaceholderText, "#95959F"),
+        (QPalette.ColorRole.WindowText, "#F4F4F4"),
+        (QPalette.ColorRole.Base, "#141414"),
+        (QPalette.ColorRole.AlternateBase, "#0C0C0C"),
+        (QPalette.ColorRole.Text, "#F4F4F4"),
+        (QPalette.ColorRole.Button, "#141414"),
+        (QPalette.ColorRole.ButtonText, "#F4F4F4"),
+        (QPalette.ColorRole.Highlight, "#F5843D"),
+        (QPalette.ColorRole.HighlightedText, "#140800"),
+        (QPalette.ColorRole.ToolTipBase, "#141414"),
+        (QPalette.ColorRole.ToolTipText, "#F4F4F4"),
+        (QPalette.ColorRole.PlaceholderText, "#8C8C8C"),
     ):
         palette.setColor(role, QColor(color))
-    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor("#777781"))
-    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor("#777781"))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor("#6E6E6E"))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor("#6E6E6E"))
     app.setPalette(palette)
     fonts = interface_fonts()
     font = QFont(app.font())
@@ -216,6 +217,6 @@ class BuddyMark(QWidget):
         painter.drawPixmap(0, 0, pixmap)
         if self.active:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(QColor("#FFB45B"))
+            painter.setPen(QColor("#F5843D"))
             start = self.frame * 30 if not self.reduced_motion else 90
             painter.drawArc(self.rect().adjusted(1, 1, -1, -1), start * 16, 90 * 16)

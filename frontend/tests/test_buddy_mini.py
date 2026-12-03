@@ -46,7 +46,7 @@ def test_mini_exit_restores_interactive_presenter(
         assert page.fullscreen is None
         assert not page.mini_active and not window._mini_poll.isActive()
         assert not page.microphone.enabled
-        assert page.body.indexOf(page.surface) >= 0 and page.surface.isVisible()
+        assert page.surface_layout.indexOf(page.surface) >= 0 and page.surface.isVisible()
         # Exercise the returned UI, not just window visibility.
         before = page.executor.current_index
         page.send("next_slide")

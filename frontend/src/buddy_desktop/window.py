@@ -40,7 +40,7 @@ from buddy_desktop.services import Health, HealthService, ServiceError
 from buddy_desktop.slide_executor import Completion
 from buddy_desktop.tasks import TaskRunner
 from buddy_desktop.tutorial_page import TutorialPage
-from buddy_desktop.views import HomePage, SettingsPage, divider
+from buddy_desktop.views import HomePage, JourneyBar, SettingsPage, divider
 from buddy_desktop.visuals import BuddyMark, app_icon, command, icon
 from buddy_desktop.window_focus import (
     activate_native_window,
@@ -97,24 +97,25 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
         sidebar = QWidget()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(208)
+        sidebar.setFixedWidth(212)
+        sidebar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         sidebar_layout = QVBoxLayout(sidebar)
-        sidebar_layout.setContentsMargins(12, 16, 12, 16)
+        sidebar_layout.setContentsMargins(12, 18, 12, 16)
         wordmark = QHBoxLayout()
-        wordmark.setContentsMargins(6, 0, 0, 0)
-        wordmark.setSpacing(8)
-        wordmark.addWidget(BuddyMark(28))
+        wordmark.setContentsMargins(8, 0, 0, 0)
+        wordmark.setSpacing(10)
+        wordmark.addWidget(BuddyMark(30))
         brand = QLabel("Buddy")
         brand.setObjectName("brand")
         wordmark.addWidget(brand)
         wordmark.addStretch()
         sidebar_layout.addLayout(wordmark)
-        sidebar_layout.addSpacing(20)
+        sidebar_layout.addSpacing(26)
         self.navigation = QListWidget()
         self.navigation.setObjectName("navigation")
         self.navigation.setIconSize(QSize(18, 18))
         self.navigation.setAccessibleName("Workspace navigation")
-        self.navigation.setFixedHeight(6 * 38)
+        self.navigation.setFixedHeight(6 * 42)
         self.navigation.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         for name, image in (
             ("Home", "house"),
@@ -122,13 +123,17 @@ class MainWindow(QMainWindow):
             ("Review", "search"),
             ("Present", "presentation"),
             ("Settings", "settings-2"),
-            ("How to use", "library-big"),
+            ("How to use", "circle-help"),
         ):
             glyph = icon(image)
-            glyph.addPixmap(icon(image, "#FFB27F").pixmap(40, 40), QIcon.Mode.Selected)
+            glyph.addPixmap(icon(image, "#F5843D").pixmap(40, 40), QIcon.Mode.Selected)
             self.navigation.addItem(QListWidgetItem(glyph, name))
         sidebar_layout.addWidget(self.navigation)
         sidebar_layout.addStretch()
+        sidebar_note = QLabel("Upload, review, then present.")
+        sidebar_note.setObjectName("sidebarCaption")
+        sidebar_note.setWordWrap(True)
+        sidebar_layout.addWidget(sidebar_note)
         self.pages = QStackedWidget()
         self.home = HomePage(config.api_url)
         self.tutorial = TutorialPage()
@@ -167,6 +172,7 @@ class MainWindow(QMainWindow):
         self.review.powerpoint_present_requested.connect(self._present_saved_powerpoint)
         self.review.powerpoint_invalidated.connect(self.present.invalidate_saved_powerpoint)
         self.review.saved_actions_changed.connect(self.present.reload_saved_actions)
+        self.review.pdf_present_requested.connect(self._open_saved_pdf)
         self.review.back_requested.connect(lambda: self.navigation.setCurrentRow(1))
         self.review.signin_requested.connect(self._show_account_controls)
         self.library.private_invalidated.connect(self._clear_private_pdf)
@@ -228,13 +234,20 @@ class MainWindow(QMainWindow):
         workspace_layout.setSpacing(0)
         header = QWidget()
         header.setObjectName("workspaceHeader")
-        header.setFixedHeight(64)
+        header.setFixedHeight(68)
+        header.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(32, 0, 20, 0)
         header_layout.setSpacing(12)
         self.route_title = QLabel("Home")
         self.route_title.setObjectName("routeTitle")
+        self.route_title.setMinimumWidth(96)
         header_layout.addWidget(self.route_title)
+        header_layout.addStretch()
+        # Upload, review, present: the deck's path through Buddy (#288).
+        self.journey = JourneyBar()
+        self.journey.step_requested.connect(self._select_route)
+        header_layout.addWidget(self.journey)
         header_layout.addStretch()
         self.connection_status = QLabel("Connection not checked")
         self.connection_status.setObjectName("connectionStatus")
@@ -530,13 +543,13 @@ class MainWindow(QMainWindow):
         if initial:
             self.account_avatar.setText(initial)
         else:
-            self.account_avatar.setPixmap(icon("circle-user-round", "#FFF4EC").pixmap(20, 20))
+            self.account_avatar.setPixmap(icon("circle-user-round", "#140800").pixmap(20, 20))
         button = self.account_button
         button.setProperty("avatar", signed_in)
         if signed_in:
             button.setFixedSize(32, 32)
             button.setText(initial)
-            button.setIcon(QIcon() if initial else icon("circle-user-round", "#FFF4EC"))
+            button.setIcon(QIcon() if initial else icon("circle-user-round", "#140800"))
             button.setAccessibleName("Open your account menu")
         else:
             button.setMinimumSize(0, 0)
@@ -564,6 +577,7 @@ class MainWindow(QMainWindow):
                     self._close_information_search()
             previous = self.pages.currentIndex()
             self.pages.setCurrentIndex(index)
+            self.journey.set_route(index)
             self.route_title.setText(
                 ("Home", "Library", "Review", "Present", "Settings", "Profile", "How to use")[index]
             )

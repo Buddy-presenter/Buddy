@@ -63,11 +63,25 @@ resource "aws_cognito_user_pool_domain" "main" {
   user_pool_id          = aws_cognito_user_pool.main.id
   managed_login_version = 2
 }
+# Sign-in pages in Buddy's black and orange, always dark, with the Buddy mascot and icon.
+# branding/managed-login.json is Cognito's full settings document with Buddy's colours.
 resource "aws_cognito_managed_login_branding" "desktop" {
-  user_pool_id                = aws_cognito_user_pool.main.id
-  client_id                   = aws_cognito_user_pool_client.desktop.id
-  use_cognito_provided_values = true
-  depends_on                  = [aws_cognito_user_pool_domain.main]
+  user_pool_id = aws_cognito_user_pool.main.id
+  client_id    = aws_cognito_user_pool_client.desktop.id
+  settings     = jsonencode(jsondecode(file("${path.module}/branding/managed-login.json")))
+  asset {
+    bytes      = filebase64("${path.module}/branding/buddy-logo.png")
+    category   = "FORM_LOGO"
+    color_mode = "DARK"
+    extension  = "PNG"
+  }
+  asset {
+    bytes      = filebase64("${path.module}/branding/buddy.ico")
+    category   = "FAVICON_ICO"
+    color_mode = "DARK"
+    extension  = "ICO"
+  }
+  depends_on = [aws_cognito_user_pool_domain.main]
 }
 resource "aws_wafv2_web_acl" "main" {
   name  = local.name
