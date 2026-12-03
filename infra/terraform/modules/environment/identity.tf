@@ -63,8 +63,10 @@ resource "aws_cognito_user_pool_domain" "main" {
   user_pool_id          = aws_cognito_user_pool.main.id
   managed_login_version = 2
 }
-# Sign-in pages in Buddy's black and orange, always dark, with the Buddy mascot and icon.
-# branding/managed-login.json is Cognito's full settings document with Buddy's colours.
+# Sign-in pages in Buddy's black and orange, with the Buddy mascot and icon (#288, #291).
+# branding/managed-login.json is Cognito's full settings document with Buddy's colours. It uses
+# the light colour scheme on purpose: in dark mode AWS's own styles override the page background
+# and links (navy and blue); the light scheme's rules carry Buddy's black values instead.
 resource "aws_cognito_managed_login_branding" "desktop" {
   user_pool_id = aws_cognito_user_pool.main.id
   client_id    = aws_cognito_user_pool_client.desktop.id
@@ -72,13 +74,13 @@ resource "aws_cognito_managed_login_branding" "desktop" {
   asset {
     bytes      = filebase64("${path.module}/branding/buddy-logo.png")
     category   = "FORM_LOGO"
-    color_mode = "DARK"
+    color_mode = "LIGHT"
     extension  = "PNG"
   }
   asset {
     bytes      = filebase64("${path.module}/branding/buddy.ico")
     category   = "FAVICON_ICO"
-    color_mode = "DARK"
+    color_mode = "LIGHT"
     extension  = "ICO"
   }
   depends_on = [aws_cognito_user_pool_domain.main]
