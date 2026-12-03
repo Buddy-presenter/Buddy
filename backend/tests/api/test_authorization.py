@@ -44,6 +44,7 @@ CONFIG = IdentityConfig(
         ("partial", "analysis_partial"),
         ("awaiting_validation", "analysis_partial"),
         ("awaiting_validation", "analysis_ready"),
+        ("published", "analysis_partial"),
     ],
 )
 def test_partial_pdf_session_analysis_requires_current_complete_source_map(publication, job_status):
@@ -328,7 +329,8 @@ def test_session_lifecycle_is_durable_owner_scoped_and_versioned(ready_session_a
 
 
 @pytest.mark.postgres
-def test_partial_pdf_analysis_can_start_presentation_session(ready_session_api):
+@pytest.mark.parametrize("publication", ["partial", "awaiting_validation", "published"])
+def test_partial_pdf_analysis_can_start_presentation_session(ready_session_api, publication):
     client, ids, _, _, _ = ready_session_api
     database = client.app.state.database
 
@@ -338,7 +340,7 @@ def test_partial_pdf_analysis_can_start_presentation_session(ready_session_api):
             job = await db.get(ProcessingJob, ids["jobs"])
             previous_session = await db.get(PresentationSession, ids["sessions"])
             job.status = "analysis_partial"
-            analysis.publication = "partial"
+            analysis.publication = publication
             previous_session.status = "ended"
 
     client.portal.call(make_partial)

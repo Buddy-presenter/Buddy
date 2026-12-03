@@ -180,8 +180,11 @@ async def current_ready_analysis(
     if job is None or analysis is None:
         raise HTTPException(409, "The deck does not have a current analysis for presentation.")
     published = (
-        job.status in {"analysis_ready", "succeeded"} and analysis.publication == "published"
-    )
+        job.status in {"analysis_ready", "succeeded"}
+        or (deck.source_format in {"pdf", "pptx"} and job.status == "analysis_partial")
+    ) and analysis.publication == "published"
+    # Action checks can publish an analysis after processing completed as partial.
+    # The job retains its original status; current source/map checks still apply below.
     # Corrections and pending preflight create revisions whose actions are not yet
     # usable. Keep the deck presentable in full-slide/manual mode while gated.
     partial = (
