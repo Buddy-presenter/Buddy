@@ -83,9 +83,8 @@ def test_cost_summary_expressions_return_time_series_for_cloudwatch():
         if target.get("metricEditorMode") == 1
     ]
     assert len(summaries) == 7
-    assert all(expression.startswith("TIME_SERIES(SUM(") for expression in summaries)
-    # Divide time series, not scalar totals: CloudWatch drops zero-denominator
-    # points instead of rejecting the entire panel for an invalid scalar.
+    assert all(expression.startswith("IF(TIME_SERIES(") for expression in summaries)
+    # Missing samples stay absent; ratios guard zero counts without NaN warnings.
     assert all("/SUM(" not in expression for expression in summaries)
-    assert all("(SUM(c" not in expression.replace("TIME_SERIES(SUM(c", "safe")
-               for expression in summaries)
+    assert sum("DATAPOINT_COUNT" in expression for expression in summaries) == 3
+    assert sum("/MAX([" in expression for expression in summaries) == 4
