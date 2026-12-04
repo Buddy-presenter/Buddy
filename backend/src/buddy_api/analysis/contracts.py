@@ -502,6 +502,7 @@ class ActionResult(Model):
     manual_approved: bool = False
     semantic_verified: bool = False
     validation: ValidationInput | None
+    voice_name: str | None = None
 
 
 class SlideResult(Model):
@@ -532,6 +533,7 @@ class PowerPointActionResultV2(Model):
     usable: bool
     manual_approved: bool = False
     validation: ValidationInput | None
+    voice_name: str | None = None
 
 
 class PowerPointSlideResultV2(Model):

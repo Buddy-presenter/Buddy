@@ -37,6 +37,7 @@ from buddy_api.persistence.errors import PersistenceConflict, PersistenceUnavail
 from buddy_api.persistence.models import (
     ActionApproval,
     ActionCheck,
+    ActionNameOverride,
     ActionValidation,
     AnalysisSlide,
     AnalysisVersion,
@@ -399,6 +400,18 @@ class Analyses:
             )
         )
         latest_approval = {approval.action_id: approval for approval in approvals}
+        name_overrides = list(
+            await self.session.scalars(
+                select(ActionNameOverride)
+                .ext(distinct_on(ActionNameOverride.action_id))
+                .where(
+                    ActionNameOverride.analysis_id == value.id,
+                    ActionNameOverride.owner_id == owner_id,
+                )
+                .order_by(ActionNameOverride.action_id, ActionNameOverride.sequence.desc())
+            )
+        )
+        latest_name = {override.action_id: override for override in name_overrides}
         manifest = (value.provenance or {})["manifest"]
         visual_qa_pending = tuple(
             action.instance_id for action in actions if action.visual_qa_pending
@@ -453,6 +466,7 @@ class Analyses:
                 state = evidence.state if evidence else "candidate"
                 semantic_verified = bool(evidence and evidence.semantic_verified)
                 approval = latest_approval.get(action.id)
+                name_override = latest_name.get(action.id)
                 manual_approved = bool(
                     approval
                     and approval.operation == "approve"
@@ -473,6 +487,12 @@ class Analyses:
                             else {}
                         ),
                         validation=evidence,
+                        voice_name=(
+                            name_override.name
+                            if name_override
+                            and name_override.action_sha256 == action.content_sha256
+                            else None
+                        ),
                     )
                 )
             results.append(

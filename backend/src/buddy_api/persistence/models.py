@@ -454,6 +454,38 @@ class ActionApproval(OwnedRecord):
     request_sha256: Mapped[str] = mapped_column(String(64))
 
 
+class ActionNameOverride(OwnedRecord):
+    """Append-only owner-authored voice names, separate from generated action identity."""
+
+    __tablename__ = "action_name_overrides"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["action_id", "analysis_id", "deck_id", "owner_id"],
+            [
+                "slide_actions.id",
+                "slide_actions.analysis_id",
+                "slide_actions.deck_id",
+                "slide_actions.owner_id",
+            ],
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("action_id", "sequence", name="uq_action_name_overrides_action_sequence"),
+        UniqueConstraint("owner_id", "request_id", name="uq_action_name_overrides_owner_request"),
+        CheckConstraint("sequence >= 0", name="sequence"),
+        CheckConstraint("length(name) BETWEEN 1 AND 128", name="name_length"),
+        CheckConstraint("action_sha256 ~ '^[0-9a-f]{64}$'", name="action_digest"),
+        CheckConstraint("request_sha256 ~ '^[0-9a-f]{64}$'", name="request_digest"),
+    )
+    action_id: Mapped[UUID] = mapped_column(index=True)
+    analysis_id: Mapped[UUID] = mapped_column(index=True)
+    deck_id: Mapped[UUID] = mapped_column(index=True)
+    sequence: Mapped[int] = mapped_column()
+    name: Mapped[str] = mapped_column(String(128))
+    action_sha256: Mapped[str] = mapped_column(String(64))
+    request_id: Mapped[UUID] = mapped_column()
+    request_sha256: Mapped[str] = mapped_column(String(64))
+
+
 class AnalysisCorrection(OwnedRecord):
     """Owner-authored, append-only changes that produce a later analysis revision."""
 

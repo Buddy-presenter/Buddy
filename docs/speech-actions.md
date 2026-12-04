@@ -16,7 +16,7 @@ never triggers anything.
    live-usable (validated **and** visually verified). Region actions are offered only for
    the slide on screen, since the desktop never zooms another slide; speech about another
    slide's content selects that slide first (#187). Production retrieval uses Cohere
-   embeddings over each action's purpose **and the slide text it targets**; without
+   embeddings over each action's recognized name **and the slide text it targets**; without
    embeddings the word-based resolver does the same ([candidates](presentation-candidates.md)).
    Unverified actions are never offered.
 3. **Decision:** the constrained selector (#20, [presentation agent](presentation-agent.md))
@@ -30,7 +30,7 @@ never triggers anything.
    into the table" or "highlight the total" are resolved on the device, like "next slide",
    when their words single out one saved, verified action of that type on the slide on
    screen; anything less clear goes to the server's contextual decision. Words match the
-   action's purpose and the slide text it shows (the PDF grounding quote or PowerPoint
+   action's recognized name and the slide text it shows (the PDF grounding quote or PowerPoint
    target/shape text), with spoken units folded ("48 million" matches "$48M") (#239).
    Words that only one action contains, especially numbers, outweigh words several actions
    share, so a shared word like "revenue" no longer makes commands ambiguous (#241). A
@@ -65,9 +65,18 @@ never triggers anything.
 Manual navigation, full-slide view, **Undo automatic move** (Ctrl+Shift+Z), pause and
 the presenter's suggestion/automatic toggles always remain available.
 
+## Naming a saved action
+
+Review lets the owner edit an action's recognized name with the pen button beside it.
+That name replaces the generated purpose for voice matching, candidate retrieval, and
+the Jev decision options. The generated purpose, action geometry, and validation record
+remain unchanged; the original purpose is retained in Review details. Renaming does not
+make a rejected action eligible for use: validation or manual approval still controls
+availability.
+
 ## Status the presenter sees
 
-- After a run: `Highlighted: <action purpose>. Undo is available.` (or `Zoomed: …`).
+- After a run: `Highlighted: <action name>. Undo is available.` (or `Zoomed: …`).
 - A reference to an action that is not verified: `Buddy matched an action that is not
   verified for live use, so it did nothing.`
 - Saved actions still loading: Buddy says so and acts on the next mention.

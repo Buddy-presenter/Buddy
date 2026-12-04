@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from buddy_api.analysis.action_names import ActionNameRequest, set_action_name
 from buddy_api.analysis.contracts import (
     AnalysisInput,
     AnalysisResult,
@@ -253,6 +254,34 @@ async def correct_action(
         document=corrected_input,
     )
     await session.flush()
+    if changed.content_sha256 is None:
+        raise PersistenceConflict("The corrected analysis digest is unavailable.")
+
+    # A geometry correction keeps the same semantic action, so preserve any
+    # owner-authored voice name and bind it to the corrected action digest.
+    # Disabled actions have no counterpart in the new analysis and are omitted.
+    corrected_actions = {
+        action.instance_id: action for slide in corrected_input.slides for action in slide.actions
+    }
+    for slide in source.slides:
+        for action in slide.actions:
+            if not action.voice_name:
+                continue
+            corrected_action = corrected_actions.get(action.action.instance_id)
+            if corrected_action is None:
+                continue
+            await set_action_name(
+                session,
+                owner_id=owner_id,
+                analysis_id=changed.id,
+                instance_id=action.action.instance_id,
+                request_id=uuid5(request_id, "preserved-name:" + action.action.instance_id),
+                inputs=ActionNameRequest(
+                    expected_analysis_sha256=changed.content_sha256,
+                    expected_action_sha256=digest(corrected_action),
+                    name=action.voice_name,
+                ),
+            )
 
     # Carry evidence forward only for byte-identical actions under the same source,
     # validator, renderer and display profile. The new analysis binding is server-derived.
