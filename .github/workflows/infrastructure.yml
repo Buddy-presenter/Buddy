@@ -86,6 +86,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/buddy-previous-source"
           git archive dc1bb7743f9fa95e5fd75fe7a488ca5262c06b75 | tar -x -C "$RUNNER_TEMP/buddy-previous-source"
+          # Preserve the old application code while keeping its unpinned FastAPI
+          # telemetry dependency compatible and free of known vulnerabilities.
+          sed -i 's/"fastapi==0.143.0",/"fastapi==0.143.0", "opentelemetry-api==1.45.3",/' "$RUNNER_TEMP/buddy-previous-source/backend/pyproject.toml"
           docker build -f "$RUNNER_TEMP/buddy-previous-source/infra/container/Dockerfile" -t buddy-previous:ci "$RUNNER_TEMP/buddy-previous-source"
           docker build -f infra/container/Dockerfile.compatibility --build-arg PREVIOUS_IMAGE=buddy-previous:ci -t buddy-bridge:ci .
       - name: Exercise bridge, paused reader preparation and traced feature rollback
