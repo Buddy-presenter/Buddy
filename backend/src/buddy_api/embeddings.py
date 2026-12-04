@@ -8,6 +8,8 @@ from typing import Literal
 
 import httpx
 
+from buddy_api.observability import emit_usage
+
 DOCUMENT_MODEL = "embed-v5.0-pro"
 QUERY_MODEL = "embed-v5.0-fast"
 DIMENSIONS = 512
@@ -99,7 +101,14 @@ class CohereEmbeddings:
                         body.extend(chunk)
                         if len(body) > 2 * 1024 * 1024:
                             raise EmbeddingFailure("embedding_invalid_response")
-            values = json.loads(body)["embeddings"]["float"]
+            decoded = json.loads(body)
+            meta = decoded.get("meta") if isinstance(decoded, dict) else None
+            billed = meta.get("billed_units") if isinstance(meta, dict) else None
+            emit_usage(
+                "cohere_embed",
+                input_tokens=billed.get("input_tokens", 0) if isinstance(billed, dict) else 0,
+            )
+            values = decoded["embeddings"]["float"]
             if not isinstance(values, list) or len(values) != len(texts):
                 raise EmbeddingFailure("embedding_invalid_response")
             return tuple(normalize(vector) for vector in values)

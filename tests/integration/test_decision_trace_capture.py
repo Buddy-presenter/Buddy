@@ -245,9 +245,14 @@ def write(records, folder: Path):
 
 @pytest.mark.postgres
 def test_one_decision_joins_desktop_backend_langfuse_and_player_state(
-    agent_api, desktop_window, qtbot, capsys, tmp_path
+    agent_api, desktop_window, qtbot, capsys, tmp_path, monkeypatch
 ):
     client, ids, _ = agent_api
+    # Spoken words go to the desktop log by default (#300); with BUDDY_LOG_SPEECH=0 they never
+    # appear anywhere, which is what this privacy check proves end to end.
+    import buddy_desktop.agent_loop as agent_loop
+
+    monkeypatch.setattr(agent_loop, "LOG_SPEECH", False)
     # Production's Jev-only configuration, with the scripted stand-in deciding.
     settings = AgentSettings("", jev_api_key="test-key", candidate_mode="direct_current")
     records = capture(
@@ -271,8 +276,11 @@ def test_one_decision_joins_desktop_backend_langfuse_and_player_state(
     }
     assert trace["player_state"]["slide"] == records["final_slide"] == "slide-b"
     assert trace["player_state"]["view"] == "slide"
-    text = "\n".join([*records["desktop"], *records["backend"], json.dumps(records["langfuse"])])
-    assert SPEECH not in text and "revenue" not in text.lower()
+    # The server and Langfuse never see the words, whatever the desktop log setting.
+    server = "\n".join([*records["backend"], json.dumps(records["langfuse"])])
+    assert SPEECH not in server and "revenue" not in server.lower()
+    desktop = "\n".join(records["desktop"])
+    assert SPEECH not in desktop and "revenue" not in desktop.lower()
 
 
 @pytest.mark.postgres

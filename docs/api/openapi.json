@@ -4524,6 +4524,60 @@
         "pattern": "\\S",
         "type": "string"
       },
+      "TimingReport": {
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/TimingSample"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Samples",
+            "type": "array"
+          }
+        },
+        "required": [
+          "samples"
+        ],
+        "title": "TimingReport",
+        "type": "object"
+      },
+      "TimingSample": {
+        "additionalProperties": false,
+        "description": "How long one slide action took, from the presenter's words to the slide changing.\n\nOnly the timing and two fixed labels: where the action was decided (on the device or by\nthe server's model) and where the presenter watched it. Never words or identifiers.",
+        "properties": {
+          "capture_to_drawn_ms": {
+            "maximum": 120000.0,
+            "minimum": 0.0,
+            "title": "Capture To Drawn Ms",
+            "type": "number"
+          },
+          "path": {
+            "enum": [
+              "local",
+              "model"
+            ],
+            "title": "Path",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "window",
+              "mini"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "view",
+          "capture_to_drawn_ms"
+        ],
+        "title": "TimingSample",
+        "type": "object"
+      },
       "TransitionApproval": {
         "additionalProperties": false,
         "properties": {
@@ -10434,6 +10488,119 @@
         "summary": "Read Snapshot",
         "tags": [
           "session events"
+        ]
+      }
+    },
+    "/api/v1/sessions/{identifier}/timings": {
+      "post": {
+        "description": "Record end-to-end speech-to-slide timings from the presenter's desktop (#296).",
+        "operationId": "timings_api_v1_sessions__identifier__timings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimingReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Timings",
+        "tags": [
+          "presentation sessions"
         ]
       }
     },

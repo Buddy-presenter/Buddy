@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from types import SimpleNamespace
 from typing import Any
 from uuid import UUID, uuid5
@@ -21,6 +22,7 @@ from buddy_api.analysis.contracts import (
 )
 from buddy_api.analysis.powerpoint_v1 import PowerPointAnalysisResult as LegacyPowerPointResult
 from buddy_api.analysis.store import Analyses
+from buddy_api.observability import converse_usage, emit_usage, visual_qa_metric
 from buddy_api.persistence.errors import PersistenceConflict, RecordNotFound
 from buddy_api.persistence.models import ActionValidation
 from buddy_api.uploads.service import UploadService
@@ -162,6 +164,8 @@ class VisualQAService:
                 "toolChoice": {"tool": {"name": "visual_verdict"}},
             },
         )
+        tokens_in, tokens_out = converse_usage(response)
+        emit_usage("bedrock_visual_qa", input_tokens=tokens_in, output_tokens=tokens_out)
         calls = [
             block["toolUse"]
             for block in response["output"]["message"]["content"]
@@ -288,6 +292,7 @@ class VisualQAService:
                 if max(len(before), len(after)) > 3_750_000:
                     raise ValueError("Visual evidence exceeds the model input limit.")
                 client = self._client()
+                judged_from = time.perf_counter()
                 try:
                     verdict = await asyncio.wait_for(
                         asyncio.to_thread(
@@ -305,6 +310,11 @@ class VisualQAService:
                     if close:
                         close()
                 state, semantic_verified, reasons = self._decision(verdict)
+                visual_qa_metric(
+                    "visual_judgement",
+                    "success" if state == "validated" else "rejected",
+                    (time.perf_counter() - judged_from) * 1000,
+                )
                 observation = verdict["observation"][:1200]
                 confidence = verdict["confidence"]
                 evidence = [

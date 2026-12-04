@@ -34,6 +34,7 @@ from buddy_api.analysis.provider import (
     _unique_object,
 )
 from buddy_api.extraction.contracts import Extraction
+from buddy_api.observability import emit_usage
 
 CATALOG_VERSION = "powerpoint-2"
 GEOMETRIC_TYPES = {"draw_diamond", "draw_triangle", "draw_hexagon", "draw_star"}
@@ -366,6 +367,13 @@ class PowerPointProvider:
             decoded = json.loads(raw, object_pairs_hook=_unique_object)
             if not isinstance(decoded, dict):
                 raise ValueError("Invalid provider response")
+            usage = decoded.get("usage")
+            if isinstance(usage, dict):
+                emit_usage(
+                    "bedrock",
+                    input_tokens=usage.get("input_tokens", 0),
+                    output_tokens=usage.get("output_tokens", 0),
+                )
             blocks = decoded["content"]
             if (
                 decoded.get("stop_reason") != "tool_use"

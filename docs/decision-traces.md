@@ -30,6 +30,11 @@ considered at all. `region` is `x,y,width,height` in slide coordinates for a zoo
 
 ## Making a trace
 
+Decision lines also carry the words they were about (`said='…'`), so a wrong or missed
+action can be matched to what was said. This is on by default (#300); start Buddy with
+`BUDDY_LOG_SPEECH=0` to leave the words out. The words stay on the presenter's computer
+(the terminal and `desktop.log`); error reports keep no log lines.
+
 1. Note the time of the wrong action. The desktop log is
    `%LOCALAPPDATA%\Buddy\logs\desktop.log` (plus `desktop.log.1`, `.2`). Find the decision:
 

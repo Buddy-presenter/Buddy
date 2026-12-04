@@ -5,6 +5,8 @@ from typing import Any
 from botocore.config import Config  # type: ignore[import-untyped]
 from botocore.session import get_session  # type: ignore[import-untyped]
 
+from buddy_api.observability import converse_usage, emit_usage
+
 VERDICT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
@@ -89,6 +91,8 @@ class VisualJudge:
                 "toolChoice": {"tool": {"name": "visual_verdict"}},
             },
         )
+        tokens_in, tokens_out = converse_usage(response)
+        emit_usage("bedrock_visual_qa", input_tokens=tokens_in, output_tokens=tokens_out)
         calls = [
             item["toolUse"]
             for item in response["output"]["message"]["content"]

@@ -33,9 +33,11 @@ DECISION_CAPACITY = 4
 # asks again about the same words, so "go to slide 4 and zoom into the chart" finishes on the
 # new slide; at most this many follow-up checks per sentence.
 MAX_FOLLOW_UPS = 3
-# Testing aid: BUDDY_LOG_SPEECH=1 adds the words each decision was about to these logs, so a
-# wrong or missed action can be matched to what was said. Off by default (speech is private).
-LOG_SPEECH = os.environ.get("BUDDY_LOG_SPEECH") == "1"
+# The words each decision was about go into these logs, so a wrong or missed action can be
+# matched to what was said (#300). On by default while Buddy is tuned; BUDDY_LOG_SPEECH=0 turns
+# it off. The words stay on this computer: the terminal and the rotating desktop.log. Error
+# reporting keeps no log lines (no breadcrumbs) and only reports errors, not these lines.
+LOG_SPEECH = os.environ.get("BUDDY_LOG_SPEECH", "1") != "0"
 
 
 def _said(context: ContextSnapshot | None) -> str:

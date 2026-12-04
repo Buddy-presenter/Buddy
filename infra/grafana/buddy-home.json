@@ -663,6 +663,2017 @@
         "overrides": []
       },
       "options": {}
+    },
+    {
+      "type": "text",
+      "title": "Cost and the time you feel",
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Cost** is an estimate at list prices (`backend/src/buddy_api/pricing.py`) from each paid call's tokens or audio minutes: Jev decisions, Cohere web search and embeddings, Deepgram speech, Bedrock deck analysis. Provider bills are the truth. **End to end** is from the end of your words to the slide changing on your screen, reported by the desktop: *local* = decided on the laptop, *model* = decided by Jev; *window* or *Buddy Mini*."
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Estimated spend per day by provider (USD)",
+      "description": "List-price estimate per provider, summed per day.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "jev"
+          },
+          "statistic": "Sum",
+          "period": "86400",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "m0"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "m0/1000000",
+          "label": "jev",
+          "region": "eu-central-1",
+          "period": "86400",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "f"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "cohere_chat"
+          },
+          "statistic": "Sum",
+          "period": "86400",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "m1"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "m1/1000000",
+          "label": "cohere chat",
+          "region": "eu-central-1",
+          "period": "86400",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "g"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "cohere_embed"
+          },
+          "statistic": "Sum",
+          "period": "86400",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "m2"
+        },
+        {
+          "refId": "H",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "m2/1000000",
+          "label": "cohere embed",
+          "region": "eu-central-1",
+          "period": "86400",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "h"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "deepgram"
+          },
+          "statistic": "Sum",
+          "period": "86400",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "m3"
+        },
+        {
+          "refId": "I",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "m3/1000000",
+          "label": "deepgram",
+          "region": "eu-central-1",
+          "period": "86400",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "i"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "bedrock"
+          },
+          "statistic": "Sum",
+          "period": "86400",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "m4"
+        },
+        {
+          "refId": "J",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "m4/1000000",
+          "label": "bedrock",
+          "region": "eu-central-1",
+          "period": "86400",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "j"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Spend in the selected range (USD)",
+      "description": "All providers together, list-price estimate.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "cost"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(cost)/1000000",
+          "label": "spend",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ]
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Cost per presentation (USD)",
+      "description": "Estimated spend divided by presentations started or resumed.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "cost"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "session",
+            "Outcome": "started"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "sessions"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(cost)/1000000/SUM(sessions)",
+          "label": "per presentation",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 48,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Cost per slide action (USD)",
+      "description": "Estimated spend divided by decisions that moved, zoomed or highlighted.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "cost"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "Count",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "decision",
+            "Outcome": "action"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "actions"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(cost)/1000000/SUM(actions)",
+          "label": "per action",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        }
+      ],
+      "gridPos": {
+        "x": 20,
+        "y": 48,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Usage: tokens and speech minutes",
+      "description": "Model tokens per hour and Deepgram audio minutes per hour.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "InputTokens",
+          "dimensions": {
+            "Environment": "$environment"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "input tokens"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "OutputTokens",
+          "dimensions": {
+            "Environment": "$environment"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "output tokens"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "AudioSeconds",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "deepgram"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "audio"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "audio/60",
+          "label": "speech minutes",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "e"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 52,
+        "w": 12,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "End to end: your words to the slide changing (ms)",
+      "description": "p50 and p95 from the desktop, split by where the action was decided and where you watched it.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "Ap50",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "local_window"
+          },
+          "statistic": "p50",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "local / window p50"
+        },
+        {
+          "refId": "Ap95",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "local_window"
+          },
+          "statistic": "p95",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "local / window p95"
+        },
+        {
+          "refId": "Bp50",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "local_mini"
+          },
+          "statistic": "p50",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "local / mini p50"
+        },
+        {
+          "refId": "Bp95",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "local_mini"
+          },
+          "statistic": "p95",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "local / mini p95"
+        },
+        {
+          "refId": "Cp50",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_window"
+          },
+          "statistic": "p50",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "model / window p50"
+        },
+        {
+          "refId": "Cp95",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_window"
+          },
+          "statistic": "p95",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "model / window p95"
+        },
+        {
+          "refId": "Dp50",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_mini"
+          },
+          "statistic": "p50",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "model / mini p50"
+        },
+        {
+          "refId": "Dp95",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_mini"
+          },
+          "statistic": "p95",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "model / mini p95"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 16,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "stat",
+      "title": "Buddy Mini vs window (p50 ms, model decisions)",
+      "description": "Is Buddy Mini slower? Same kind of decision, two views.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_window"
+          },
+          "statistic": "p50",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "window"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Live",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Feature": "end_to_end",
+            "Outcome": "model_mini"
+          },
+          "statistic": "p50",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "Buddy Mini"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 56,
+        "w": 8,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        }
+      }
+    },
+    {
+      "type": "logs",
+      "title": "API errors and warnings (latest)",
+      "description": "Content-free API log lines at warning level or above.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "queryMode": "Logs",
+          "region": "eu-central-1",
+          "logGroupNames": [
+            "/buddy/$environment/api"
+          ],
+          "expression": "fields @timestamp, @message | filter @message like /WARNING|ERROR/ | sort @timestamp desc | limit 100"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Slowest API requests (last hour)",
+      "description": "Route templates only; never URLs, identifiers or bodies.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "queryMode": "Logs",
+          "region": "eu-central-1",
+          "logGroupNames": [
+            "/buddy/$environment/api"
+          ],
+          "expression": "filter event = 'api_request' | stats count() as requests, pct(duration_ms, 50) as p50_ms, pct(duration_ms, 95) as p95_ms, max(duration_ms) as max_ms by method, route | sort p95_ms desc | limit 20"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 65,
+        "w": 12,
+        "h": 10
+      },
+      "options": {}
+    },
+    {
+      "type": "logs",
+      "title": "Worker (deck analysis) errors and warnings",
+      "description": "Content-free worker log lines at warning level or above.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "queryMode": "Logs",
+          "region": "eu-central-1",
+          "logGroupNames": [
+            "/buddy/$environment/worker"
+          ],
+          "expression": "fields @timestamp, @message | filter @message like /WARNING|ERROR/ | sort @timestamp desc | limit 100"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 24,
+        "h": 8
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "text",
+      "title": "Upload, analysis and visual QA",
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Before presenting:** a deck is uploaded, the worker reads it and Claude (Bedrock) writes summaries and zoom/highlight actions; then **visual QA** runs each action in a real player and Claude judges the before/after screenshots (up to three attempts). Times are p50/p90; cost is the list-price estimate."
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Uploads and analysis jobs by outcome",
+      "description": "Upload requests (api) and analysis job outcomes (worker): success, retry, dead letter.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "UploadRequest",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "upload",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "uploads ok"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "UploadRequest",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "upload",
+            "Outcome": "failed"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "uploads failed"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "JobOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "analyses done"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "JobOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Outcome": "retry"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "analyses retried"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "JobOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Outcome": "dead_letter"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "analyses dead-lettered"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 86,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Analysis time per stage (p90, ms)",
+      "description": "Where a deck's processing time goes, from upload to saved actions, for PDF and PowerPoint.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "upload",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "upload request"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pdf_metadata.v1",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PDF metadata"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pdf_render",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "render pages"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "provider",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "Bedrock analysis call"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "validation",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "action validation"
+        },
+        {
+          "refId": "P0",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_metadata.v1",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint metadata"
+        },
+        {
+          "refId": "P1",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_inspection",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint inspection"
+        },
+        {
+          "refId": "P2",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "pptx_analysis.v1",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "PowerPoint analysis job"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 86,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "stat",
+      "title": "Analysis spend (USD)",
+      "description": "Deck analysis on Bedrock in the selected range, list-price estimate.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "bedrock"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "analysis"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(analysis)/1000000",
+          "label": "analysis",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 94,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ]
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Cost per analysed deck (USD)",
+      "description": "Bedrock analysis spend divided by successful analysis jobs.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "bedrock"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "analysis"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "JobOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "decks"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(analysis)/1000000/SUM(decks)",
+          "label": "per deck",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 94,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Bedrock tokens for deck analysis",
+      "description": "Input tokens include the document; output is the written summaries and actions.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "InputTokens",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "provider",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "input tokens"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "OutputTokens",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "worker",
+            "Stage": "provider",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "output tokens"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 94,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Analysis queue",
+      "description": "Decks waiting for the worker, the oldest wait, and failed jobs parked in the dead-letter queue.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/SQS",
+          "metricName": "ApproximateNumberOfMessagesVisible",
+          "dimensions": {
+            "QueueName": "buddy-$environment-processing"
+          },
+          "statistic": "Maximum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "waiting"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/SQS",
+          "metricName": "ApproximateAgeOfOldestMessage",
+          "dimensions": {
+            "QueueName": "buddy-$environment-processing"
+          },
+          "statistic": "Maximum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "oldest wait (s)"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "AWS/SQS",
+          "metricName": "ApproximateNumberOfMessagesVisible",
+          "dimensions": {
+            "QueueName": "buddy-$environment-processing-dead"
+          },
+          "statistic": "Maximum",
+          "period": "300",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "dead letters"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 99,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Visual QA: judgements and checks by result",
+      "description": "Each judgement is one screenshot pair judged by Claude; a check is one action (up to three attempts).",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_judgement",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "judged: works"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_judgement",
+            "Outcome": "rejected"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "judged: wrong"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_judgement",
+            "Outcome": "failed"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "judge unavailable"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "checks ready"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "rejected"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "checks rejected"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "failed"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "checks failed"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 99,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "Visual QA time (ms)",
+      "description": "Claude's judgement of one screenshot pair, and a whole check from start to result.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_judgement",
+            "Outcome": "success"
+          },
+          "statistic": "p50",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "judgement p50"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_judgement",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "judgement p90"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "success"
+          },
+          "statistic": "p50",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "check p50"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "DurationMs",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "success"
+          },
+          "statistic": "p90",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": false,
+          "label": "check p90"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 106,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "stat",
+      "title": "Visual QA spend and cost per check (USD)",
+      "description": "Claude judging screenshots, list-price estimate; per check = spend / finished checks.",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "${DS_CLOUDWATCH}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Cost",
+          "metricName": "CostMicroUsd",
+          "dimensions": {
+            "Environment": "$environment",
+            "Provider": "bedrock_visual_qa"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "qa"
+        },
+        {
+          "refId": "C1",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "success"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "c1"
+        },
+        {
+          "refId": "C2",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "rejected"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "c2"
+        },
+        {
+          "refId": "C3",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "namespace": "Buddy/Operational",
+          "metricName": "StageOutcome",
+          "dimensions": {
+            "Environment": "$environment",
+            "Service": "api",
+            "Stage": "visual_check",
+            "Outcome": "failed"
+          },
+          "statistic": "Sum",
+          "period": "3600",
+          "region": "eu-central-1",
+          "matchExact": true,
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "hide": true,
+          "id": "c3"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(qa)/1000000",
+          "label": "spend",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "d"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "${DS_CLOUDWATCH}"
+          },
+          "expression": "SUM(qa)/1000000/(SUM(c1)+SUM(c2)+SUM(c3))",
+          "label": "per check",
+          "region": "eu-central-1",
+          "period": "3600",
+          "metricQueryType": 0,
+          "metricEditorMode": 1,
+          "id": "e"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 106,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     }
   ]
 }
