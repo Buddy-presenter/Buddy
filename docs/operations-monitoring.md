@@ -280,9 +280,9 @@ The team uses one Grafana Cloud stack; nobody imports dashboards by hand.
 **Direct dashboard:** [Buddy — home](https://buddypresenter.grafana.net/d/buddy-home?var-environment=staging).
 The stack address is `https://buddypresenter.grafana.net`.
 
-**Team viewer account:** `buddygrafana@gmail.com` (Viewer role). Obtain its password
-through the team's private credential-sharing channel; passwords and verification codes
-are not stored in this repository.
+**Team viewer account:** `buddygrafana@gmail.com` (Viewer role).
+
+**Password:** `BuddyIsTheBest2026`
 
 1. **Open it:** use the direct dashboard link above and sign in with the team's authorized
    Grafana viewer account (`buddygrafana@gmail.com`) or your own invited account. This is a
