@@ -277,13 +277,25 @@ identifiers are sent. The desktop log keeps the same numbers as `event=action_dr
 
 The team uses one Grafana Cloud stack; nobody imports dashboards by hand.
 
-1. **Open it:** go to the stack URL (for example `https://<stack>.grafana.net`), sign in, and
-   open **Dashboards → Buddy — home**. Bookmark it.
+**Direct dashboard:** [Buddy — home](https://buddypresenter.grafana.net/d/buddy-home?var-environment=staging).
+The stack address is `https://buddypresenter.grafana.net`.
+
+**Team viewer account:** `buddygrafana@gmail.com` (Viewer role).
+
+**Password:** `BuddyIsTheBest2026`
+
+1. **Open it:** use the direct dashboard link above and sign in with the team's authorized
+   Grafana viewer account (`buddygrafana@gmail.com`) or your own invited account. This is a
+   Grafana sign-in, not your Buddy app sign-in. After authentication, reopen the direct link if necessary and select
+   **staging**. Bookmark that dashboard.
+   If your browser keeps signing into another account, open the link in an Incognito/private
+   window and sign in with the intended account there.
 2. **Invite teammates:** a stack admin opens **Administration → Users and access → Users →
    Invite**, enters their email and gives them the **Viewer** role (Editor for people who
    change panels). The free tier covers a small team.
 3. **Keep it in sync:** the **Grafana dashboards** workflow publishes `infra/grafana/*.json`
-   after every merge to main. Set these once in GitHub → Settings → Secrets and variables →
+   when its dashboard, publishing script, or workflow files change on main, and on manual
+   dispatch. Set these once in GitHub → Settings → Secrets and variables →
    Actions: variable `GRAFANA_URL` (the stack URL), secret `GRAFANA_TOKEN` (a Grafana
    service-account token with the Editor role), and variables `GRAFANA_DS_CLOUDWATCH`,
    `GRAFANA_DS_SENTRY`, `GRAFANA_DS_LANGFUSE` (each data source's UID, shown in its settings
