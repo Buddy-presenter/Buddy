@@ -833,14 +833,21 @@ class MainWindow(QMainWindow):
         slideshow_area = self._powerpoint_slideshow_area()
         if slideshow_area is not None:
             owner = slideshow_area
-        elif fullscreen_owner is not None and fullscreen_owner.isVisible():
-            owner = fullscreen_owner
+        elif (fullscreen_owner is not None and fullscreen_owner.isVisible()) or (
+            self.isVisible()
+            and not self.isMinimized()
+            and self.present.executor.manifest is not None
+            and self.present.surface.isVisible()
+        ):
+            owner = self.present.surface
         elif not self.isVisible() or self.isMinimized():
             # Buddy Mini hides the workspace: show the panel on the screen in use.
             screen = self.screen() or QGuiApplication.primaryScreen()
             if screen is not None:
                 owner = screen.availableGeometry()
         self._information_search_panel().present(owner, query, images=images)
+        if slideshow_area is not None:
+            self._information_search_panel().follow_area(self._powerpoint_slideshow_area)
         session = self.account.session
         if session is None or not self.account.account_id:
             self._information_search_panel().show_error(
@@ -872,7 +879,8 @@ class MainWindow(QMainWindow):
         """The screen area of a live PowerPoint slideshow in Qt coordinates (#250).
 
         Windows reports physical pixels; Qt places windows in scaled pixels. A slideshow
-        fills one monitor, so use the monitor whose physical area contains its centre.
+        may be windowed. Convert its real client rectangle relative to its monitor's
+        origin; never expand it to the entire monitor.
         """
         slideshow = self.present.powerpoint_slideshow_window()
         rect = native_window_rect(slideshow) if slideshow is not None else None
@@ -889,9 +897,13 @@ class MainWindow(QMainWindow):
                 round(area.height() * ratio),
             )
             if physical.contains(centre_x, centre_y):
-                return area
-        primary = QGuiApplication.primaryScreen()
-        return primary.geometry() if primary is not None else None
+                return QRect(
+                    area.x() + round((left - physical.x()) / ratio),
+                    area.y() + round((top - physical.y()) / ratio),
+                    round((right - left) / ratio),
+                    round((bottom - top) / ratio),
+                )
+        return None
 
     @Slot()
     def _return_to_presentation_by_voice(self) -> None:

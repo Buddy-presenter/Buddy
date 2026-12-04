@@ -1,7 +1,9 @@
 """A calm, animated side panel that keeps the live slide visible behind it."""
 
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
+import shiboken6
 from PySide6.QtCore import (
     QEasingCurve,
     QPoint,
@@ -10,6 +12,7 @@ from PySide6.QtCore import (
     QRectF,
     QSize,
     Qt,
+    QTimer,
     QUrl,
     Signal,
 )
@@ -65,7 +68,16 @@ class InformationSearchPanel(QFrame):
         self.reduce_motion = reduce_motion
         self._owner: QWidget | None = None
         self._area: QRect | None = None
+        self._area_provider: Callable[[], QRect | None] | None = None
+        self._follow_timer = QTimer(self)
+        self._follow_timer.setInterval(100)
+        self._follow_timer.timeout.connect(self._follow_player)
         self._closing = False
+        self._answer: InformationAnswer | None = None
+        self._answer_width = 0
+        self._reflow_timer = QTimer(self)
+        self._reflow_timer.setSingleShot(True)
+        self._reflow_timer.timeout.connect(self._reflow_answer)
         self.setObjectName("informationSearchPanel")
         self.setAccessibleName("Web search answer")
         self.setMinimumWidth(320)
@@ -136,31 +148,82 @@ class InformationSearchPanel(QFrame):
         self._animation.finished.connect(self._animation_finished)
         self.close_requested.connect(self.close_panel)
 
-    def present(self, owner: QWidget | QRect, query: str, *, images: bool = False) -> None:
+    def present(
+        self,
+        owner: QWidget | QRect | Callable[[], QRect | None],
+        query: str,
+        *,
+        images: bool = False,
+    ) -> None:
         """Show over a Buddy window or a screen area such as PowerPoint's slideshow.
 
         The panel is always its own floating window and is never placed inside the window
         it covers: presentation windows are deleted when closed, and a panel inside one
         would be deleted with it and never appear again (#250). The covered area is read
-        once here, so a window closing later cannot break the panel.
+        continuously while visible. The panel keeps independent ownership so closing a
+        fullscreen player cannot delete the reusable results window.
         """
-        if isinstance(owner, QRect):
+        provider = owner if callable(owner) else None
+        if provider is not None:
+            area, take_focus = provider(), False
+            if area is None:
+                self.hide()
+                return
+        elif isinstance(owner, QRect):
             area, take_focus = QRect(owner), False
         else:
+            assert isinstance(owner, QWidget)
             area = QRect(owner.mapToGlobal(QPoint(0, 0)), owner.size())
             take_focus = True
         self._set_window_mode(take_focus)
-        self._owner, self._area = None, area
+        self._owner = owner if isinstance(owner, QWidget) else None
+        self._area_provider, self._area = provider, area
+        if self._owner is not None:
+            # Native transient ownership follows the player in Explorer's stacking
+            # order without making the panel a QObject child deleted with fullscreen.
+            self._owner.window().winId()
+            self.winId()
+            handle = self.windowHandle()
+            if handle is not None:
+                handle.setTransientParent(self._owner.window().windowHandle())
         self._closing = False
         self._animation.stop()
+        self._answer = None
         self._clear_content()
         self.setAccessibleDescription(("Images for " if images else "Web results for ") + query)
         self.state.setText("Finding images…" if images else "Searching the web…")
         self.state.show()
         self._place(show=True)
+        self._follow_timer.start()
+
+    def _follow_player(self) -> None:
+        if self._closing:
+            return
+        area = self._area
+        if self._area_provider is not None:
+            area = self._area_provider()
+        elif self._owner is not None:
+            if (
+                not shiboken6.isValid(self._owner)
+                or not self._owner.isVisible()
+                or self._owner.window().isMinimized()
+            ):
+                self.hide()
+                return
+            area = QRect(self._owner.mapToGlobal(QPoint()), self._owner.size())
+        if area is None or area.isEmpty():
+            self.hide()
+        elif area != self._area:
+            self._area = QRect(area)
+            self._place(show=False)
+
+    def follow_area(self, provider: Callable[[], QRect | None]) -> None:
+        """Track a native player without running Office or network work on the GUI thread."""
+        self._area_provider = provider
 
     def show_answer(self, result: InformationAnswer) -> None:
         """Answer text, a few images and source links; or an image grid on its own."""
+        self._answer, self._answer_width = result, self.width()
         self._clear_content()
         self.state.hide()
         if result.answer:
@@ -184,6 +247,10 @@ class InformationSearchPanel(QFrame):
                 self.content_layout.addWidget(self._source_card(source))
         self.content_layout.addStretch(1)
 
+    def _reflow_answer(self) -> None:
+        if self.isVisible() and self._answer is not None and self._answer_width != self.width():
+            self.show_answer(self._answer)
+
     def _content_width(self) -> int:
         """Width available to panel content inside the margins and vertical scrollbar."""
         return self.width() - 2 * MARGIN - SCROLLBAR - 6
@@ -194,10 +261,10 @@ class InformationSearchPanel(QFrame):
         grid = QGridLayout(grid_widget)
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(8)
-        columns = 3
+        columns = max(1, min(3, self._content_width() // 80))
         # Fit three tiles inside the scroll area, leaving room for its vertical scrollbar.
         available = self._content_width() - 8 * (columns - 1)
-        side = max(72, available // columns)
+        side = max(1, available // columns)
         for index, image in enumerate(images):
             pixmap = QPixmap()
             if image.data is None or not pixmap.loadFromData(image.data):
@@ -234,6 +301,7 @@ class InformationSearchPanel(QFrame):
         return grid_widget
 
     def show_error(self, message: str) -> None:
+        self._answer = None
         self._clear_content()
         self.state.setText(message)
         self.state.show()
@@ -244,30 +312,30 @@ class InformationSearchPanel(QFrame):
 
     def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
         super().hideEvent(event)
+        self._follow_timer.stop()
+        self._reflow_timer.stop()
         self.shown_changed.emit(False)
 
     def close_panel(self) -> None:
         if not self.isVisible() or self._closing:
             return
         self._closing = True
+        self._follow_timer.stop()
         self._animation.stop()
         if self.reduce_motion:
             self.hide()
             return
         self._animation.setDuration(180)
         self._animation.setStartValue(self.pos())
-        self._animation.setEndValue(QPoint(self.x() + 30, self.y()))
+        left = self._area.left() if self._area is not None else self.x()
+        self._animation.setEndValue(QPoint(max(left, self.x() - 20), self.y()))
         self._animation.start()
 
     def _set_window_mode(self, take_focus: bool) -> None:
         """Floating, frameless and on top; over another app's slideshow it never takes focus."""
-        flags = (
-            Qt.WindowType.Tool
-            | Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.WindowStaysOnTopHint
-        )
+        flags = Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
         if not take_focus:
-            flags |= Qt.WindowType.WindowDoesNotAcceptFocus
+            flags |= Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.WindowStaysOnTopHint
         if self.parentWidget() is not None or self.windowFlags() != flags:
             visible = self.isVisible()
             self.hide()
@@ -285,16 +353,20 @@ class InformationSearchPanel(QFrame):
         if area is None:
             return
         # The top half of the right-hand side of the presentation (#250).
-        width = min(460, max(320, round(area.width() * 0.36)))
-        height = max(260, (area.height() - 32) // 2)
+        margin = min(16, max(0, min(area.width(), area.height()) // 12))
+        available_width = max(1, area.width() - 2 * margin)
+        self.setMinimumWidth(min(320, available_width))
+        width = min(available_width, 460, max(320, round(area.width() * 0.36)))
+        height = min(max(1, area.height() - 2 * margin), max(260, (area.height() - 32) // 2))
         self.resize(width, height)
-        global_top_left = QPoint(area.right() + 1 - width - 16, area.top() + 16)
+        global_top_left = QPoint(area.right() + 1 - width - margin, area.top() + margin)
         end = global_top_left
         if show and not self.isVisible():
-            self.move(end.x() + (0 if self.reduce_motion else 28), end.y())
+            self.move(max(area.left(), end.x() - (0 if self.reduce_motion else 28)), end.y())
             self.show()
             self.raise_()
-        if self.reduce_motion:
+        if self.reduce_motion or not show:
+            self._animation.stop()
             self.move(end)
         else:
             self._animation.stop()
@@ -371,6 +443,8 @@ class InformationSearchPanel(QFrame):
         super().resizeEvent(event)
         self.close_button.move(self.width() - self.close_button.width() - 6, 6)
         self.close_button.raise_()
+        if self._answer is not None:
+            self._reflow_timer.start(0)
         if self.isVisible() and not self._closing:
             self._place(show=False)
 

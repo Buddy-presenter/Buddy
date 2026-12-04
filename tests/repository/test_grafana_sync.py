@@ -30,6 +30,24 @@ def test_without_grafana_it_publishes_nothing_and_succeeds(capsys, monkeypatch):
     assert "nothing was published" in capsys.readouterr().out
 
 
+def test_published_dashboard_resolves_all_inputs_but_preserves_runtime_variables():
+    body = sync.payload(
+        HOME,
+        {
+            "GRAFANA_DS_CLOUDWATCH": "cw-uid",
+            "GRAFANA_DS_SENTRY": "sentry-uid",
+            "GRAFANA_DS_LANGFUSE": "langfuse-uid",
+        },
+    )
+    rendered = json.dumps(body["dashboard"])
+    assert "${DS_" not in rendered
+    assert "${SENTRY_URL}" not in rendered
+    assert "${LANGFUSE_URL}" not in rendered
+    assert all(uid in rendered for uid in ("cw-uid", "sentry-uid", "langfuse-uid"))
+    assert "$environment" in rendered and "${__from:date:iso}" in rendered
+    assert "${DS_CLOUDWATCH}" in json.dumps(HOME)  # source stays reusable
+
+
 def test_dashboard_has_cost_latency_and_log_panels_on_known_metrics():
     titles = {panel["title"] for panel in HOME["panels"]}
     for title in (
@@ -56,3 +74,20 @@ def test_dashboard_has_cost_latency_and_log_panels_on_known_metrics():
         if target.get("namespace")
     }
     assert {"Buddy/Live", "Buddy/Cost", "Buddy/Operational", "AWS/SQS"} <= namespaces
+
+
+def test_cost_summary_expressions_return_time_series_for_cloudwatch():
+    # SUM(single metric) returns a scalar, which GetMetricData cannot return.
+    summaries = [
+        target["expression"]
+        for panel in HOME["panels"]
+        if panel["type"] == "stat"
+        for target in panel.get("targets", [])
+        if target.get("metricEditorMode") == 1
+    ]
+    assert len(summaries) == 7
+    assert all(expression.startswith("IF(TIME_SERIES(") for expression in summaries)
+    # Missing samples stay absent; ratios guard zero counts without NaN warnings.
+    assert all("/SUM(" not in expression for expression in summaries)
+    assert sum("DATAPOINT_COUNT" in expression for expression in summaries) == 3
+    assert sum("/MAX([" in expression for expression in summaries) == 4

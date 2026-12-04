@@ -32,6 +32,12 @@ def _user32() -> Any:
     user32.AttachThreadInput.restype = wintypes.BOOL
     user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
     user32.GetWindowRect.restype = wintypes.BOOL
+    user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetClientRect.restype = wintypes.BOOL
+    user32.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    user32.ClientToScreen.restype = wintypes.BOOL
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
     user32.IsWindow.argtypes = [wintypes.HWND]
     user32.IsWindow.restype = wintypes.BOOL
     return user32
@@ -107,15 +113,28 @@ def activate_qt_window(window: QWidget) -> bool:
 
 
 def native_window_rect(handle: int) -> tuple[int, int, int, int] | None:
-    """A native window's (left, top, right, bottom) in physical pixels, or None."""
+    """A visible native player's client rectangle in physical pixels, or None."""
     if handle <= 0 or sys.platform != "win32":
         return None
     try:
         user32 = _user32()
         hwnd = wintypes.HWND(handle)
         rect = wintypes.RECT()
-        if not user32.IsWindow(hwnd) or not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        if (
+            not user32.IsWindow(hwnd)
+            or not user32.IsWindowVisible(hwnd)
+            or user32.IsIconic(hwnd)
+            or not user32.GetClientRect(hwnd, ctypes.byref(rect))
+        ):
             return None
-        return rect.left, rect.top, rect.right, rect.bottom
+        origin = wintypes.POINT(rect.left, rect.top)
+        if not user32.ClientToScreen(hwnd, ctypes.byref(origin)):
+            return None
+        return (
+            origin.x,
+            origin.y,
+            origin.x + rect.right - rect.left,
+            origin.y + rect.bottom - rect.top,
+        )
     except (AttributeError, OSError, TypeError, ValueError):
         return None
