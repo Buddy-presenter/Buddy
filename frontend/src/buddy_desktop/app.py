@@ -128,6 +128,9 @@ def run_application(
         settings,
         environment_override=environment_override,
     )
+    from buddy_desktop.windows_taskbar import configure_taskbar
+
+    configure_taskbar(window)
     window.show()
 
     def activate() -> None:
