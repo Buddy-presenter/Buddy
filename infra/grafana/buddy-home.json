@@ -920,7 +920,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(cost)/1000000)",
+          "expression": "TIME_SERIES(SUM(cost))/1000000",
           "label": "spend",
           "region": "eu-central-1",
           "period": "3600",
@@ -1006,7 +1006,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(cost)/1000000/SUM(sessions))",
+          "expression": "TIME_SERIES(SUM(cost))/1000000/TIME_SERIES(SUM(sessions))",
           "label": "per presentation",
           "region": "eu-central-1",
           "period": "3600",
@@ -1092,7 +1092,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(cost)/1000000/SUM(actions))",
+          "expression": "TIME_SERIES(SUM(cost))/1000000/TIME_SERIES(SUM(actions))",
           "label": "per action",
           "region": "eu-central-1",
           "period": "3600",
@@ -1985,7 +1985,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(analysis)/1000000)",
+          "expression": "TIME_SERIES(SUM(analysis))/1000000",
           "label": "analysis",
           "region": "eu-central-1",
           "period": "3600",
@@ -2072,7 +2072,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(analysis)/1000000/SUM(decks))",
+          "expression": "TIME_SERIES(SUM(analysis))/1000000/TIME_SERIES(SUM(decks))",
           "label": "per deck",
           "region": "eu-central-1",
           "period": "3600",
@@ -2632,7 +2632,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(qa)/1000000)",
+          "expression": "TIME_SERIES(SUM(qa))/1000000",
           "label": "spend",
           "region": "eu-central-1",
           "period": "3600",
@@ -2646,7 +2646,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "TIME_SERIES(SUM(qa)/1000000/(SUM(c1)+SUM(c2)+SUM(c3)))",
+          "expression": "TIME_SERIES(SUM(qa))/1000000/(TIME_SERIES(SUM(c1))+TIME_SERIES(SUM(c2))+TIME_SERIES(SUM(c3)))",
           "label": "per check",
           "region": "eu-central-1",
           "period": "3600",
