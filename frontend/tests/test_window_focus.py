@@ -95,3 +95,33 @@ def test_qt_activation_detaches_input_queues_after_fallback_failure(qtbot, monke
 
     assert not window_focus.activate_qt_window(window)
     assert fake_user32.attach_calls == [True, False]
+
+
+def test_native_player_bounds_use_client_area_and_hide_when_minimized(monkeypatch):
+    class NativePlayer:
+        minimized = False
+
+        def IsWindow(self, _handle):
+            return True
+
+        def IsWindowVisible(self, _handle):
+            return True
+
+        def IsIconic(self, _handle):
+            return self.minimized
+
+        def GetClientRect(self, _handle, rect):
+            rect._obj.left, rect._obj.top = 0, 0
+            rect._obj.right, rect._obj.bottom = 640, 360
+            return True
+
+        def ClientToScreen(self, _handle, point):
+            point._obj.x, point._obj.y = -1200, 80
+            return True
+
+    player = NativePlayer()
+    monkeypatch.setattr(window_focus.sys, "platform", "win32")
+    monkeypatch.setattr(window_focus, "_user32", lambda: player)
+    assert window_focus.native_window_rect(123) == (-1200, 80, -560, 440)
+    player.minimized = True
+    assert window_focus.native_window_rect(123) is None

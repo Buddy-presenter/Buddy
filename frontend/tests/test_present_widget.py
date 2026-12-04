@@ -543,6 +543,38 @@ def test_search_panel_covers_the_powerpoint_slideshow_screen(present, monkeypatc
     assert shown == [area]
 
 
+def test_windowed_powerpoint_uses_client_bounds_not_entire_monitor(present, monkeypatch):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QGuiApplication
+
+    import buddy_desktop.window as window_module
+
+    window, page = present
+    screen = QGuiApplication.primaryScreen()
+    area, ratio = screen.geometry(), screen.devicePixelRatio()
+    physical = (
+        area.x() + round(50 * ratio),
+        area.y() + round(60 * ratio),
+        area.x() + round(450 * ratio),
+        area.y() + round(360 * ratio),
+    )
+    monkeypatch.setattr(page, "powerpoint_slideshow_window", lambda: 4242)
+    monkeypatch.setattr(window_module, "native_window_rect", lambda h: physical)
+    assert window._powerpoint_slideshow_area() == QRect(area.x() + 50, area.y() + 60, 400, 300)
+
+
+def test_pdf_search_uses_the_slide_surface_instead_of_workspace(present, monkeypatch):
+    window, page = present
+    shown = []
+    monkeypatch.setattr(
+        window._information_search_panel(),
+        "present",
+        lambda owner, query, images=False: shown.append(owner),
+    )
+    window._open_voice_search("definition of churn", False)
+    assert shown == [page.surface]
+
+
 def test_text_search_starts_at_once_and_a_correction_replaces_it(present, qtbot):
     # #250: the in-presentation panel does not wait 3 s; "I mean" sends a new query.
     from PySide6.QtTest import QSignalSpy
