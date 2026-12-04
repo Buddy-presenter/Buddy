@@ -142,13 +142,17 @@ database whose name ends in `_test`. More in [testing](docs/testing.md) and
 
 One Grafana dashboard, **"Buddy — home"**, shows everything:
 
+**[Open the team's monitoring dashboard](https://buddypresenter.grafana.net/d/buddy-home?var-environment=staging)**
+and sign in with an authorized Grafana account. See the [team sign-in instructions](docs/operations-monitoring.md#team-access).
+
 - live decisions: outcomes, server time and where it goes, and nightly quality;
 - the time presenters feel, from their words to the slide changing, including Buddy Mini;
 - estimated cost per provider, per presentation and per slide action;
 - speech, web search and API health;
 - errors (Sentry), AI decision traces (Langfuse), and API and worker logs.
 
-It is published from `infra/grafana/buddy-home.json` on every merge. Alarms email the team
+It is published from `infra/grafana/buddy-home.json` when the dashboard publishing files
+change on main, or when the publishing workflow is run manually. Alarms email the team
 through CloudWatch, and the AWS console has the `buddy-staging-live` dashboard.
 
 **How to open it, and how teammates get access:**
