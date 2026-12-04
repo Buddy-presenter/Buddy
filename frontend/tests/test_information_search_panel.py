@@ -58,6 +58,8 @@ def test_panel_over_a_buddy_window_is_never_inside_it(qtbot):
     assert panel.parentWidget() is None
     assert not panel.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus
     assert not panel.testAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+    assert not panel.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
+    assert panel.windowHandle().transientParent() == owner.windowHandle()
 
 
 def test_panel_survives_its_fullscreen_window_closing(qtbot):

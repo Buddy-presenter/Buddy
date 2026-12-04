@@ -178,6 +178,14 @@ class InformationSearchPanel(QFrame):
         self._set_window_mode(take_focus)
         self._owner = owner if isinstance(owner, QWidget) else None
         self._area_provider, self._area = provider, area
+        if self._owner is not None:
+            # Native transient ownership follows the player in Explorer's stacking
+            # order without making the panel a QObject child deleted with fullscreen.
+            self._owner.window().winId()
+            self.winId()
+            handle = self.windowHandle()
+            if handle is not None:
+                handle.setTransientParent(self._owner.window().windowHandle())
         self._closing = False
         self._animation.stop()
         self._answer = None
@@ -325,13 +333,9 @@ class InformationSearchPanel(QFrame):
 
     def _set_window_mode(self, take_focus: bool) -> None:
         """Floating, frameless and on top; over another app's slideshow it never takes focus."""
-        flags = (
-            Qt.WindowType.Tool
-            | Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.WindowStaysOnTopHint
-        )
+        flags = Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
         if not take_focus:
-            flags |= Qt.WindowType.WindowDoesNotAcceptFocus
+            flags |= Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.WindowStaysOnTopHint
         if self.parentWidget() is not None or self.windowFlags() != flags:
             visible = self.isVisible()
             self.hide()
