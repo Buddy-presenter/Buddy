@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtWidgets import QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton
 
 import buddy_desktop.review_widget as review_widget
 from buddy_desktop.auth import Tokens
@@ -101,6 +101,48 @@ def test_review_parser_reads_versioned_summary_and_actions():
     assert action.region == (10, 20, 30, 40)
     assert action.state == "candidate" and not action.usable
     assert review_widget._action_status(action, "pdf") == "candidate"
+
+
+def test_action_name_has_one_visible_renderer_and_controls_fit(
+    desktop_window, qtbot, qapp
+):
+    from pathlib import Path
+
+    old_style = qapp.styleSheet()
+    qapp.setStyleSheet(
+        (Path(review_widget.__file__).parent / "theme.qss").read_text(encoding="utf-8")
+    )
+    try:
+        window = desktop_window()
+        review = window.review
+        deck_id, payload = analysis_payload()
+        payload["data"]["slides"][0]["actions"][0]["voice_name"] = "The Cat emoji with its label"
+        record = parse_analysis(payload, deck_id)
+        action = replace(record.slides[0].actions[0], manual_approved=True)
+        review.analysis = replace(record, slides=(replace(record.slides[0], actions=(action,)),))
+        review.sizes = [(100, 100)]
+        review.page_index = 0
+        review._display_page()
+        table = review.action_table
+        table.setParent(None)
+        qtbot.addWidget(table)
+        for width in (1100, 760):
+            table.resize(width, table.height())
+            table.show()
+            qtbot.wait(50)
+            assert table.item(0, 0).text() == ""
+            assert table.item(0, 0).toolTip() == action.voice_name
+            labels = table.cellWidget(0, 0).findChildren(QLabel)
+            assert [label.text() for label in labels] == [action.voice_name]
+            controls = table.cellWidget(0, 3)
+            buttons = controls.findChildren(QPushButton)
+            assert [button.text() for button in buttons] == ["Remove approval", "Details"]
+            for button in buttons:
+                assert button.width() >= button.sizeHint().width()
+                assert controls.rect().contains(button.geometry())
+            assert not buttons[0].geometry().intersects(buttons[1].geometry())
+    finally:
+        qapp.setStyleSheet(old_style)
 
 
 def test_review_parser_exposes_owner_action_name_separately_from_generated_purpose():
