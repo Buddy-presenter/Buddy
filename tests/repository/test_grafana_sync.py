@@ -71,3 +71,16 @@ def test_dashboard_has_cost_latency_and_log_panels_on_known_metrics():
         if target.get("namespace")
     }
     assert {"Buddy/Live", "Buddy/Cost", "Buddy/Operational", "AWS/SQS"} <= namespaces
+
+
+def test_cost_summary_expressions_return_time_series_for_cloudwatch():
+    # SUM(single metric) returns a scalar, which GetMetricData cannot return.
+    summaries = [
+        target["expression"]
+        for panel in HOME["panels"]
+        if panel["type"] == "stat"
+        for target in panel.get("targets", [])
+        if target.get("metricEditorMode") == 1
+    ]
+    assert len(summaries) == 7
+    assert all(expression.startswith("TIME_SERIES(SUM(") for expression in summaries)
