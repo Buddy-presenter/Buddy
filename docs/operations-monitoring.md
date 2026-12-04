@@ -182,6 +182,8 @@ path: decisions, speech, web search and slide images.
 | **Everything on one page** | Grafana dashboard "Buddy — home", published from `infra/grafana/buddy-home.json` on every merge (see [Team access](#team-access)) | A Grafana Cloud stack with CloudWatch, Sentry and Infinity (Langfuse) data sources |
 | Cost: spend per provider, per presentation, per slide action | Grafana "Cost and the time you feel" row; CloudWatch dashboard spend widget | Metrics namespace `Buddy/Cost` (see [Cost and end-to-end latency](#cost-and-end-to-end-latency)) |
 | The time you feel: words to slide change, Buddy Mini vs window | Grafana end-to-end panels; CloudWatch dashboard end-to-end widget | Desktop builds from #296 on, signed in to a saved session |
+| Upload and analysis: uploads, job outcomes, time per stage, Bedrock tokens, cost per deck, queue backlog | Grafana "Upload, analysis and visual QA" row | `Buddy/Operational` (below) and `Buddy/Cost` `bedrock` |
+| Visual QA: judgements and checks by result, judge and check time, cost per check | Grafana "Upload, analysis and visual QA" row; alarm `visual-qa-unavailable` | `Buddy/Operational` stages `visual_judgement`, `visual_check`; `Buddy/Cost` `bedrock_visual_qa` |
 | Logs: API and worker errors, slowest API routes | Grafana log panels (CloudWatch Logs Insights) | The CloudWatch data source can read `/buddy/<environment>/api` and `/worker` |
 | Live metrics, alarms and recent problems | CloudWatch dashboard **`buddy-staging-live`** (AWS console → CloudWatch → Dashboards) | AWS console access |
 | Alarm emails | SNS topic `buddy-staging-live-alerts` | The recipient must confirm the subscription email |
@@ -221,6 +223,7 @@ path: decisions, speech, web search and slide images.
 | `live-api-5xx` | 5 or more server errors in 5 minutes | Sentry for the stack trace |
 | `live-end-to-end-model` | Words to slide change for Jev decisions above 3 s at p90 for 15 minutes | If server decision time is fast, the delay is speech recognition, the network or the desktop |
 | `live-end-to-end-local` | Words to slide change for instant (on-laptop) commands above 1 s at p90 for 15 minutes | Speech finals and the desktop's drawing time; these never wait for a model |
+| `visual-qa-unavailable` | Claude could not judge 3 or more visual QA screenshot pairs in 30 minutes | Bedrock access and quotas for the visual model; Sentry |
 | `daily-cost` | Estimated provider spend passed `DailyCostLimitUsd` (default USD 5) in a day | The spend-by-provider panel; provider bills are authoritative |
 
 ### Deploying the stack
@@ -250,6 +253,14 @@ started or resumed are counted as `Buddy/Live` `Feature=session`, `Outcome=start
 dashboard shows cost per presentation and per slide action (`Outcome=action`). These are
 estimates: promotions, credits and tiers change the real bill. AWS's own spend stays in the
 `EstimatedCharges` panel and the AWS Budget alerts.
+
+**Visual QA (#302).** Each time Claude judges a before/after screenshot pair (PDF visual QA on
+the server, and PowerPoint checks captured on the presenter's PC), the API writes
+`Buddy/Operational` `Service=api`, `Stage=visual_judgement` with `Outcome=success` (the action
+works), `rejected` or `failed` (the judge was unavailable), plus the judgement's `DurationMs`.
+Each finished desktop check (up to three judged attempts) writes `Stage=visual_check` with its
+result and the time from its start to the published result. The judge's tokens and estimated
+cost go to `Buddy/Cost` as `bedrock_visual_qa`, separate from deck analysis (`bedrock`).
 
 **End-to-end latency (#296).** The desktop measures each slide action from the end of the
 presenter's words to the slide changing on screen, and sends the numbers every 15 seconds to

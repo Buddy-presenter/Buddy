@@ -6,6 +6,7 @@ import json
 import logging
 import sys
 import tempfile
+import time
 from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -26,6 +27,7 @@ from buddy_api.analysis.contracts import (
     digest,
 )
 from buddy_api.analysis.store import Analyses
+from buddy_api.observability import visual_qa_metric
 from buddy_api.persistence.models import (
     ActionCheck,
     AnalysisVersion,
@@ -71,6 +73,14 @@ def artifact_key(row: ActionCheck, name: str) -> str:
     return f"sources/{row.owner_id}/{row.deck_id}/validation/{row.id}/{name}." + (
         "json" if name == "report" else "png"
     )
+
+
+def _since(started: object) -> float:
+    """Milliseconds since a stored timestamp, or 0 when it is missing."""
+    if not isinstance(started, datetime):
+        return 0.0
+    moment = started if started.tzinfo else started.replace(tzinfo=UTC)
+    return max(0.0, (datetime.now(UTC) - moment).total_seconds() * 1000)
 
 
 class PreflightService:
@@ -451,6 +461,7 @@ class PreflightService:
             row.expires_at = datetime.now(UTC) + DESKTOP_LEASE
         verdict: dict[str, Any] | None = None
         judge = self._judge()
+        judged_from = time.perf_counter()
         try:
             raw = await asyncio.wait_for(
                 asyncio.to_thread(judge, target, before, after), timeout=60
@@ -470,6 +481,15 @@ class PreflightService:
             close = getattr(judge, "close", None)
             if close:
                 close()
+            visual_qa_metric(
+                "visual_judgement",
+                "failed"
+                if verdict is None
+                else "success"
+                if verdict["verdict"] == "validated"
+                else "rejected",
+                (time.perf_counter() - judged_from) * 1000,
+            )
         async with self.uploads.transaction() as db:
             row = await self._running_desktop(db, owner, identifier)
             judgements = list((row.request_data or {}).get("judgements", []))
@@ -531,11 +551,17 @@ class PreflightService:
         if set(artifacts) - allowed or sum(map(len, artifacts.values())) > 32 * 1024 * 1024:
             raise UploadError(422, "invalid_report", "Unexpected check evidence.")
         await self.publish(identifier, PreflightBundle(report, artifacts))
+        visual_qa_metric(
+            "visual_check",
+            {"validated": "success", "rejected": "rejected"}.get(decided, "failed"),
+            _since(row.created_at),
+        )
         return self.public(await self.owned(owner, identifier))
 
     async def fail_desktop(self, owner: UUID, identifier: UUID, reason: str) -> PreflightReport:
         async with self.uploads.transaction() as db:
-            await self._running_desktop(db, owner, identifier)
+            row = await self._running_desktop(db, owner, identifier)
+        visual_qa_metric("visual_check", "failed", _since(row.created_at))
         await self.fail(
             identifier, reason if reason in DESKTOP_FAILURES else "desktop_check_failed"
         )

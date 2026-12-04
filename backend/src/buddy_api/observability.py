@@ -23,6 +23,15 @@ _STAGES = {
     "validation",
     "provider",
     "grounding",
+    # PowerPoint processing (#302): these stages were missing, so every PowerPoint metric was
+    # silently dropped and PowerPoint analysis never appeared on the dashboard.
+    "pptx_metadata.v1",
+    "pptx_analysis.v1",
+    "pptx_inspection",
+    # Visual QA (#302): one judgement of a before/after screenshot pair, and one whole check
+    # of an action (up to three judged attempts) from start to its published result.
+    "visual_judgement",
+    "visual_check",
 }
 _OUTCOMES = {"success", "rejected", "failed", "retry", "dead_letter"}
 _METRICS = {
@@ -257,6 +266,28 @@ USAGE_PROVIDERS = frozenset(PRICES)
 
 def _count(value: object) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+
+def visual_qa_metric(stage: str, outcome: str, duration_ms: float) -> None:
+    """A visual QA count and duration on the API (#302); content-free like every metric."""
+    environment = os.environ.get("BUDDY_ENVIRONMENT", "development")
+    for metric, value in (("StageOutcome", 1), ("DurationMs", duration_ms)):
+        emit_metric(
+            environment=environment,
+            service="api",
+            stage=stage,
+            outcome=outcome,
+            metric=metric,
+            value=value,
+        )
+
+
+def converse_usage(response: object) -> tuple[object, object]:
+    """Input and output tokens from a Bedrock Converse response, if it reports them."""
+    usage = response.get("usage") if isinstance(response, dict) else None
+    if not isinstance(usage, dict):
+        return 0, 0
+    return usage.get("inputTokens", 0), usage.get("outputTokens", 0)
 
 
 def emit_usage(
