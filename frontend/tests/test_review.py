@@ -103,9 +103,7 @@ def test_review_parser_reads_versioned_summary_and_actions():
     assert review_widget._action_status(action, "pdf") == "candidate"
 
 
-def test_action_name_has_one_visible_renderer_and_controls_fit(
-    desktop_window, qtbot, qapp
-):
+def test_action_name_has_one_visible_renderer_and_controls_fit(desktop_window, qtbot, qapp):
     from pathlib import Path
 
     old_style = qapp.styleSheet()
