@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from buddy_api.analysis.contracts import Region
 from buddy_api.analysis.grounding import (
     OcrWord,
     Rect,
@@ -16,6 +17,7 @@ from buddy_api.analysis.grounding import (
     _matches_normalized_text,
     _matches_text,
     _matches_text_words,
+    _name_labeled_visuals,
     _snap_object,
     _tagged_content_ids,
     _target_kind_is_consistent,
@@ -24,6 +26,7 @@ from buddy_api.analysis.grounding import (
 )
 from buddy_api.analysis.provider import ModelAction, ModelOutput, ModelSlide, ModelSummary
 from buddy_api.analysis.rendering import render_manifest
+from buddy_api.analysis.text_candidates import TextCandidate
 from buddy_api.extraction.contracts import ExtractionError
 from buddy_api.extraction.runner import extract_pdf
 from buddy_api.processing.stage import _configure_child_resource_limits, execute_grounding
@@ -175,6 +178,35 @@ def test_source_inventory_adds_visuals_and_complete_text_entities():
     assert any(action.grounding_trace for action in actions)
     assert any(action.type == "zoom_region" for action in actions)
     assert any(action.type == "highlight_region" for action in actions)
+
+
+def test_visual_caption_matching_is_location_specific_and_rejects_ambiguity():
+    visuals = [
+        _action("zoom_region", None, hint=(x, 100, 200, 150)).model_copy(
+            update={"purpose": "Show embedded visual"}
+        )
+        for x in (50, 350, 650)
+    ]
+    captions = [
+        TextCandidate(
+            id=str(i),
+            page=1,
+            kind="paragraph",
+            text=name,
+            region=Region(x=x, y=260, width=60, height=20),
+        )
+        for i, (name, x) in enumerate((("Cat", 100), ("Dog", 400), ("Frog", 700)))
+    ]
+    named = _name_labeled_visuals(visuals, captions, 1000, 600)
+    assert [action.purpose for action in named] == [
+        "Zoom in on Cat",
+        "Zoom in on Dog",
+        "Zoom in on Frog",
+    ]
+    ambiguous = captions + [captions[2].model_copy(update={"id": "other", "text": "Toad"})]
+    named = _name_labeled_visuals(visuals, ambiguous, 1000, 600)
+    assert named[2].purpose == "Show embedded visual"
+    assert _name_labeled_visuals(visuals, [], 1000, 600) == visuals
 
 
 def test_source_inventory_turns_text_only_page_entities_into_actions():

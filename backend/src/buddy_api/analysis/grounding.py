@@ -789,6 +789,49 @@ def _intersects(a: Rect, b: Rect) -> float:
     return width * height
 
 
+def _name_labeled_visuals(
+    visuals: list[ModelAction], candidates: Iterable[TextCandidate], width: int, height: int
+) -> list[ModelAction]:
+    """Use an unambiguous, short caption directly above or below one visual.
+
+    Geometry alone cannot identify an unlabeled image. Leave ambiguous cases neutral
+    rather than attaching a neighboring caption to the wrong visual.
+    """
+    labels = [
+        candidate
+        for candidate in candidates
+        if candidate.kind in {"heading", "paragraph"}
+        and len(candidate.text.strip()) <= 80
+        and 0 < len(candidate.text.split()) <= 8
+        and "\n" not in candidate.text
+    ]
+    matches: dict[int, list[int]] = {}
+    for index, visual in enumerate(visuals):
+        rect = Rect(visual.x, visual.y, visual.width, visual.height)
+        for label_index, label in enumerate(labels):
+            caption = Rect(**label.region.model_dump())
+            gap = max(0.0, max(rect.y - caption.bottom, caption.y - rect.bottom))
+            horizontal = max(0.0, min(rect.right, caption.right) - max(rect.x, caption.x))
+            if (
+                horizontal >= caption.width * 0.8
+                and gap <= min(height * 0.06, max(24.0, caption.height * 2))
+                and caption.width <= rect.width * 1.15
+                and (caption.bottom <= rect.y or caption.y >= rect.bottom)
+            ):
+                matches.setdefault(index, []).append(label_index)
+    result = list(visuals)
+    for index, choices in matches.items():
+        if len(choices) != 1:
+            continue
+        label_index = choices[0]
+        if sum(label_index in other for other in matches.values()) != 1:
+            continue
+        result[index] = result[index].model_copy(
+            update={"purpose": f"Zoom in on {labels[label_index].text.strip()}"}
+        )
+    return result
+
+
 def _rect_iou(a: Rect, b: Rect) -> float:
     overlap = _intersects(a, b)
     union = a.area + b.area - overlap
@@ -1038,6 +1081,9 @@ def ground_actions(
                             coverage_limited = coverage_limited or omitted[0]
                             candidate_targets = {item.id: item for item in candidates}
                         if output.source_inventory_enabled:
+                            inventory_actions = _name_labeled_visuals(
+                                inventory_actions, candidates, width, height
+                            )
                             generated_by_id = {
                                 action.target_id: action
                                 for action in generated.actions
