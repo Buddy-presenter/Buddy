@@ -920,7 +920,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(cost)/1000000",
+          "expression": "IF(TIME_SERIES(DATAPOINT_COUNT(cost))>0,TIME_SERIES(SUM(cost))/1000000)",
           "label": "spend",
           "region": "eu-central-1",
           "period": "3600",
@@ -1006,7 +1006,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(cost)/1000000/SUM(sessions)",
+          "expression": "IF(TIME_SERIES(SUM(sessions))>0,TIME_SERIES(SUM(cost))/1000000/MAX([TIME_SERIES(SUM(sessions)),TIME_SERIES(1)]))",
           "label": "per presentation",
           "region": "eu-central-1",
           "period": "3600",
@@ -1092,7 +1092,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(cost)/1000000/SUM(actions)",
+          "expression": "IF(TIME_SERIES(SUM(actions))>0,TIME_SERIES(SUM(cost))/1000000/MAX([TIME_SERIES(SUM(actions)),TIME_SERIES(1)]))",
           "label": "per action",
           "region": "eu-central-1",
           "period": "3600",
@@ -1985,7 +1985,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(analysis)/1000000",
+          "expression": "IF(TIME_SERIES(DATAPOINT_COUNT(analysis))>0,TIME_SERIES(SUM(analysis))/1000000)",
           "label": "analysis",
           "region": "eu-central-1",
           "period": "3600",
@@ -2072,7 +2072,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(analysis)/1000000/SUM(decks)",
+          "expression": "IF(TIME_SERIES(SUM(decks))>0,TIME_SERIES(SUM(analysis))/1000000/MAX([TIME_SERIES(SUM(decks)),TIME_SERIES(1)]))",
           "label": "per deck",
           "region": "eu-central-1",
           "period": "3600",
@@ -2632,7 +2632,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(qa)/1000000",
+          "expression": "IF(TIME_SERIES(DATAPOINT_COUNT(qa))>0,TIME_SERIES(SUM(qa))/1000000)",
           "label": "spend",
           "region": "eu-central-1",
           "period": "3600",
@@ -2646,7 +2646,7 @@
             "type": "cloudwatch",
             "uid": "${DS_CLOUDWATCH}"
           },
-          "expression": "SUM(qa)/1000000/(SUM(c1)+SUM(c2)+SUM(c3))",
+          "expression": "IF(TIME_SERIES(SUM(c1)+SUM(c2)+SUM(c3))>0,TIME_SERIES(SUM(qa))/1000000/MAX([TIME_SERIES(SUM(c1)+SUM(c2)+SUM(c3)),TIME_SERIES(1)]))",
           "label": "per check",
           "region": "eu-central-1",
           "period": "3600",

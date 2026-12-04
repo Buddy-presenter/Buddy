@@ -54,8 +54,22 @@ def import_inputs(dashboard: dict[str, object], environ: dict[str, str]) -> list
 
 
 def payload(dashboard: dict[str, object], environ: dict[str, str]) -> dict[str, object]:
+    inputs = import_inputs(dashboard, environ)
+    replacements = {"${" + item["name"] + "}": item["value"] for item in inputs}
+
+    def resolve(value: object) -> object:
+        if isinstance(value, str):
+            for placeholder, replacement in replacements.items():
+                value = value.replace(placeholder, replacement)
+            return value
+        if isinstance(value, list):
+            return [resolve(item) for item in value]
+        if isinstance(value, dict):
+            return {key: resolve(item) for key, item in value.items()}
+        return value
+
     body: dict[str, object] = {
-        "dashboard": {key: value for key, value in dashboard.items() if key != "__inputs"},
+        "dashboard": resolve({key: value for key, value in dashboard.items() if key != "__inputs"}),
         "overwrite": True,
         "inputs": import_inputs(dashboard, environ),
     }
