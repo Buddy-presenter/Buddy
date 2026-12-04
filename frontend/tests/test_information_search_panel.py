@@ -105,3 +105,90 @@ def test_panel_window_is_translucent_outside_its_rounded_shape(qtbot):
     panel = InformationSearchPanel(reduce_motion=True)
     qtbot.addWidget(panel)
     assert panel.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+
+def test_panel_follows_windowed_player_and_closes_when_hidden(qtbot):
+    from PySide6.QtCore import QPoint, QRect
+    from PySide6.QtWidgets import QWidget
+
+    player = QWidget()
+    qtbot.addWidget(player)
+    player.setGeometry(80, 90, 700, 440)
+    player.show()
+    panel = InformationSearchPanel(reduce_motion=True)
+    qtbot.addWidget(panel)
+    panel.present(player, "example")
+    player.setGeometry(140, 120, 500, 350)
+    expected = QRect(player.mapToGlobal(QPoint()), player.size())
+    qtbot.waitUntil(lambda: panel._area == expected)
+    assert expected.contains(panel.geometry())
+    player.hide()
+    qtbot.waitUntil(lambda: not panel.isVisible())
+    assert not panel._follow_timer.isActive()
+
+
+def test_panel_tracks_native_player_rect_and_dismisses_on_disconnect(qtbot):
+    from PySide6.QtCore import QRect
+
+    bounds = [QRect(-900, 70, 640, 400)]
+    panel = InformationSearchPanel(reduce_motion=True)
+    qtbot.addWidget(panel)
+    panel.present(lambda: bounds[0], "example")
+    bounds[0] = QRect(-800, 110, 460, 300)
+    qtbot.waitUntil(lambda: panel._area == bounds[0])
+    assert bounds[0].contains(panel.geometry())
+    bounds[0] = None
+    qtbot.waitUntil(lambda: not panel.isVisible())
+
+
+def test_small_player_bounds_contain_panel_during_open_and_close(qtbot):
+    from PySide6.QtCore import QRect
+
+    bounds = QRect(70, 80, 280, 220)
+    panel = InformationSearchPanel()
+    qtbot.addWidget(panel)
+    panel.present(bounds, "example")
+    assert bounds.contains(panel.geometry())
+    qtbot.waitUntil(lambda: panel._animation.state() == panel._animation.State.Stopped)
+    assert bounds.contains(panel.geometry())
+    panel.close_panel()
+    assert bounds.contains(panel.geometry())
+    qtbot.waitUntil(lambda: not panel.isVisible())
+
+
+def test_image_results_reflow_when_the_player_becomes_narrow(qtbot):
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+    from PySide6.QtGui import QColor, QImage
+    from PySide6.QtWidgets import QToolButton, QWidget
+
+    from buddy_desktop.information_search_service import InformationAnswer, InformationImage
+
+    image = QImage(40, 30, QImage.Format.Format_RGB32)
+    image.fill(QColor("orange"))
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert image.save(buffer, "PNG")
+    player = QWidget()
+    qtbot.addWidget(player)
+    player.resize(1100, 700)
+    player.show()
+    panel = InformationSearchPanel(reduce_motion=True)
+    qtbot.addWidget(panel)
+    panel.present(player, "images", images=True)
+    result = InformationAnswer(
+        None,
+        (),
+        tuple(
+            InformationImage(
+                str(n), "https://example.com/image", "https://example.com", "test", bytes(data)
+            )
+            for n in range(6)
+        ),
+    )
+    panel.show_answer(result)
+    player.resize(240, 300)
+    qtbot.waitUntil(lambda: panel._answer_width == panel.width() and panel.width() < 240)
+    grid = panel.content_layout.itemAt(0).widget()
+    assert len(grid.findChildren(QToolButton)) == 6
+    assert all(tile.width() <= panel._content_width() for tile in grid.findChildren(QToolButton))

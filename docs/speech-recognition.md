@@ -6,6 +6,22 @@ its audio-relative time range, and measured recognition delay. Recognition does 
 execute slide commands; rolling transcript context and presentation decisions remain
 in #18–#21. Recognized speech is also published to the session event channel.
 
+## In-presentation web results
+
+Buddy's answer panel is bounded by the PDF slide surface or the native PowerPoint
+slideshow client area, including when the slideshow is windowed. It follows player
+movement/resizing and dismisses when that player is hidden, minimized, closed, or
+disconnected. Results retain an independent native window lifetime so closing and
+reopening a fullscreen presentation cannot delete the reusable panel. This positioning
+does not embed web content into the deck or change slide files; screen sharing a single
+window may exclude separately owned overlay windows.
+
+To test: present an analyzed saved PDF or PPTX, start the microphone, and ask
+“Search for the definition of opportunity cost” without saying “Chrome”. Check the
+panel stays inside the player, move/resize the player, scroll results, then say
+“close the panel”. Repeat in fullscreen and after exiting/re-entering presentation.
+Explicit Chrome requests still open the external browser.
+
 ## Voice-controlled Chrome search
 
 While microphone transcription is active in a verified saved presentation session, Buddy
