@@ -1885,7 +1885,9 @@ class ReviewWidget(Page):
                     _action_status(action, self.source_format),
                 )
             ):
-                item = QTableWidgetItem(text)
+                # The name cell has its own label and edit button. An item with
+                # text would also be painted beneath that transparent widget.
+                item = QTableWidgetItem("" if column == 0 else text)
                 item.setToolTip(text)
                 if column == 0:
                     item.setData(Qt.ItemDataRole.UserRole, index)
@@ -1895,6 +1897,9 @@ class ReviewWidget(Page):
             name_layout.setContentsMargins(8, 0, 4, 0)
             name_layout.setSpacing(6)
             name_label = QLabel(name)
+            name_label.setTextFormat(Qt.TextFormat.PlainText)
+            name_label.setWordWrap(True)
+            name_label.setMinimumWidth(0)
             name_label.setToolTip(name)
             name_layout.addWidget(name_label, 1)
             edit_name = QToolButton()
@@ -1906,27 +1911,28 @@ class ReviewWidget(Page):
             edit_name.clicked.connect(lambda _checked=False, row=index: self.edit_action_name(row))
             name_layout.addWidget(edit_name)
             self.action_table.setCellWidget(index, 0, name_cell)
-            controls = QWidget()
+            controls = QWidget(self.action_table.viewport())
             controls_layout = QHBoxLayout(controls)
             controls_layout.setContentsMargins(4, 2, 4, 2)
             controls_layout.setSpacing(6)
             if action.manual_approved:
-                approval_button = QPushButton("Remove approval")
+                approval_button = QPushButton("Remove approval", controls)
                 approval_button.setToolTip(
                     "Remove your manual approval. The automatic validation result is unchanged."
                 )
             elif action.usable:
-                approval_button = QPushButton("Ready")
+                approval_button = QPushButton("Ready", controls)
                 approval_button.setEnabled(False)
                 approval_button.setToolTip("This action passed automatic validation.")
             else:
-                approval_button = QPushButton("Validate")
+                approval_button = QPushButton("Validate", controls)
                 approval_button.setToolTip(
                     "Manually approve this action for use in Present, even if automatic checks "
                     "rejected or could not verify it."
                 )
             approval_button.setObjectName("manualActionApprovalButton")
-            approval_button.setMinimumWidth(118)
+            approval_button.ensurePolished()
+            approval_button.setMinimumWidth(max(118, approval_button.sizeHint().width()))
             approval_button.setAccessibleName(
                 f"{'Remove manual approval for' if action.manual_approved else 'Validate'} "
                 f"action {index + 1}"
@@ -1935,16 +1941,17 @@ class ReviewWidget(Page):
                 lambda _checked=False, row=index: self.toggle_manual_approval(row)
             )
             controls_layout.addWidget(approval_button)
-            detail_button = QPushButton("Details")
+            detail_button = QPushButton("Details", controls)
             detail_button.setObjectName("actionDetailsButton")
-            detail_button.setMinimumWidth(100)
+            detail_button.ensurePolished()
+            detail_button.setMinimumWidth(max(100, detail_button.sizeHint().width()))
             self.action_table.setColumnWidth(
                 3,
                 # Both buttons, the cell's margins and spacing, and the item's side padding;
                 # the widest row sets the column, so a later, narrower row never clips it.
                 max(
                     260,
-                    approval_button.sizeHint().width() + detail_button.sizeHint().width() + 48,
+                    approval_button.minimumWidth() + detail_button.minimumWidth() + 48,
                     self.action_table.columnWidth(3) if index else 0,
                 ),
             )
