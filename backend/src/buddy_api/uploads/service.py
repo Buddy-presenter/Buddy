@@ -20,6 +20,7 @@ from buddy_api.persistence.database import Database
 from buddy_api.persistence.models import (
     ActionApproval,
     ActionCheck,
+    ActionNameOverride,
     ActionValidation,
     AnalysisCorrection,
     AnalysisSlide,
@@ -435,6 +436,7 @@ class UploadService:
             for model, condition in (
                 (PresentationSession, PresentationSession.deck_id == identifier),
                 (ActionApproval, ActionApproval.deck_id == identifier),
+                (ActionNameOverride, ActionNameOverride.deck_id == identifier),
                 (ActionValidation, ActionValidation.deck_id == identifier),
                 (SlideAction, SlideAction.deck_id == identifier),
                 (AnalysisSlide, AnalysisSlide.deck_id == identifier),

@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
+from buddy_api.analysis.action_names import ActionNameRequest, set_action_name
 from buddy_api.analysis.contracts import EvidenceReference, Region, ValidationInput, digest
 from buddy_api.analysis.corrections import (
     ActionCorrectionRequest,
@@ -63,6 +64,23 @@ def test_owner_correction_creates_immutable_revision_and_preserves_session(
                 )
                 before = await repos.analyses.read(saved.id, owner_id=owner.id)
                 preserved_action = before.slides[1].actions[0].action
+                for action, name in (
+                    (before.slides[0].actions[0].action, "Corrected action name"),
+                    (preserved_action, "Unchanged action name"),
+                ):
+                    await set_action_name(
+                        repos.analyses.session,
+                        owner_id=owner.id,
+                        analysis_id=saved.id,
+                        instance_id=action.instance_id,
+                        request_id=uuid4(),
+                        inputs=ActionNameRequest(
+                            expected_analysis_sha256=before.analysis_sha256,
+                            expected_action_sha256=digest(action),
+                            name=name,
+                        ),
+                    )
+                before = await repos.analyses.read(saved.id, owner_id=owner.id)
                 evidence_id = uuid4()
                 artifact = {
                     "id": str(evidence_id),
@@ -159,8 +177,10 @@ def test_owner_correction_creates_immutable_revision_and_preserves_session(
                 updated = await repos.analyses.read(first.result_analysis_id, owner_id=owner.id)
                 updated_action = updated.slides[0].actions[0]
                 assert updated_action.action.params.region == changed_region
+                assert updated_action.voice_name == "Corrected action name"
                 assert updated_action.state == "candidate"
                 copied_action = updated.slides[1].actions[0]
+                assert copied_action.voice_name == "Unchanged action name"
                 assert copied_action.state == "needs-review"
                 assert copied_action.validation is not None
                 assert copied_action.validation.validation_id != source_check.id
@@ -227,6 +247,7 @@ def test_owner_correction_creates_immutable_revision_and_preserves_session(
                     for slide in final.slides
                     for action in slide.actions
                 )
+                assert final.slides[1].actions[0].voice_name == "Unchanged action name"
                 correction_rows = list(
                     await repos.analyses.session.scalars(
                         select(AnalysisCorrection).where(

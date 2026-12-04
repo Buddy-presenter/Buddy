@@ -170,6 +170,8 @@ QWidget#actionDetails { background: #000000; border: 1px solid rgba(245, 132, 61
 QWidget#reviewWorkspace QLabel#sectionTitle { color: #FFFFFF; font-size: 17px; }
 QWidget#reviewWorkspace QLabel#groupTitle { color: #F5843D; font-size: 14px; }
 QWidget#reviewWorkspace QTableWidget { border-radius: 14px; }
+QToolButton#editActionNameButton { background: transparent; border: 0; color: #A3A3A3; padding: 4px; }
+QToolButton#editActionNameButton:hover { color: #F5843D; }
 /* The header stays transparent so the table's rounded corners show through. */
 QTableWidget QHeaderView { background: transparent; border: 0; }
 QHeaderView::section {

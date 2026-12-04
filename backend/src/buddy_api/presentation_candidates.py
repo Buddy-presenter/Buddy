@@ -32,6 +32,7 @@ from buddy_api.embeddings import EmbeddingFailure
 from buddy_api.persistence.errors import PersistenceError
 from buddy_api.persistence.models import (
     ActionApproval,
+    ActionNameOverride,
     ActionValidation,
     AnalysisVersion,
     Deck,
@@ -236,7 +237,7 @@ class CandidateAnalyses:
         Both histories are counted in one round trip (#270): live decisions read this on every
         check, and each separate query costs a network trip to the database.
         """
-        validations, approvals = (
+        validations, approvals, names = (
             await db.execute(
                 select(
                     select(func.count())
@@ -253,10 +254,17 @@ class CandidateAnalyses:
                         ActionApproval.owner_id == owner,
                     )
                     .scalar_subquery(),
+                    select(func.count())
+                    .select_from(ActionNameOverride)
+                    .where(
+                        ActionNameOverride.analysis_id == record.id,
+                        ActionNameOverride.owner_id == owner,
+                    )
+                    .scalar_subquery(),
                 )
             )
         ).one()
-        return int(validations or 0) + int(approvals or 0)
+        return int(validations or 0) + int(approvals or 0) + int(names or 0)
 
     async def read(
         self,
@@ -758,7 +766,8 @@ def action_words(
     action: Any, analysis: AnalysisResult | PowerPointAnalysisResult | None = None
 ) -> frozenset[str]:
     target = shown_text(analysis, action) if analysis is not None else None
-    return tokens(action.action.purpose) | (tokens(target) if target else frozenset())
+    voice_name = getattr(action, "voice_name", None) or action.action.purpose
+    return tokens(voice_name) | (tokens(target) if target else frozenset())
 
 
 def candidate_router() -> APIRouter:

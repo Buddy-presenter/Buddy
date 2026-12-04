@@ -64,7 +64,7 @@ def documents(analysis: AnalysisResult | PowerPointAnalysisResult) -> tuple[Docu
                         f"Slide {position}. "
                         + f"Slide context: {(slide.summary.text or '')[:400]}\n"
                         + f"Action type: {action.action.type}\n"
-                        + action.action.purpose
+                        + (getattr(action, "voice_name", None) or action.action.purpose)
                         + (f" Target: {target}" if target else ""),
                     )
                 )

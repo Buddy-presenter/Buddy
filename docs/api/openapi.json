@@ -283,6 +283,79 @@
         "title": "ActionGrounding",
         "type": "object"
       },
+      "ActionNameOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "action_instance_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Action Instance Id",
+            "type": "string"
+          },
+          "analysis_id": {
+            "format": "uuid",
+            "title": "Analysis Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "analysis_id",
+          "action_instance_id",
+          "name"
+        ],
+        "title": "ActionNameOutcome",
+        "type": "object"
+      },
+      "ActionNameRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_action_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Action Sha256",
+            "type": "string"
+          },
+          "expected_analysis_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Analysis Sha256",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_analysis_sha256",
+          "expected_action_sha256",
+          "name"
+        ],
+        "title": "ActionNameRequest",
+        "type": "object"
+      },
+      "ActionNameResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ActionNameOutcome"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "title": "ActionNameResponse",
+        "type": "object"
+      },
       "ActionResult": {
         "additionalProperties": false,
         "properties": {
@@ -315,6 +388,17 @@
                 "type": "null"
               }
             ]
+          },
+          "voice_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Name"
           }
         },
         "required": [
@@ -2549,6 +2633,17 @@
                 "type": "null"
               }
             ]
+          },
+          "voice_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Name"
           }
         },
         "required": [
@@ -11754,6 +11849,135 @@
           }
         },
         "summary": "Manual Approval",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/v2/analyses/{identifier}/actions/{instance_id}/name": {
+      "post": {
+        "description": "Save an owner-authored voice name for a generated action.",
+        "operationId": "action_name_api_v2_analyses__identifier__actions__instance_id__name_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance_id",
+            "required": true,
+            "schema": {
+              "title": "Instance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionNameResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request validation failed."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Action Name",
         "tags": [
           "analysis"
         ]

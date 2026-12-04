@@ -103,6 +103,18 @@ def test_review_parser_reads_versioned_summary_and_actions():
     assert review_widget._action_status(action, "pdf") == "candidate"
 
 
+def test_review_parser_exposes_owner_action_name_separately_from_generated_purpose():
+    deck_id, payload = analysis_payload()
+    payload["data"]["slides"][0]["actions"][0]["voice_name"] = "Quarterly chart"
+    action = parse_analysis(payload, deck_id).slides[0].actions[0]
+    assert action.voice_name == "Quarterly chart"
+    assert action.purpose == "Focus on the chart"
+
+    payload["data"]["slides"][0]["actions"][0]["voice_name"] = " "
+    with pytest.raises(ValueError):
+        parse_analysis(payload, deck_id)
+
+
 def test_review_parser_keeps_manual_approval_separate_from_validation():
     deck_id, payload = analysis_payload()
     action = payload["data"]["slides"][0]["actions"][0]

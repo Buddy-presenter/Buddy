@@ -619,9 +619,10 @@ def options(
             # Show the selector the slide text the action targets, so speech that
             # names that content ("$48 million") visibly matches this option.
             shown = shown_text(source.analysis, action)
+            action_name = getattr(action, "voice_name", None) or action.action.purpose
             content = (
                 f"Slide context: {(slide.summary.text or '')[:800]}\n"
-                f"Action purpose: {action.action.purpose[:512]}"
+                f"Action purpose: {action_name[:128]}"
             )
             if shown:
                 content += f"\nShows: {shown[:256]}"
@@ -791,7 +792,7 @@ def decision_passage(
             "summary": (current_slide.summary.text or "")[:600],
             "focused_purpose": next(
                 (
-                    a.action.purpose
+                    getattr(a, "voice_name", None) or a.action.purpose
                     for a in current_slide.actions
                     if candidate_action_eligible(a)
                     and a.action.type == source.focus
@@ -809,7 +810,11 @@ def decision_passage(
     if operator:
         slides = list(candidate_slides(source.analysis))
         numbers = {s.slide_id: i + 1 for i, s in enumerate(slides)}
-        purposes = {a.action.instance_id: a.action.purpose for s in slides for a in s.actions}
+        purposes = {
+            a.action.instance_id: getattr(a, "voice_name", None) or a.action.purpose
+            for s in slides
+            for a in s.actions
+        }
         start = getattr(values, "sentence_start_slide_id", None)
         passage["operator"] = {
             "start_slide_number": numbers.get(start or source.current, numbers[source.current]),

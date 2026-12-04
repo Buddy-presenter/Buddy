@@ -200,6 +200,43 @@ def test_speech_about_a_verified_target_selects_and_admits_that_saved_action(ver
     # server check intentionally tolerates a lagging saved position (#21).
 
 
+def test_owner_action_name_is_persisted_and_used_for_voice_selection(verified_deck):
+    client, session, analysis, _, action, _, provider = verified_deck
+    custom_name = "violet lantern"
+    response = client.post(
+        f"/api/v2/analyses/{analysis.id}/actions/{action.instance_id}/name",
+        headers={**HEADERS, "Idempotency-Key": str(uuid4())},
+        json={
+            "expected_analysis_sha256": analysis.analysis_sha256,
+            "expected_action_sha256": digest(action),
+            "name": custom_name,
+        },
+    )
+    assert response.status_code == 200, response.text
+    saved = client.get(f"/api/v2/analyses/pdf/by-deck/{session['deck_id']}", headers=HEADERS)
+    saved_action = next(
+        item
+        for slide in saved.json()["data"]["slides"]
+        for item in slide["actions"]
+        if item["action"]["instance_id"] == action.instance_id
+    )
+    assert saved_action["voice_name"] == custom_name
+    assert saved_action["action"]["purpose"] == action.purpose
+    provider.tool = action.type
+    reply = client.post(
+        f"/api/v1/sessions/{session['id']}/agent",
+        headers=HEADERS,
+        json=speech(f"show me {custom_name}", session["state_version"]),
+    )
+    assert reply.status_code == 200, reply.text
+    assert reply.json()["target"]["action_id"] == action.instance_id
+    assert any(
+        custom_name in option["content"]
+        for option in provider.passages[-1]["options"]
+        if option["tool"] == action.type
+    )
+
+
 @pytest.mark.parametrize(
     "utterance",
     [

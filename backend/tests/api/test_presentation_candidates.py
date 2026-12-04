@@ -9,7 +9,17 @@ from backend.tests.api.test_authorization import private_api as private_api
 from backend.tests.api.test_authorization import ready_session_api as ready_session_api
 from backend.tests.support.database import database_settings as database_settings
 
-from buddy_api.presentation_candidates import CandidateRequest, resolve
+from buddy_api.presentation_candidates import CandidateRequest, action_words, resolve
+
+
+def test_custom_voice_name_replaces_generated_purpose_for_word_matching():
+    action = SimpleNamespace(
+        action=SimpleNamespace(purpose="generated chart description"),
+        voice_name="violet lantern",
+    )
+    words = action_words(action)
+    assert {"violet", "lantern"} <= words
+    assert "generated" not in words
 
 
 @pytest.mark.postgres

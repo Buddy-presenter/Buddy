@@ -235,6 +235,19 @@ class AgentLoop(QObject):
         if self.enabled:
             self.status.emit("Listening for a clear phrase…")
 
+    def invalidate_preparation(self, session_id: str) -> None:
+        """Rebuild cached candidate retrieval after saved action data changes."""
+        if self._prepared_for == session_id:
+            self._prepared_for = None
+        if self._prepare_failed_for == session_id:
+            self._prepare_failed_for = None
+        session = self._latest_session
+        if not self.enabled or session is None or session.id != session_id or self._current is None:
+            return
+        self.cancel_pending_decision()
+        self._pending_update = True
+        self._drain_pending()
+
     def update(
         self,
         access: AccessProvider | str | None,
@@ -370,7 +383,9 @@ class AgentLoop(QObject):
             self.status.emit("Sign in to request live suggestions…")
             return
         if session.status == "active" and self._prepared_for != session.id:
-            if not self.runner.busy and self._prepare_failed_for != session.id:
+            if self.runner.busy:
+                self._pending_update = True
+            elif self._prepare_failed_for != session.id:
                 self._preparing_for = session.id
                 self._request_generation = self._generation
                 self.status.emit("Preparing presentation suggestions…")

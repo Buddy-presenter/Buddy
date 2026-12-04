@@ -33,11 +33,13 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QPlainTextEdit,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -119,6 +121,11 @@ class CorrectedAnalysis:
 class ManualApprovalResult:
     analysis: ReviewAnalysis
     approved: bool
+
+
+@dataclass(frozen=True)
+class ActionNameResult:
+    analysis: ReviewAnalysis
 
 
 @dataclass(frozen=True)
@@ -1063,6 +1070,38 @@ class ReviewWidget(Page):
         action = self.action_rows[row]
         self._set_manual_approval(action, approve=not action.manual_approved)
 
+    def edit_action_name(self, row: int) -> None:
+        if self.runner.busy or self.analysis is None or not 0 <= row < len(self.action_rows):
+            return
+        action = self.action_rows[row]
+        current = action.voice_name or action.purpose
+        name, accepted = QInputDialog.getText(
+            self, "Edit action name", "Name Buddy should recognize:", text=current
+        )
+        name = " ".join(name.split())
+        if not accepted or not name or name == current:
+            return
+        if len(name) > 128:
+            self.notice.setText("Action names must be 128 characters or fewer.")
+            return
+        access = self.token()
+        if not access:
+            return
+        analysis = self.analysis
+        service = ReviewService(self.config, access)
+        self.request_generation = self.generation
+        self.pending_operation = "action_name"
+        self.notice.setText("Saving the name Buddy will recognize…")
+        self.activity_changed.emit(True)
+
+        def work() -> ActionNameResult | LibraryAccessExpired:
+            try:
+                return ActionNameResult(service.set_action_name(analysis, action, name=name))
+            except LibraryAccessExpired as exc:
+                return exc
+
+        self.runner.submit(work)
+
     def save_action_region(self) -> None:
         if not 0 <= self.action_table.currentRow() < len(self.action_rows):
             return
@@ -1446,6 +1485,11 @@ class ReviewWidget(Page):
                 if result.approved
                 else "Manual approval removed; automatic validation status is unchanged."
             )
+        elif isinstance(result, ActionNameResult):
+            self.analysis = result.analysis
+            self._display_page()
+            self.saved_actions_changed.emit(str(result.analysis.id))
+            self.notice.setText("Action name saved. Buddy will recognize this name in Present.")
         elif isinstance(result, LoadedReview):
             self.analysis = result.analysis
             self.pdf_content = result.pdf_content
@@ -1602,6 +1646,9 @@ class ReviewWidget(Page):
             return
         if operation == "manual_approval":
             self.notice.setText("Could not change action approval: " + message)
+            return
+        if operation == "action_name":
+            self.notice.setText("Could not save the action name: " + message)
             return
         if operation == "page":
             self.notice.setText("Page could not be rendered: " + message)
@@ -1830,9 +1877,10 @@ class ReviewWidget(Page):
         self.action_rows = slide.actions if slide else ()
         for index, action in enumerate(self.action_rows):
             self.action_table.insertRow(index)
+            name = action.voice_name or action.purpose
             for column, text in enumerate(
                 (
-                    action.purpose,
+                    name,
                     action.action_type.replace("draw_", "").replace("_", " ").title(),
                     _action_status(action, self.source_format),
                 )
@@ -1842,6 +1890,22 @@ class ReviewWidget(Page):
                 if column == 0:
                     item.setData(Qt.ItemDataRole.UserRole, index)
                 self.action_table.setItem(index, column, item)
+            name_cell = QWidget()
+            name_layout = QHBoxLayout(name_cell)
+            name_layout.setContentsMargins(8, 0, 4, 0)
+            name_layout.setSpacing(6)
+            name_label = QLabel(name)
+            name_label.setToolTip(name)
+            name_layout.addWidget(name_label, 1)
+            edit_name = QToolButton()
+            edit_name.setText("✎")
+            edit_name.setObjectName("editActionNameButton")
+            edit_name.setFixedSize(28, 28)
+            edit_name.setToolTip("Edit the name Buddy recognizes for this action")
+            edit_name.setAccessibleName(f"Edit name for action {index + 1}")
+            edit_name.clicked.connect(lambda _checked=False, row=index: self.edit_action_name(row))
+            name_layout.addWidget(edit_name)
+            self.action_table.setCellWidget(index, 0, name_cell)
             controls = QWidget()
             controls_layout = QHBoxLayout(controls)
             controls_layout.setContentsMargins(4, 2, 4, 2)
@@ -1995,7 +2059,8 @@ class ReviewWidget(Page):
         units = "PowerPoint slide points" if self.source_format == "pptx" else "PDF source pixels"
         status = _action_status(action, self.source_format)
         lines = [
-            f"Purpose: {action.purpose}",
+            f"Name Buddy recognizes: {action.voice_name or action.purpose}",
+            *([f"Generated purpose: {action.purpose}"] if action.voice_name else []),
             f"Type: {action.action_type}",
             f"Version: {action.version}",
             f"Target: slide {self.page_index + 1} ({slide_id})",

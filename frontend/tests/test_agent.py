@@ -314,6 +314,30 @@ class Service:
         return {"sequence": context.segments[-1].sequence}
 
 
+def test_saved_action_change_reprepares_an_already_prepared_session(qtbot):
+    session, context = inputs()
+    service = Service()
+    loop = AgentLoop(service)
+    loop.set_enabled(True)
+    try:
+        loop.update("token", session, context)
+        qtbot.waitUntil(lambda: loop._prepared_for == session.id and not loop.runner.busy)
+        assert service.prepares == [session.id]
+
+        loop.invalidate_preparation(session.id)
+
+        qtbot.waitUntil(
+            lambda: (
+                service.prepares == [session.id, session.id]
+                and loop._prepared_for == session.id
+                and not loop.runner.busy
+            )
+        )
+    finally:
+        service.release.set()
+        loop.wait_for_shutdown()
+
+
 def test_bound_local_navigation_callback_does_not_retain_widget_owner():
     import gc
     import weakref
