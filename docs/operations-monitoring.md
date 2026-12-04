@@ -1,5 +1,8 @@
 # Operational monitoring for uploads and PDF analysis (#39)
 
+For what Buddy costs and how long each step takes, measured end to end, see
+[cost and latency](cost-and-latency.md).
+
 ## What is measured
 
 The API and worker emit CloudWatch Embedded Metric Format (EMF) events into their existing
