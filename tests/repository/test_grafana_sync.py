@@ -31,11 +31,14 @@ def test_without_grafana_it_publishes_nothing_and_succeeds(capsys, monkeypatch):
 
 
 def test_published_dashboard_resolves_all_inputs_but_preserves_runtime_variables():
-    body = sync.payload(HOME, {
-        "GRAFANA_DS_CLOUDWATCH": "cw-uid",
-        "GRAFANA_DS_SENTRY": "sentry-uid",
-        "GRAFANA_DS_LANGFUSE": "langfuse-uid",
-    })
+    body = sync.payload(
+        HOME,
+        {
+            "GRAFANA_DS_CLOUDWATCH": "cw-uid",
+            "GRAFANA_DS_SENTRY": "sentry-uid",
+            "GRAFANA_DS_LANGFUSE": "langfuse-uid",
+        },
+    )
     rendered = json.dumps(body["dashboard"])
     assert "${DS_" not in rendered
     assert "${SENTRY_URL}" not in rendered
