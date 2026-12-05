@@ -256,6 +256,100 @@ def navigation_intent(text: str) -> tuple[str, int] | None:
     return None
 
 
+_TITLE_NAVIGATION_CUES = (
+    "let us have a look at",
+    "have a look at",
+    "let us take a look at",
+    "take a look at",
+    "let us look at",
+    "look at",
+    "let us discuss",
+    "discuss",
+    "let us move on to",
+    "now move on to",
+    "move on to",
+    "let us go to",
+    "let us head to",
+    "head to",
+    "let us turn to",
+    "let us jump to",
+    "let us switch to",
+    "let us shift to",
+    "let us move over to",
+    "let us move to",
+    "move to",
+    "go to",
+    "can we go to",
+    "could we go to",
+    "can we move to",
+    "could we move to",
+    "can you take me to",
+    "could you take me to",
+    "can you show me",
+    "could you show me",
+    "navigate to",
+    "jump to",
+    "switch to",
+    "turn to",
+    "show me",
+    "take me to",
+)
+
+
+def title_navigation_intent(text: str, titles: list[str | None]) -> int | None:
+    """Resolve a clear title-directed request to one exact, locally known slide title.
+
+    Titles are compared as whole normalized token sequences. If multiple slides share
+    the matched title, or the speech matches more than one equally long title, abstain.
+    """
+    normalized = unicodedata.normalize("NFKC", text).casefold().strip()
+    if any(char in normalized for char in '"“”‘’«»'):
+        return None
+    tokens = _tokens(normalized)
+    if not tokens or _HEDGES.intersection(tokens):
+        return None
+    if any(tokens[index : index + 2] == ["i", "mean"] for index in range(len(tokens) - 1)):
+        return None
+    phrase = " ".join(tokens)
+    lead_in = re.match(
+        r"(?:(?:ok|okay|alright|right|so|and|now|then|um|uh|yeah|well) )*"
+        r"(?:please )?(?:let us |can you |could you |can we |could we |now )?",
+        phrase,
+    )
+    if lead_in and lead_in.end():
+        phrase = phrase[lead_in.end() :]
+        tokens = phrase.split()
+    cue_end = next(
+        (
+            len(_tokens(cue))
+            for cue in _TITLE_NAVIGATION_CUES
+            if phrase.startswith(cue + " ") or phrase == cue
+        ),
+        0,
+    )
+    if not cue_end:
+        return None
+    requested = tokens[cue_end:]
+    while requested and requested[0] in {"the", "a", "an"}:
+        requested = requested[1:]
+    matches: list[tuple[int, int]] = []
+    for index, title in enumerate(titles):
+        if not title:
+            continue
+        title_tokens = _tokens(title)
+        if (
+            title_tokens
+            and len(requested) >= len(title_tokens)
+            and requested[: len(title_tokens)] == title_tokens
+        ):
+            matches.append((len(title_tokens), index))
+    if not matches:
+        return None
+    longest = max(length for length, _ in matches)
+    winners = [index for length, index in matches if length == longest]
+    return winners[0] if len(winners) == 1 else None
+
+
 def _continues(rest: list[str]) -> bool:
     """What follows a command is talk that carries on, or another command right after it."""
     return _safe_continuation(rest) or (

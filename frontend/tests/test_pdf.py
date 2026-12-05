@@ -1,5 +1,6 @@
 """Actual isolated PDF rendering and the existing six-command presentation path."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,22 @@ def test_pdf_renderer_order_rotation_crop_fractional_dimensions_and_pixels():
     assert (rotated.width(), rotated.height()) == (1000, 600)
     assert metadata["sizes"] == [[1440, 810], [1000, 600], [1441, 811]]
     assert open_pdf(FIXTURE)[0].slides[0].slide_id == manifest.slides[0].slide_id
+
+
+def test_pdf_worker_extracts_top_slide_titles_without_changing_render_metadata(
+    tmp_path, monkeypatch
+):
+    import sys
+
+    from buddy_desktop.pdf_worker import main
+
+    (tmp_path / "source.pdf").write_bytes(FIXTURE.read_bytes())
+    (tmp_path / "request.json").write_text(json.dumps({"index": 0}))
+    monkeypatch.setattr(sys, "argv", ["pdf_worker", str(tmp_path)])
+    assert main() == 0
+    metadata = json.loads((tmp_path / "result.json").read_text())
+    assert metadata["titles"] == ["Buddy PDF presentation", "Rotated and cropped page", None]
+    assert metadata["sizes"] == [[1440, 810], [1000, 600], [1441, 811]]
 
 
 def test_pdf_navigation_zoom_highlight_reset_and_private_clear(desktop_window, qtbot):

@@ -103,6 +103,7 @@ class Manifest:
     root: Path
     pdf_content: bytes | None = None
     account_bound: bool = False
+    slide_titles: tuple[str | None, ...] = ()
 
     def index(self, slide_id: str) -> int:
         for index, slide in enumerate(self.slides):
