@@ -940,6 +940,11 @@ class SettingsPage(Page):
         mini.addWidget(self.mini_corner)
         self.mini_auto_start = QCheckBox("Open Buddy Mini when presenting a saved deck")
         mini.addWidget(self.mini_auto_start)
+        from buddy_desktop.jev_access import JevAccessWidget
+
+        decisions = group("Presentation decisions", self.body)
+        self.jev_access = JevAccessWidget(api_url)
+        decisions.addWidget(self.jev_access)
         self.body.addSpacing(14)
         connection = group("Connection", self.body)
         label = QLabel("&Backend URL")

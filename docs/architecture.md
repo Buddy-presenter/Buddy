@@ -37,6 +37,7 @@ flowchart LR
 | `backend/tests/` | API, database, and backend tests. |
 | `backend/scripts/` | Backend health smoke and deployment helpers. |
 | `shared/src/buddy_identity/` | The narrowly scoped identity configuration and transport used by both components. |
+| `shared/src/buddy_decisions/` | The Jev wire prompt and question contract shared by server and desktop; no credentials or application I/O. |
 | `tests/integration/` | Tests that intentionally exercise multiple components together. |
 | `tests/repository/` | Repository tooling, CI, and security-scanner tests. |
 | `scripts/` | Repository-wide quality/test runners and GitHub Project automation. |

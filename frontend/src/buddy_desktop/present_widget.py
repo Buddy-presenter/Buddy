@@ -1145,10 +1145,25 @@ class PresentWidget(Page):
         jpeg = slide_jpeg(image)
         if jpeg is None:
             return
+        direct = getattr(getattr(self, "agent_service", None), "direct", None)
+        if direct is not None and direct.personal:
+            direct.image = (slide_id, "jpg", jpeg)
+            return
         service = SlideImageService(self.config)
         self.slide_image_runner.submit(lambda: service.upload(access, session.id, slide_id, jpeg))
 
     def _update_agent(self) -> None:
+        if self.agent_service.direct is not None:
+            screen = self.screen()
+            self.agent_service.direct.runtime = {
+                "platform": sys.platform,
+                "renderer_version": "desktop-powerpoint-2"
+                if self._powerpoint_binding
+                else "pdfium-5.14.0-144dpi",
+                "display_profile": "wide-2x"
+                if screen and screen.devicePixelRatio() == 2
+                else "wide-1x",
+            }
         session = self._session if isinstance(self._session, PresentationSession) else None
         identifier = session.id if session is not None else None
         if identifier != self._agent_session_id:
@@ -3365,6 +3380,8 @@ class PresentWidget(Page):
             if sys.platform in {"win32", "darwin"}
             else None
         )
+        if self.agent_service.direct is not None:
+            self.agent_service.direct.runtime = runtime
         submitted = self._submit_session_task(
             "start",
             generation,
@@ -4801,6 +4818,8 @@ class PresentWidget(Page):
         self._refresh()
 
     def clear_session_binding(self) -> None:
+        if self.agent_service.direct is not None:
+            self.agent_service.direct.clear()
         self._generated_pdf_action = None
         self._generated_autoload = None
         self._generated_analysis = None
