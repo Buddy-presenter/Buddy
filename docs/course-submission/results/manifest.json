@@ -112,6 +112,104 @@
       "scope": "Deterministic desktop contracts with substituted external/Office boundaries"
     }
   ],
+  "current_main_reverification": {
+    "recorded_on": "2026-12-05",
+    "code_commit": "a7b813f5cc09e00154d6ed2c78ba7d8468826a74",
+    "scope": "frozen synthetic contract replay and focused deterministic regressions; not current live Jev/provider accuracy",
+    "environment": {
+      "python": "3.12.10",
+      "os": "Windows 11",
+      "dependency_environment": "Existing Buddy-main virtual environment; PYTHONPATH explicitly pointed at this current-main worktree backend/src and shared/src",
+      "paid_provider_calls": 0
+    },
+    "runs": [
+      {
+        "split": "development",
+        "corpus": "tests/fixtures/replay/development-v6.json",
+        "corpus_sha256": "c7dd8f99daaa18999e43b90cd65c4fb1f25a14e4133d8908222eae83a62927bf",
+        "gates": "tests/fixtures/replay/development-v6-gates.json",
+        "gates_file_sha256": "40314c1ab576dc9361e8c74d8bf21b4cb86f548b7328056fa09a2e3e2d162a98",
+        "gates_model_sha256": "00084b212934d359c6ca6263c386dc57fdbe01cafc0482c7c6a7929e51228036",
+        "report": "current-main-2026-12-05-development/report.json",
+        "report_sha256": "02fa07389a1bbd16ab9ec98efc5e6179447e503f0a192cd41fe9aa2aac309fb9",
+        "report_windows_crlf_sha256": "decacaf7a59e9f1674b17ef96722b502db7d7ad2fd9d240774103f5d7f22608b",
+        "command": "python -m buddy_api.replay tests/fixtures/replay/development-v6.json --gates tests/fixtures/replay/development-v6-gates.json --output docs/course-submission/results/current-main-2026-12-05-development",
+        "exit_code": 0,
+        "frames": 21,
+        "passed": true
+      },
+      {
+        "split": "holdout",
+        "corpus": "tests/fixtures/replay/holdout-v6.json",
+        "corpus_sha256": "70bf58bb11e50b7e38a21d17f9a591684ff27685bab128853ac8c97fe86106f7",
+        "gates": "tests/fixtures/replay/holdout-v6-gates.json",
+        "gates_file_sha256": "ec3e34144b669336fe1dfb0733a543fe05c4be246a772f7525e609ec1168179b",
+        "gates_model_sha256": "fa008b831c0a783ace503c4693aa570750e3f4c915f832a71f8def341a898099",
+        "report": "current-main-2026-12-05-holdout/report.json",
+        "report_sha256": "d717da970020fde71c0c23f4f2e3892053da517a8bba453e5619f5a4d5aaa26f",
+        "report_windows_crlf_sha256": "1d4dd4cd610110877e77447bcc5bd2ed6ce9d13beeffd5ef71371936d3f31a9f",
+        "command": "python -m buddy_api.replay tests/fixtures/replay/holdout-v6.json --gates tests/fixtures/replay/holdout-v6-gates.json --output docs/course-submission/results/current-main-2026-12-05-holdout",
+        "exit_code": 0,
+        "frames": 21,
+        "passed": true
+      }
+    ],
+    "tests": {
+      "command": "python -m pytest backend/tests/evaluation/test_replay.py backend/tests/api/test_security_privacy.py backend/tests/test_observability.py -q",
+      "exit_code": 0,
+      "passed": 34,
+      "skipped": 0,
+      "warnings": ["Starlette TestClient httpx deprecation warning"]
+    },
+    "offline_record_audit": {
+      "command": "python scripts/rescore_evaluations.py --check",
+      "exit_code": 0,
+      "studies_verified": [
+        "continuous-listening",
+        "future-plans",
+        "jev-only-at-scale",
+        "native-execution",
+        "reset-requests",
+        "slide-image",
+        "threshold-sweep"
+      ],
+      "interpretation": "All generated summaries matched committed records; no provider calls were made."
+    },
+    "repository_tests": {
+      "command": "python -m pytest tests/repository -q",
+      "exit_code": 0,
+      "passed": 77,
+      "skipped": 0
+    },
+    "desktop_tests": {
+      "command": "python -m pytest frontend/tests/test_saved_actions.py frontend/tests/test_powerpoint_review.py frontend/tests/test_powerpoint_present.py frontend/tests/test_transition_player.py frontend/tests/test_agent.py -q",
+      "exit_code": 0,
+      "passed": 219,
+      "skipped": 0,
+      "scope": "Deterministic desktop contracts; external service and native Office boundaries remain substituted"
+    },
+    "desktop_startup_smoke": {
+      "command": "python frontend/scripts/smoke_desktop.py",
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "exit_code": 0,
+      "scope": "Shell and resampler startup only; not interactive layout or native Office acceptance"
+    },
+    "quality": {
+      "command": "python scripts/quality.py all check",
+      "exit_code": 0,
+      "format": "531 files already formatted",
+      "lint": "All checks passed",
+      "strict_typing": "No issues found in 180 source files"
+    },
+    "submission_links": {
+      "method": "PowerShell check of relative Markdown destinations under docs/course-submission",
+      "markdown_files": 6,
+      "result": "All local destinations resolve"
+    },
+    "note": "Replay output includes synthetic usage and telemetry values; no external provider or deployment was called. This was not an independent teammate clean-checkout walkthrough."
+  },
   "historical_evidence": [
     {
       "path": "docs/jev-direct-current-prototype.md",

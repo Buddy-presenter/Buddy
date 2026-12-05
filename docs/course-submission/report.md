@@ -2,6 +2,10 @@
 
 Technical report for the application-oriented Agentic Systems course.
 Evidence baseline and submission status are in the [package index](README.md).
+The [application rubric](agent-review.md) maps the current evidence and gaps.
+The [submission audit](submission-audit.md) records the live team trial, its matched
+comparison and the correlated staging trace. The [archived crosswalk](rubric-crosswalk.md)
+accompanies the offline verification run described below.
 
 **5 December supplement:** this report retains its 28 November evidence baseline.
 Use the [current application-rubric review](agent-review.md) for later evidence and
@@ -101,25 +105,41 @@ adapter contract, not the current live Jev service.
 
 ## Evaluation and what it establishes
 
-Fresh baseline replay passes 21/21 frames in each of two authored synthetic partitions,
+The frozen baseline replay was rerun on current main (`a7b813f`, 5 December 2026) and passes
+21/21 frames in each of two authored synthetic partitions,
 including abstention and malformed/provider-failure cases. Both report exact target
 agreement 1.0, no-action precision/recall 1.0 and zero out-of-menu proposals. Expected
 answers and provider responses were authored together; the second partition is not an
 independent human holdout. These numbers demonstrate contract preservation, not natural
 language understanding. The reports retain `synthetic_contract`, `agent_proposals` and
-`release_gate: false`.
+`release_gate: false`; their latency and cost fields are fixture data. Focused replay,
+security/privacy and observability regressions passed 34 cases; 77 repository tests and
+219 deterministic desktop regressions also passed. The shell/resampler startup smoke,
+formatting, lint, and strict typing checks passed. Office/provider boundaries in automated
+desktop tests remain substituted. Exact outputs, commands, environment, and digests are in
+the [manifest](results/manifest.json).
 
-Existing provider work reports 87.5% correct over 1,020 synthetic-text sentences and
-approximately 244 ms mean Jev decision latency. Native generated-fixture results and
+Historical provider work reports 87.5% correct over 1,020 labelled cases: 720 generated
+cases across three synthetic decks and 300 cases using the Northwind fixture. The Northwind
+case authoring and independent holdout provenance are not documented. The reported Jev
+decision mean is approximately 244 ms. Native generated-fixture results and
 current saved-action evidence are summarized separately in the [evidence ledger](evidence.md).
-These experiments have different commits, sample scopes and substitutions; they cannot
-be pooled into one accuracy or speed claim. There is no new real-provider, microphone
-or Office run in this package. No current repeated speech-to-visible p50/p95, independently
-held-out human accuracy, or complete billed cost per successful task is established.
+Historical real-Jev continuous-listening records cover 276 authored run-on sentences in
+two runs and report command correctness, wrong actions/items, command-relative timing, and
+run-level usage. The shipped mode handles commands correctly in 93.3% and 92.7% of those
+runs, with 17 and 18 wrong actions among 111 eligible cases; it trades fewer wrong items
+and earlier decisions against the old mode's fewer false actions. It is still not human
+speech or end-to-end microphone-to-visible latency. These experiments have different
+commits, sample scopes and substitutions; they cannot be pooled into one accuracy or speed
+claim. No current repeated speech-to-visible p50/p95, independently held-out human
+accuracy, or complete billed cost per successful task is established.
 
 The [reproduction guide](reproduce.md) runs the existing harness and regression tests.
 It also explains how to run the app locally, repeat optional native/provider checks,
-and retain failures, hashes and provenance. The [demo/poster plan](demo-poster.md) includes
+and retain failures, hashes and provenance. On 5 December 2026, offline rescoring confirmed
+that all seven committed evaluation summaries match their per-case records; this verifies
+the arithmetic and generated tables, not the original provider runs or human validity. The
+[demo/poster plan](demo-poster.md) includes
 both working controls and a real blocked case rather than depending on a happy path.
 
 ## Security, privacy and supported limits
