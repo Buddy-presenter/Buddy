@@ -5,9 +5,10 @@ For the current reviewer walkthrough and individual defense, use the
 The November material below records the original demo plan.
 
 Use the [report](report.md) and [evidence ledger](evidence.md) as the claim source.
-Label the presentation **Provisional, baseline 61a326e, 28 November 2026** until its
-finalization checklist is resolved. This is a content/run plan, not a claim that a
-final poster or recorded demonstration has already been produced.
+Label the presentation **Provisional, code snapshot a7b813f, 5 December 2026** until its
+finalization checklist is resolved. Historical experiments keep their own source revisions
+and dates. This is a content/run plan, not a claim that a final poster or recorded
+demonstration has already been produced.
 
 ## Six-minute core demo
 
@@ -49,9 +50,9 @@ Use six readable panels, with a source/revision label beside each quantitative r
 | Problem and user | Presenter attention divided between talk and visuals. Intended benefit, with no measured workload-reduction claim. |
 | Agent loop | Fresh speech/current slide → bounded menu → Jev proposal or no action → deterministic checks → native executor → presenter override/undo. Explicit commands bypass intent inference. |
 | Architecture and trust | Diagram from the report; server-side credentials/ownership, private storage, separate validator/runtime, provider disclosures. |
-| Evidence | Fresh synthetic replay 21/21 per partition, labelled contract agreement. Historical provider result 87.5% / 1,020 synthetic-text sentences with source/scope. PDF and PPTX execution results shown separately. |
+| Evidence | Current-main contract replay 21/21 in each partition (clearly labelled as contract agreement); Jev-only 87.5% / 1,020 mixed cases (720 generated, 300 Northwind with undocumented authorship); separate two-run continuous listening results, including wrong-action counts; PDF and PPTX execution shown separately. Put each scope, revision and limitation beside its number. |
 | Failure and limits | PowerPoint foreground-blocked zoom; wrong/missed semantic actions; no independent human holdout or current repeated speech-to-visible p50/p95. Synthetic timing/cost fields are excluded from a live-performance chart. |
-| Reproduce and next evidence | Link/QR to reviewed commit, package index, install/run steps and finalization checklist. Team/course credits and a dated provenance note. |
+| Reproduce and next evidence | Link/QR to the reviewed code snapshot, package index, install/run steps and finalization checklist. Team/course credits and a dated provenance note. |
 
 Use a table instead of an accuracy comparison chart when sample populations/commits
 differ. Do not put a single “100% accurate” headline above synthetic results, draw zero

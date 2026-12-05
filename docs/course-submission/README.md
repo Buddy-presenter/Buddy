@@ -1,23 +1,25 @@
 # Buddy course submission package (#229)
 
-**5 December review entry point:** [55-point application rubric and evidence map](agent-review.md).
-Start there for all 13 criteria, the first-ten-minute commands, newer provider/native/cost
-records and explicit outstanding full-credit checks. [Review verification](review-verification.md)
-records what was freshly checked. The 28 November package below is a historical snapshot;
-its pending-evidence statements and Project statuses are not current status claims.
+Start with the [application rubric and evidence map](agent-review.md) and
+the [submission audit](submission-audit.md). They include the clean install,
+live team trial, matched results, and correlated logs.
 
-**Provisional evidence package, 28 November 2026.** Runtime baseline:
-`61a326e839fdfe701ad265b3f5a95c23e8aac550`. This package collects existing work;
-it does not implement security, monitoring, latency optimization or an evaluation harness.
+The [archived verification manifest](results/manifest.json) records the
+5 December offline replay and regression run against revision
+`a7b813f5cc09e00154d6ed2c78ba7d8468826a74`. The frozen replay exercises the
+legacy Cohere adapter contract. The [review verification](review-verification.md)
+records separate checks on the later submission baseline.
 
 Read these in order:
 
-1. [Technical report](report.md): problem, agentic workflow, architecture and boundaries.
-2. [Evidence and failure matrix](evidence.md): results, provenance, limitations and gaps.
-3. [Reproduce and run](reproduce.md): credential-free evaluation and local demo, followed
+1. [Application rubric](agent-review.md): current evidence and remaining gaps for each criterion.
+   The [earlier crosswalk](rubric-crosswalk.md) accompanies the archived verification run.
+2. [Technical report](report.md): problem, agentic workflow, architecture and boundaries.
+3. [Evidence and failure matrix](evidence.md): results, provenance, limitations and gaps.
+4. [Reproduce and run](reproduce.md): credential-free evaluation and local demo, followed
    by separately opt-in service/native checks.
-4. [Demo and poster plan](demo-poster.md): a timed demonstration and evidence-led poster.
-5. [Evidence manifest](results/manifest.json): exact baseline, input/report digests,
+5. [Demo and poster plan](demo-poster.md): a timed demonstration and evidence-led poster.
+6. [Evidence manifest](results/manifest.json): exact baseline, input/report digests,
    environment and verification commands. The adjacent JSON reports are aggregate-only.
 
 The fresh offline runs pass both 21-frame contract partitions. This is a reproducible

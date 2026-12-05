@@ -1,14 +1,13 @@
 # Reproduce the evaluation and demo
 
-For the 5 December review, begin with the [current evidence guide](agent-review.md#first-ten-minutes)
-and [fresh verification record](review-verification.md). Its offline commands regenerate
-newer study summaries and joined traces. The baseline and counts below belong to the
-original 28 November package; do not assume old test counts describe the current suite.
+Begin with the [current evidence guide](agent-review.md#first-ten-minutes)
+and [review verification](review-verification.md). Start each command from
+the repository root and record `git rev-parse HEAD` for your run.
 
-Start from the repository root. Baseline:
-`61a326e839fdfe701ad265b3f5a95c23e8aac550`; the package branch adds documentation and
-aggregate results. Use the final PR commit to obtain the package itself; the baseline
-alone predates these files. Record `git rev-parse HEAD` for every new run.
+The archived 5 December contract replay used
+`a7b813f5cc09e00154d6ed2c78ba7d8468826a74`. The [manifest](results/manifest.json)
+contains its outputs and hashes. Historical provider and native records use
+the revisions listed with those runs.
 
 ## 1. Credential-free evaluation
 
@@ -50,7 +49,8 @@ directory. The freeze check requires an `origin/main` Git ref; fetch main if it 
 For a historical checkout, compare its established fixtures against the recorded baseline
 with `python scripts/check_replay_freeze.py --base-ref 61a326e839fdfe701ad265b3f5a95c23e8aac550`.
 
-Expected baseline result: both commands return exit 0 and write `report.json` and
+Expected result on the recorded current-main run: both commands returned exit 0 and wrote
+`report.json` and
 `trace.json`; each report has 21 frames, `passed: true`, no failures,
 `provenance: synthetic_contract`, `scope: agent_proposals`, `release_gate: false`.
 The focused tests pass 34 cases. Replay exits 1 for a scored gate failure and 2 for
