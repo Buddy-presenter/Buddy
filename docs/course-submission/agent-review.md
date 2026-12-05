@@ -63,6 +63,9 @@ is a separate mode. No manual demo is counted as autonomous task completion.
 
 [Repository-wide verification and defense notes](submission-audit.md) point to the code,
 fixed-case comparisons, replay results and the remaining requirements for both grading components.
+The [live team trial](submission-audit.md#live-team-trial-on-pdf-and-powerpoint)
+adds team-reported outcomes for both formats across four action types, including
+what the team observed when they retried.
 
 ## Evidence for every criterion
 

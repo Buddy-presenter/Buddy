@@ -59,6 +59,29 @@ the [blocked release](https://github.com/Buddy-presenter/Buddy/actions/runs/4755
 and the [successful rollout after the compatibility bridge](https://github.com/Buddy-presenter/Buddy/actions/runs/47552659001)
 for a concrete deployment and recovery record.
 
+## Live team trial on PDF and PowerPoint
+
+Hadi Elham reported a live trial in which he, Hussein Moukalled and Yasmina Hanna
+presented a PDF and a PowerPoint using Buddy. The team reported that Buddy
+performed the intended action approximately **93%** of the time. Across both
+formats, they reported **8 zoom requests, 18 slide-navigation requests,
+12 highlight requests and 3 web searches**, for **41 listed requests**.
+
+The team reported that the comparison baseline missed more requests and that
+every retry they made succeeded. The baseline configuration, its exact score,
+the retry count, the split by format, the submitted revision and the first-attempt
+success count were not recorded in the report. It is also unclear whether the
+93% includes retries. Treat this as a team-reported trial result. The archived
+comparison below uses different cases and supplies no numeric baseline for this
+live trial. A matched case record with expected and observed outcomes would let
+a reviewer reproduce the live result and verify recovery by format.
+
+In a separate verification on PR revision `4c56430`, both frozen replay
+partitions passed 21 cases each, all 59 Qt transition-player tests passed,
+and the archived baseline regenerated exactly. The player tests cover recovery
+and undo with controlled inputs, including a substituted Office boundary.
+These runs did not replay the team's spoken requests or verify its 93% figure.
+
 ## Paired explicit navigation baseline
 
 Run from the repository root with Python 3.12 or newer:
