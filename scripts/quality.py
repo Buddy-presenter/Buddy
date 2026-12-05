@@ -7,8 +7,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APPLICATIONS = {
-    "desktop": [ROOT / "frontend/src/buddy_desktop", ROOT / "shared/src/buddy_identity"],
-    "api": [ROOT / "backend/src/buddy_api", ROOT / "shared/src/buddy_identity"],
+    "desktop": [
+        ROOT / "frontend/src/buddy_desktop",
+        ROOT / "shared/src/buddy_identity",
+        ROOT / "shared/src/buddy_decisions",
+    ],
+    "api": [
+        ROOT / "backend/src/buddy_api",
+        ROOT / "shared/src/buddy_identity",
+        ROOT / "shared/src/buddy_decisions",
+    ],
 }
 
 

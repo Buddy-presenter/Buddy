@@ -1019,6 +1019,68 @@
         "title": "ContentAction",
         "type": "object"
       },
+      "ContextView": {
+        "additionalProperties": false,
+        "properties": {
+          "active_slide_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Slide Id"
+          },
+          "expected_state_version": {
+            "minimum": 0.0,
+            "title": "Expected State Version",
+            "type": "integer"
+          },
+          "focus_region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FocusRegion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "focus_view": {
+            "anyOf": [
+              {
+                "pattern": "^(slide|zoom_region|highlight_region)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus View"
+          },
+          "known_identity": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Identity"
+          }
+        },
+        "required": [
+          "expected_state_version"
+        ],
+        "title": "ContextView",
+        "type": "object"
+      },
       "DecisionEvent": {
         "additionalProperties": false,
         "properties": {
@@ -9631,6 +9693,351 @@
         "summary": "Prepare Candidates",
         "tags": [
           "presentation candidates"
+        ]
+      }
+    },
+    "/api/v1/sessions/{identifier}/decision-context": {
+      "post": {
+        "operationId": "context_api_v1_sessions__identifier__decision_context_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContextView"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Context Api V1 Sessions  Identifier  Decision Context Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Context",
+        "tags": [
+          "presentation agent"
+        ]
+      }
+    },
+    "/api/v1/sessions/{identifier}/desktop-agent": {
+      "post": {
+        "operationId": "propose_api_v1_sessions__identifier__desktop_agent_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "acted_on_text": {
+                    "anyOf": [
+                      {
+                        "maxLength": 4096,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Acted On Text"
+                  },
+                  "active_slide_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Active Slide Id"
+                  },
+                  "context_epoch": {
+                    "minimum": 0,
+                    "title": "Context Epoch",
+                    "type": "integer"
+                  },
+                  "decision_model": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "jev",
+                          "cohere"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Decision Model"
+                  },
+                  "desktop_prepared": {
+                    "type": "object"
+                  },
+                  "done_this_sentence": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "title": "Done This Sentence",
+                    "type": "array"
+                  },
+                  "expected_state_version": {
+                    "minimum": 0,
+                    "title": "Expected State Version",
+                    "type": "integer"
+                  },
+                  "focus_region": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/FocusRegion"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "focus_view": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "slide",
+                          "zoom_region",
+                          "highlight_region"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Focus View"
+                  },
+                  "latest_utterance": {
+                    "maxLength": 4096,
+                    "minLength": 1,
+                    "title": "Latest Utterance",
+                    "type": "string"
+                  },
+                  "operator": {
+                    "default": false,
+                    "title": "Operator",
+                    "type": "boolean"
+                  },
+                  "protocol": {
+                    "const": "presentation-agent.v1",
+                    "default": "presentation-agent.v1",
+                    "title": "Protocol",
+                    "type": "string"
+                  },
+                  "provisional": {
+                    "default": false,
+                    "title": "Provisional",
+                    "type": "boolean"
+                  },
+                  "search_panel_open": {
+                    "default": false,
+                    "title": "Search Panel Open",
+                    "type": "boolean"
+                  },
+                  "segments": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "final": {
+                          "default": true,
+                          "title": "Final",
+                          "type": "boolean"
+                        },
+                        "sequence": {
+                          "minimum": 1,
+                          "title": "Sequence",
+                          "type": "integer"
+                        },
+                        "text": {
+                          "maxLength": 4096,
+                          "minLength": 1,
+                          "title": "Text",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sequence",
+                        "text"
+                      ],
+                      "title": "SpeechSegment",
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Segments",
+                    "type": "array"
+                  },
+                  "sent_at": {
+                    "format": "date-time",
+                    "title": "Sent At",
+                    "type": "string"
+                  },
+                  "sentence_start_slide_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Sentence Start Slide Id"
+                  },
+                  "sequence": {
+                    "minimum": 1,
+                    "title": "Sequence",
+                    "type": "integer"
+                  },
+                  "stream_id": {
+                    "format": "uuid",
+                    "title": "Stream Id",
+                    "type": "string"
+                  },
+                  "text": {
+                    "maxLength": 4096,
+                    "minLength": 1,
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "title": "Web Search",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "expected_state_version",
+                  "context_epoch",
+                  "stream_id",
+                  "sequence",
+                  "sent_at",
+                  "text",
+                  "latest_utterance",
+                  "segments",
+                  "desktop_prepared"
+                ],
+                "title": "AgentRequest",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Propose",
+        "tags": [
+          "presentation agent"
         ]
       }
     },

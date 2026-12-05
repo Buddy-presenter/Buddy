@@ -8,7 +8,7 @@ import sys
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal, Protocol, cast
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -38,6 +38,7 @@ from buddy_api.persistence.database import Database
 from buddy_api.persistence.errors import PersistenceError
 from buddy_api.persistence.models import (
     ActionApproval,
+    ActionNameOverride,
     ActionValidation,
     AgentQuota,
     AnalysisVersion,
@@ -367,6 +368,13 @@ async def _freshness(
                     ActionApproval.owner_id == owner,
                 )
                 .scalar_subquery(),
+                select(func.count())
+                .select_from(ActionNameOverride)
+                .where(
+                    ActionNameOverride.analysis_id == PresentationSession.analysis_version_id,
+                    ActionNameOverride.owner_id == owner,
+                )
+                .scalar_subquery(),
             )
             .join(Deck, Deck.id == PresentationSession.deck_id)
             .where(PresentationSession.id == identifier, PresentationSession.owner_id == owner)
@@ -402,11 +410,22 @@ def request_focus(
     )
 
 
+class SessionView(Protocol):
+    @property
+    def expected_state_version(self) -> int: ...
+    @property
+    def active_slide_id(self) -> str | None: ...
+    @property
+    def focus_view(self) -> str | None: ...
+    @property
+    def focus_region(self) -> FocusRegion | None: ...
+
+
 async def read_input(
     request: Request,
     principal: Principal,
     identifier: UUID,
-    values: AgentRequest,
+    values: SessionView,
     previous: AgentInput | None = None,
 ) -> AgentInput:
     """A short authoritative transaction; no provider call while it is open.
@@ -898,6 +917,7 @@ class AgentRuntime:
         # Decisions in flight per user. Two are allowed so a new check need not wait for a
         # slow answer (#270); the desktop keeps only the newest answer.
         self.active: dict[UUID, int] = {}
+        self.desktop_inputs: dict[tuple[UUID, UUID], tuple[float, AgentInput]] = {}
 
     def provider_for(self, choice: str | None) -> DecisionProvider:
         # Jev-only mode has no other decider: an older app that still asks for Cohere
@@ -1074,6 +1094,10 @@ def agent_router() -> APIRouter:
     input_schema.pop("$defs", None)
     input_schema["properties"]["segments"]["items"] = SpeechSegment.model_json_schema()
 
+    desktop_schema = json.loads(json.dumps(input_schema))
+    desktop_schema["properties"]["desktop_prepared"] = {"type": "object"}
+    desktop_schema["required"].append("desktop_prepared")
+
     @router.post(
         "/{identifier}/agent",
         response_model=AgentProposal,
@@ -1085,6 +1109,16 @@ def agent_router() -> APIRouter:
             }
         },
     )
+    @router.post(
+        "/{identifier}/desktop-agent",
+        response_model=AgentProposal,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {"application/json": {"schema": desktop_schema}},
+            }
+        },
+    )
     async def propose(
         identifier: UUID,
         request: Request,
@@ -1092,18 +1126,28 @@ def agent_router() -> APIRouter:
         principal: Annotated[Principal, Depends(authenticated)],
     ) -> AgentProposal | JSONResponse:
         response.headers["Cache-Control"] = "no-store"
+        desktop = request.url.path.endswith("/desktop-agent")
         body = bytearray()
         try:
             async with asyncio.timeout(5):
                 async for chunk in request.stream():
                     body.extend(chunk)
-                    if len(body) > 65536:
+                    if len(body) > (1048576 if desktop else 65536):
                         raise HTTPException(413, "Agent input is too large.")
         except TimeoutError:
             raise HTTPException(408, "Agent input timed out.") from None
+        prepared = None
+        desktop = request.url.path.endswith("/desktop-agent")
         try:
-            values = AgentRequest.model_validate_json(bytes(body))
-        except (ValidationError, ValueError):
+            if desktop:
+                decoded = json.loads(body)
+                prepared = decoded.pop("desktop_prepared")
+                if not isinstance(prepared, dict):
+                    raise ValueError
+                values = AgentRequest.model_validate(decoded)
+            else:
+                values = AgentRequest.model_validate_json(bytes(body))
+        except (ValidationError, ValueError, KeyError, TypeError, RecursionError):
             raise HTTPException(422, "Invalid completed speech context.") from None
         speech_age_ms = round((datetime.now(UTC) - values.sent_at).total_seconds() * 1000)
         if not -2000 <= speech_age_ms <= 5000:
@@ -1150,7 +1194,12 @@ def agent_router() -> APIRouter:
 
         try:
             async with asyncio.timeout(5):
-                source = await read_input(request, principal, identifier, values)
+                if desktop:
+                    from buddy_api.desktop_decisions import cached_input
+
+                    source = await cached_input(request, principal, identifier, values)
+                else:
+                    source = await read_input(request, principal, identifier, values)
                 if decision_diagnostics is not None:
                     decision_diagnostics["analysis_id"] = str(source.analysis.id)
                     decision_diagnostics["current_slide_id"] = source.current
@@ -1273,6 +1322,10 @@ def agent_router() -> APIRouter:
                             passage = decision_passage(
                                 source, values, descriptions, operator=operator
                             )
+                            if desktop:
+                                if not direct:
+                                    raise AgentFailure("candidates_unavailable")
+                                passage["desktop_prepared"] = prepared
                             image = request.app.state.slide_images.get(
                                 identifier, principal.id, source.current
                             )
@@ -1415,6 +1468,7 @@ def agent_router() -> APIRouter:
         # warning-only logger. Only locally typed finite fields reach this boundary.
         trace = {
             "event": "presentation_agent_decision",
+            "preparation": "desktop" if desktop else "server",
             "decision_id": str(proposal.decision_id),
             "request_id": request.state.request_id,
             "tool": proposal.target.tool,
@@ -1484,4 +1538,7 @@ def agent_router() -> APIRouter:
             )
         return proposal
 
+    from buddy_api.desktop_decisions import context_router
+
+    router.include_router(context_router())
     return router

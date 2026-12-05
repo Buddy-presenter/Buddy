@@ -262,6 +262,9 @@ class AgentLoop(QObject):
             self.proposed.emit(None)
         if not self.enabled:
             return
+        refresh = getattr(self.service, "refresh_context", None)
+        if refresh is not None and access is not None and session is not None:
+            refresh(access, session)
         segments = context.decision_segments
         if session is None or not context.fresh or not segments or not context.segments:
             self._pending_update = False

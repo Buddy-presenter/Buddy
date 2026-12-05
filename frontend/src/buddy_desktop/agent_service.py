@@ -12,6 +12,7 @@ import threading
 import time
 from collections.abc import Callable
 from email.message import Message
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
@@ -199,6 +200,10 @@ class AgentService:
         self.search_panel_open = False
         self._connection: KeptConnection | None = None
         self._connection_url = ""
+        from buddy_desktop.direct_jev import DirectJevEngine
+
+        self.direct: Any = DirectJevEngine()
+        self._access_loaded = False
 
     def _kept(self) -> KeptConnection:
         url = _agent_base(self.config)
@@ -206,7 +211,35 @@ class AgentService:
             self._connection, self._connection_url = KeptConnection(url), url
         return self._connection
 
+    def configure_access(self) -> None:
+        from buddy_desktop.direct_jev import DirectJevEngine
+        from buddy_desktop.jev_access import JevAccess
+
+        key = JevAccess(self.config.api_url).read()
+        runtime = self.direct.runtime if self.direct is not None else None
+        if self.direct is not None:
+            self.direct.clear()
+        self.direct = DirectJevEngine(key)
+        self.direct.runtime = runtime
+        self._access_loaded = True
+
+    def refresh_context(self, access: Callable[[], str], session: PresentationSession) -> None:
+        if self.direct is not None:
+            self.direct.refresh_async(self.config, access, session)
+
     def prepare(self, access: str, session: PresentationSession) -> None:
+        if not self._access_loaded:
+            self.configure_access()
+        if self.direct is not None:
+            try:
+                self.direct.prepare(self.config, access, session)
+                return
+            except HTTPError as exc:
+                if exc.code not in {404, 405} or self.direct.personal:
+                    raise
+                exc.close()
+                # Older backends keep the existing flow; never downgrade auth failures.
+                self.direct = None
         CandidateService(self.config).prepare(access, session)
 
     def check_transition(
@@ -288,14 +321,38 @@ class AgentService:
         if self.search_panel_open:
             payload["search_panel_open"] = True
         try:
-            raw = self._kept().post(
-                f"/api/v1/sessions/{UUID(session.id)}/agent",
-                json.dumps(payload, ensure_ascii=False).encode(),
-                {"Authorization": "Bearer " + access, "Content-Type": "application/json"},
-                timeout=6,
-                limit=65536,
-            )
+            if self.direct is not None and self.direct.snapshot is not None:
+                if self.direct.personal:
+                    raw = json.dumps(self.direct.decide(session, payload)).encode()
+                else:
+                    prepared, _ = self.direct.build(session, payload)
+                    # Image bytes are uploaded once on a slide change, as before.
+                    prepared.pop("assets", None)
+                    prepared["state"]["current_slide"].pop("image", None)
+                    raw = self._kept().post(
+                        f"/api/v1/sessions/{UUID(session.id)}/desktop-agent",
+                        json.dumps(
+                            {**payload, "desktop_prepared": prepared}, ensure_ascii=False
+                        ).encode(),
+                        {"Authorization": "Bearer " + access, "Content-Type": "application/json"},
+                        timeout=6,
+                        limit=65536,
+                    )
+            else:
+                raw = self._kept().post(
+                    f"/api/v1/sessions/{UUID(session.id)}/agent",
+                    json.dumps(payload, ensure_ascii=False).encode(),
+                    {"Authorization": "Bearer " + access, "Content-Type": "application/json"},
+                    timeout=6,
+                    limit=65536,
+                )
             result = json.loads(raw)
+            if (
+                isinstance(result, dict)
+                and result.get("reason") == "stale"
+                and self.direct is not None
+            ):
+                self.direct._next_refresh = 0.0
             if not isinstance(result, dict):
                 raise ValueError
             # Session-scoped server diagnostics are returned only for an explicit

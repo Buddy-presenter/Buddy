@@ -1,5 +1,9 @@
 # Constrained presentation agent (#20)
 
+The current desktop can prepare choices locally for both PDF and PowerPoint using
+[managed relay access or an optional personal Jev key](desktop-decisions.md). The
+server-authorized managed mode is the default; the legacy endpoint stays compatible.
+
 The runtime proposes one typed presentation target from the current candidate set,
 or explicitly keeps the current view. It uses #19's saved summaries and validated
 actions, not the obsolete semantic graph. It does **not** execute commands, mutate

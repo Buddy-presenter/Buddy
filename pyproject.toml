@@ -7,12 +7,12 @@ src = ["frontend/src", "backend/src", "shared/src"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["buddy_api", "buddy_desktop", "buddy_identity"]
+known-first-party = ["buddy_api", "buddy_desktop", "buddy_identity", "buddy_decisions"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["frontend/src/buddy_desktop", "backend/src/buddy_api", "shared/src/buddy_identity"]
+files = ["frontend/src/buddy_desktop", "backend/src/buddy_api", "shared/src/buddy_identity", "shared/src/buddy_decisions"]
 
 [tool.pytest.ini_options]
 testpaths = ["frontend/tests", "backend/tests", "tests/integration", "tests/repository"]

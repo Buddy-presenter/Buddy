@@ -173,6 +173,7 @@ class MainWindow(QMainWindow):
         self.review.activity_changed.connect(self._review_activity)
         self.home.route_requested.connect(self._select_route)
         self.preferences = SettingsPage(config.api_url, environment_override=environment_override)
+        self.preferences.jev_access.changed.connect(self._decision_access_changed)
         self.preferences.save_requested.connect(self.save_settings)
         self.preferences.check_requested.connect(self.check_connection)
         self.preferences.reduce_motion.setChecked(
@@ -616,6 +617,20 @@ class MainWindow(QMainWindow):
                 self.statusBar().clearMessage()
 
     @Slot(bool)
+    def _decision_access_changed(self) -> None:
+        from buddy_desktop.services import ServiceError
+
+        try:
+            self.present.agent_service.configure_access()
+        except ServiceError as exc:
+            self.preferences.jev_access.feedback.setText(str(exc))
+            return
+        session = self.present._session
+        self.present._slide_image_sent = None
+        self.present.agent.cancel_pending_decision()
+        if session is not None:
+            self.present.agent.invalidate_preparation(session.id)
+
     def _motion_changed(self, reduced: bool) -> None:
         self.settings.setValue("appearance/reduce_motion", reduced)
         for mark in self.findChildren(BuddyMark):

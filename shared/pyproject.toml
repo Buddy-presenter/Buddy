@@ -9,7 +9,7 @@ description = "Shared identity-provider configuration and transport contracts fo
 requires-python = ">=3.12,<3.15"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/buddy_identity"]
+packages = ["src/buddy_identity", "src/buddy_decisions"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/buddy_identity/**", "pyproject.toml"]
+include = ["src/buddy_identity/**", "src/buddy_decisions/**", "pyproject.toml"]

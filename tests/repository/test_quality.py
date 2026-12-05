@@ -22,9 +22,10 @@ def checkout(tmp_path):
         source = root / component / "src" / package
         source.mkdir(parents=True)
         (source / "__init__.py").write_text('value: str = "valid"\n', encoding="utf-8")
-    shared = root / "shared/src/buddy_identity"
-    shared.mkdir(parents=True)
-    (shared / "__init__.py").write_text('value: str = "valid"\n', encoding="utf-8")
+    for package in ("buddy_identity", "buddy_decisions"):
+        shared = root / "shared/src" / package
+        shared.mkdir(parents=True)
+        (shared / "__init__.py").write_text('value: str = "valid"\n', encoding="utf-8")
     return root
 
 
