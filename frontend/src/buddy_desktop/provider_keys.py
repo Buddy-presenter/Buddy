@@ -126,6 +126,8 @@ class ProviderKeysWidget(QWidget):
                 row.addWidget(button)
             layout.addRow(row)
         self.refresh = QPushButton("Refresh provider access")
+        self.refresh.setAccessibleName("Refresh provider access")
+        command(self.refresh, "refresh-cw")
         self.refresh.clicked.connect(self.load)
         layout.addRow(self.refresh)
         self.feedback = QLabel("Sign in to manage personal keys.")
