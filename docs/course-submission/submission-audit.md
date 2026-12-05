@@ -71,11 +71,15 @@ attempt. From those counts, **35/41 succeeded on the first try (85.4%)**.
 **Four of the six failed requests succeeded on retry**, bringing eventual
 success to **39/41 (95.1%)**. Two requests remained unsuccessful after retry.
 
-The team reported that the comparison baseline missed more requests. The
-baseline configuration, its exact score, the split by format and the tested
-revision remain unrecorded. The archived comparison below uses different
-cases. A matched request record with expected and observed outcomes would let
-a reviewer verify the team-reported results and compare both paths.
+The team reported that its comparison baseline tried **32 requests**.
+**25/32 succeeded on the first attempt (78.1%)**, rising to **27/32 after
+retries (84.4%)**. Two additional requests succeeded on retry. The number of
+retries and the baseline configuration were not reported. The baseline and
+Buddy totals cover different numbers of requests, and no case-level mapping
+was provided. The percentages describe each run separately. A matched record
+with expected and observed outcomes would let a reviewer measure the difference
+on the same cases. The split by format and the tested revision remain unrecorded.
+The archived comparison below uses different cases.
 
 In a separate verification on PR revision `4c56430`, both frozen replay
 partitions passed 21 cases each, all 59 Qt transition-player tests passed,
