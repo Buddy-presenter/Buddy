@@ -46,7 +46,7 @@ class ProviderKeyService:
         )
         try:
             with build_opener(NoRedirects()).open(
-                request, timeout=self.config.request_timeout
+                request, timeout=max(15, self.config.request_timeout)
             ) as response:
                 content = response.read(8193)
                 if len(content) > 8192 or response.headers.get_content_type() != "application/json":

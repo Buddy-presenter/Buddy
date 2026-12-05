@@ -325,7 +325,6 @@ def emit_usage(
         "AudioSeconds": round(seconds, 2),
         # Micro-dollars keep small per-call costs exact in CloudWatch sums.
         "CostMicroUsd": 0 if personal else round(cost * 1_000_000, 3),
-        "CredentialMode": "personal" if personal else "managed",
         "_aws": {
             "Timestamp": time.time_ns() // 1_000_000,
             "CloudWatchMetrics": [
@@ -343,6 +342,8 @@ def emit_usage(
             ],
         },
     }
+    if personal:
+        document["CredentialMode"] = "personal"
     try:
         sys.stdout.write(json.dumps(document, separators=(",", ":"), allow_nan=False) + "\n")
         sys.stdout.flush()

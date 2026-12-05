@@ -229,3 +229,23 @@ def test_cohere_search_query_and_answer_share_personal_key_and_existing_prompts(
     for request in calls:
         assert request.headers["Authorization"] == "Bearer personal-test-key"
         assert json.loads(request.content)["model"] == "command-a-03-2025"
+
+
+@pytest.mark.parametrize("provider", ["deepgram", "cohere_chat", "bedrock_visual_qa"])
+def test_personal_usage_preserves_counts_without_charging_managed_spend(
+    provider, monkeypatch, capsys
+):
+    from buddy_api.observability import emit_usage
+
+    monkeypatch.setenv("BUDDY_ENVIRONMENT", "staging")
+    family = "claude" if provider.startswith("bedrock") else provider.split("_")[0]
+
+    async def run():
+        async with Keys(None, None).scope(uuid4(), family):
+            emit_usage(provider, input_tokens=100, output_tokens=10, audio_seconds=2)
+
+    asyncio.run(run())
+    event = json.loads(capsys.readouterr().out)
+    assert event["CredentialMode"] == "personal" and event["CostMicroUsd"] == 0
+    assert event["Calls"] == 1 and event["InputTokens"] == 100
+    assert "personal-test-key" not in str(event)

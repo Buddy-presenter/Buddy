@@ -37,7 +37,10 @@ class UploadMetadataLimitMiddleware:
             if message["type"] == "http.request":
                 size += len(message.get("body", b""))
                 if size > (
-                    16384 if scope["path"].rstrip("/").endswith("/action-validations") else 8192
+                    16384
+                    if scope["path"].rstrip("/").endswith("/action-validations")
+                    or scope["path"].startswith("/api/v1/account/provider-keys/")
+                    else 8192
                 ):
                     raise HTTPException(413)
             return message
