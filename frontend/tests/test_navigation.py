@@ -43,6 +43,71 @@ def test_spoken_figures_and_shown_figures():
 
 
 @pytest.mark.parametrize(
+    "phrase",
+    [
+        "Let's have a look at the Cost slide",
+        "Let's discuss cost evaluation",
+        "Let's now move on to Market Opportunity",
+        "Okay, can we go to the Market Opportunity slide",
+        "Could you take me to Cost",
+        "Could we move to Market Opportunity",
+        "Could you show me Market Opportunity",
+    ],
+)
+def test_title_navigation_matches_exact_title_after_clear_request(phrase):
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent(phrase, ["Executive Summary", "Cost", "Market Opportunity"]) == (
+        1 if "cost" in phrase.casefold() else 2
+    )
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Cost is one of our key topics",
+        "We'll discuss Cost later",
+        "Do not go to Cost",
+        "Let's discuss Cost, actually stay here",
+        "Let's discuss Cost, I mean Market Opportunity",
+        'She said "go to Cost"',
+    ],
+)
+def test_title_navigation_abstains_without_clear_unrevised_request(phrase):
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent(phrase, ["Cost"]) is None
+
+
+def test_title_navigation_abstains_for_duplicate_titles_and_prefers_longest_match():
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent("Go to Cost", ["Cost", "Cost"]) is None
+    assert title_navigation_intent("Go to Cost Evaluation", ["Cost", "Cost Evaluation"]) == 1
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Go to Cost after we finish this slide",
+        "Go to Cost?",
+        "We'll look at Cost later",
+    ],
+)
+def test_title_navigation_rejects_deferred_or_ambiguous_requests(phrase):
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent(phrase, ["Cost"]) is None
+
+
+def test_title_navigation_allows_polite_question_and_title_descriptor():
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent("Could we go to Cost?", ["Cost"]) == 0
+    assert title_navigation_intent("Let's move on to Cost evaluation", ["Cost"]) == 0
+
+
+@pytest.mark.parametrize(
     ("text", "expected"),
     [
         ("Let's move on.", ("relative", 1)),

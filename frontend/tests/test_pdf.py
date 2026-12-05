@@ -1,9 +1,11 @@
 """Actual isolated PDF rendering and the existing six-command presentation path."""
 
+import json
 from pathlib import Path
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication, QInputDialog
 
 from buddy_desktop.pdf_document import open_pdf, render
@@ -22,6 +24,45 @@ def test_pdf_renderer_order_rotation_crop_fractional_dimensions_and_pixels():
     assert (rotated.width(), rotated.height()) == (1000, 600)
     assert metadata["sizes"] == [[1440, 810], [1000, 600], [1441, 811]]
     assert open_pdf(FIXTURE)[0].slides[0].slide_id == manifest.slides[0].slide_id
+
+
+def test_pdf_worker_extracts_top_slide_titles_without_changing_render_metadata(
+    tmp_path, monkeypatch
+):
+    import sys
+
+    from buddy_desktop.pdf_worker import main
+
+    (tmp_path / "source.pdf").write_bytes(FIXTURE.read_bytes())
+    (tmp_path / "request.json").write_text(json.dumps({"index": 0, "extract_titles": True}))
+    monkeypatch.setattr(sys, "argv", ["pdf_worker", str(tmp_path)])
+    assert main() == 0
+    metadata = json.loads((tmp_path / "result.json").read_text())
+    assert metadata["titles"] == ["Buddy PDF presentation", "Rotated and cropped page", None]
+    assert metadata["sizes"] == [[1440, 810], [1000, 600], [1441, 811]]
+
+    (tmp_path / "request.json").write_text(json.dumps({"index": 0}))
+    assert main() == 0
+    normal_render = json.loads((tmp_path / "result.json").read_text())
+    assert "titles" not in normal_render
+    assert normal_render["sizes"] == metadata["sizes"]
+
+
+def test_pdf_title_extraction_failure_falls_back_to_original_render(monkeypatch):
+    import buddy_desktop.pdf_document as pdf_document
+
+    calls = []
+
+    def fake_render(_content, _index=0, *, extract_titles=False):
+        calls.append(extract_titles)
+        if extract_titles:
+            raise ContractError("optional title extraction failed")
+        return {"sizes": [[2, 2]]}, QImage(2, 2, QImage.Format.Format_ARGB32)
+
+    monkeypatch.setattr(pdf_document, "render", fake_render)
+    manifest, _ = pdf_document.open_pdf(b"%PDF-test")
+    assert calls == [True, False]
+    assert manifest.slide_titles == ()
 
 
 def test_pdf_navigation_zoom_highlight_reset_and_private_clear(desktop_window, qtbot):
