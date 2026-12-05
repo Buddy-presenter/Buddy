@@ -71,6 +71,13 @@ attempt. From those counts, **35/41 succeeded on the first try (85.4%)**.
 **Four of the six failed requests succeeded on retry**, bringing eventual
 success to **39/41 (95.1%)**. Two requests remained unsuccessful after retry.
 
+**Live failure and recovery.** Hadi reported that the spoken request “Go to
+Market Opportunity” failed on the first attempt because backend execution took
+too long. On retry, Buddy reached the intended Market Opportunity slide within
+**1.2 seconds**, according to the presenter. The first-attempt duration and
+backend trace were not provided, so the cause and retry timing are based on
+the presenter’s report.
+
 The team reported that its comparison baseline tried **32 requests**.
 **25/32 succeeded on the first attempt (78.1%)**, rising to **27/32 after
 retries (84.4%)**. Two additional requests succeeded on retry. The number of
