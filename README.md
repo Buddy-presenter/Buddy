@@ -12,6 +12,8 @@ Install [Git](https://git-scm.com/downloads) and [Python 3.12](https://www.pytho
 
 **Windows (PowerShell):**
 
+Open PowerShell in a short folder path, such as your user folder. A deeply nested checkout can hit Windows’ path-length limit when installing PySide6.
+
 ```powershell
 git clone https://github.com/Buddy-presenter/Buddy.git
 cd Buddy
