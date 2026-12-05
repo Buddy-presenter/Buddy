@@ -8,11 +8,13 @@ Upload a PDF or PowerPoint, review the suggested actions, then present with the 
 
 ## Install and run
 
-Use Python 3.12–3.14 and clone this repository. The application uses Buddy’s hosted staging backend by default; no AWS sign-in is needed to start the desktop app. Sign in to Buddy to upload and use saved presentations and live features.
+Install [Git](https://git-scm.com/downloads) and [Python 3.12](https://www.python.org/downloads/), then run the commands for your operating system. Buddy uses the hosted staging backend by default. You don’t need an AWS account, a local backend, or personal API keys to get started.
 
 **Windows (PowerShell):**
 
 ```powershell
+git clone https://github.com/Buddy-presenter/Buddy.git
+cd Buddy
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .\shared
 .\.venv\Scripts\python.exe -m pip install -e .\frontend
@@ -22,6 +24,8 @@ py -3.12 -m venv .venv
 **macOS:**
 
 ```sh
+git clone https://github.com/Buddy-presenter/Buddy.git
+cd Buddy
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ./shared
 .venv/bin/python -m pip install -e ./frontend
@@ -29,6 +33,14 @@ python3.12 -m venv .venv
 ```
 
 Alternatively, download a preview build from the latest successful [Native desktop packages workflow](https://github.com/Buddy-presenter/Buddy/actions/workflows/package-desktop.yml). See [installation and development](docs/development.md) and [PowerPoint setup](docs/powerpoint-presentations.md) for requirements and troubleshooting.
+
+## First run
+
+1. On the Home screen, select **Create account** and verify your email in the browser. If you already have an account, select **Sign in**.
+2. Return to Buddy and upload a PDF. When analysis finishes, review the suggested actions and open **Present**. To present directly from a local PDF, choose **Present → Open PDF…**.
+3. To try voice controls, connect a microphone and allow microphone access when your operating system asks. For the PowerPoint workflow, install desktop Microsoft PowerPoint on Windows.
+
+If Buddy says the server is unreachable, wait about four minutes and retry. The first request wakes the hosted staging backend after inactivity.
 
 ## Personal API keys
 
