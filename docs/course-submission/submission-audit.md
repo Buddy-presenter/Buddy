@@ -78,6 +78,23 @@ too long. On retry, Buddy reached the intended Market Opportunity slide within
 backend trace were not provided, so the cause and retry timing are based on
 the presenter’s report.
 
+**Correlated desktop and backend records.** On 5 December at 00:51:44
+(Beirut time), the desktop submitted the same spoken command. A decision ID
+joined the desktop submission, proposal and draw to CloudWatch. The backend
+returned a model-selected `go_to_slide` in **1,142 ms**, including 720 ms
+in session handling and 308 ms in model selection. The HTTP request succeeded
+with status 200 in **1,401 ms**. The desktop showed the proposal after
+**1,484 ms** from submission and drew the chosen slide after **1,699 ms**
+from capture. The desktop recorded the target and visible slide as equal.
+The source deck and identifiers are omitted.
+
+The desktop also logged the same phrase at 00:07:13 and 00:08:11 and
+discarded the corresponding proposals as stale. The stale records lack a
+shared decision ID for a backend join. The logs establish a separate
+observed failure mode and a successful command with a measured timing
+breakdown. They do not establish which logged attempts made up the reported
+retry pair or verify a 1.2-second capture-to-draw time.
+
 The team reported that its comparison baseline tried **32 requests**.
 **25/32 succeeded on the first attempt (78.1%)**, rising to **27/32 after
 retries (84.4%)**. Two additional requests succeeded on retry. The number of
@@ -86,7 +103,12 @@ Buddy totals cover different numbers of requests, and no case-level mapping
 was provided. The percentages describe each run separately. A matched record
 with expected and observed outcomes would let a reviewer measure the difference
 on the same cases. The split by format and the tested revision remain unrecorded.
-The archived comparison below uses different cases.
+Two archived comparisons are reproducible on common inputs. The
+[paired provider study](../../evaluation/jev-only-at-scale/README.md#paired-sample-220-vs-210)
+compares Jev-only and Cohere-plus-Jev on 210 matched case IDs (178/210 and
+138/210 correct). The rules comparison below covers 1,020 paired rows.
+Both regenerated from the archived records. Neither study measures the live
+team baseline.
 
 In a separate verification on PR revision `4c56430`, both frozen replay
 partitions passed 21 cases each, all 59 Qt transition-player tests passed,
