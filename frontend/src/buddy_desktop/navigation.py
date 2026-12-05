@@ -294,6 +294,12 @@ _TITLE_NAVIGATION_CUES = (
     "show me",
     "take me to",
 )
+_TITLE_SUFFIX_WORDS = frozenset(
+    {"slide", "page", "section", "topic", "evaluation", "analysis", "overview", "summary"}
+)
+_TITLE_DEFERRED_WORDS = frozenset(
+    {"after", "before", "later", "once", "when", "until", "while", "then", "eventually"}
+)
 
 
 def title_navigation_intent(text: str, titles: list[str | None]) -> int | None:
@@ -311,6 +317,12 @@ def title_navigation_intent(text: str, titles: list[str | None]) -> int | None:
     if any(tokens[index : index + 2] == ["i", "mean"] for index in range(len(tokens) - 1)):
         return None
     phrase = " ".join(tokens)
+    if any(char in normalized for char in "?？") and not re.match(
+        r"(?:(?:ok|okay|alright|so|and|now|um|uh|yeah|well) )*(?:please )?"
+        r"(?:can|could|would|will) (?:you|we) ",
+        phrase,
+    ):
+        return None
     lead_in = re.match(
         r"(?:(?:ok|okay|alright|right|so|and|now|then|um|uh|yeah|well) )*"
         r"(?:please )?(?:let us |can you |could you |can we |could we |now )?",
@@ -342,6 +354,13 @@ def title_navigation_intent(text: str, titles: list[str | None]) -> int | None:
             and len(requested) >= len(title_tokens)
             and requested[: len(title_tokens)] == title_tokens
         ):
+            suffix = requested[len(title_tokens) :]
+            while suffix and suffix[0] in _TITLE_SUFFIX_WORDS:
+                suffix = suffix[1:]
+            if _TITLE_DEFERRED_WORDS.intersection(suffix):
+                continue
+            if suffix and not _safe_continuation(suffix):
+                continue
             matches.append((len(title_tokens), index))
     if not matches:
         return None

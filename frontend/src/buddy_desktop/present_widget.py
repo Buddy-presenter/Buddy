@@ -1260,14 +1260,17 @@ class PresentWidget(Page):
                         0 <= title_index < len(slide_ids)
                         and slide_ids[title_index] != local_state.active_slide_id
                     ):
-                        return self._local_command(
+                        proposal = self._local_command(
                             session,
                             context,
                             slide_ids[title_index],
                             "go_to_slide",
                             None,
                             None,
+                            active_slide_id=local_state.active_slide_id,
                         )
+                        proposal["decision_source"] = "navigation"
+                        return proposal
         intent = navigation_intent(segments[-1].text)
         if intent is None:
             return self._local_region_proposal(session, context, local_state.active_slide_id)
@@ -1455,6 +1458,8 @@ class PresentWidget(Page):
         tool: str,
         action_id: str | None,
         region: dict[str, float] | None,
+        *,
+        active_slide_id: str | None = None,
     ) -> dict[str, object]:
         segments = context.decision_segments
         return {
@@ -1462,7 +1467,7 @@ class PresentWidget(Page):
             "session_id": session.id,
             "analysis_id": session.analysis_version_id,
             "state_version": context.state_version,
-            "active_slide_id": slide_id,
+            "active_slide_id": active_slide_id or slide_id,
             "context_epoch": context.epoch,
             "stream_id": context.stream_id,
             "sequence": max(segment.sequence for segment in segments),

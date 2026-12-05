@@ -333,7 +333,7 @@ def test_local_navigation_resolves_destination_from_loaded_deck(player):
     }
 
 
-def test_title_navigation_uses_loaded_pdf_titles_only_after_transcript_finalizes(player):
+def test_title_navigation_uses_loaded_pdf_titles_only_after_transcript_finalizes(player, qtbot):
     page, _, current, _, _ = player
     manifest = page.executor.manifest
     page.executor.manifest = replace(
@@ -351,14 +351,19 @@ def test_title_navigation_uses_loaded_pdf_titles_only_after_transcript_finalizes
 
     final = replace(segment, final=True)
     context = replace(partial, segments=(final,), observed_ns=time.monotonic_ns())
+    current[0] = context
     proposal = page._local_navigation_proposal(page._session, context)
     assert proposal is not None
+    assert proposal["active_slide_id"] == manifest.slides[0].slide_id
     assert proposal["target"] == {
         "tool": "go_to_slide",
         "slide_id": manifest.slides[1].slide_id,
         "action_id": None,
         "region": None,
     }
+    page._agent_proposed(proposal)
+    qtbot.waitUntil(lambda: page.executor.current_index == 1 and not page.executor.busy)
+    qtbot.waitUntil(lambda: not page.session_runner.busy)
 
 
 def test_local_navigation_uses_current_player_position_after_prior_move(player, qtbot):

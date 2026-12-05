@@ -87,6 +87,27 @@ def test_title_navigation_abstains_for_duplicate_titles_and_prefers_longest_matc
 
 
 @pytest.mark.parametrize(
+    "phrase",
+    [
+        "Go to Cost after we finish this slide",
+        "Go to Cost?",
+        "We'll look at Cost later",
+    ],
+)
+def test_title_navigation_rejects_deferred_or_ambiguous_requests(phrase):
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent(phrase, ["Cost"]) is None
+
+
+def test_title_navigation_allows_polite_question_and_title_descriptor():
+    from buddy_desktop.navigation import title_navigation_intent
+
+    assert title_navigation_intent("Could we go to Cost?", ["Cost"]) == 0
+    assert title_navigation_intent("Let's move on to Cost evaluation", ["Cost"]) == 0
+
+
+@pytest.mark.parametrize(
     ("text", "expected"),
     [
         ("Let's move on.", ("relative", 1)),
