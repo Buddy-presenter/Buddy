@@ -38,7 +38,7 @@ Keys are optional: Buddy uses managed access by default. Sign in, open **Setting
 
 Open [Buddy’s staging dashboard](https://buddypresenter.grafana.net/d/buddy-home?var-environment=staging) and sign in with your invited Grafana account or the team viewer account `buddygrafana@gmail.com`. Grafana sign-in is separate from Buddy sign-in.
 
-**Password:** `<team viewer password>` (ask the team in a private channel).
+**Password:** `BuddyIsTheBest2026`.
 
 ## Project evidence
 
