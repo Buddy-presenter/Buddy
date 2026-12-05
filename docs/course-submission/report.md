@@ -3,6 +3,18 @@
 Technical report for the application-oriented Agentic Systems course.
 Evidence baseline and submission status are in the [package index](README.md).
 
+**5 December supplement:** this report retains its 28 November evidence baseline.
+Use the [current application-rubric review](agent-review.md) for later evidence and
+remaining full-credit checks. Since this report, versioned per-case provider/native
+records and scoring code have been committed under [evaluation](../../evaluation/README.md),
+[joined real-path traces](../decision-traces.md#sample-traces) now connect decisions to
+player state, and [operating-cost trials](../operating-cost.md) measure actual Jev
+usage and native completion with scripted transcripts. The later cost study includes
+a 10/30-character scheduling sweep; current scheduling has changed since those runs.
+These additions resolve artifact-discoverability and historical cost gaps below;
+they do not establish fresh human holdout accuracy, current-runtime native acceptance,
+representative user value or independent reviewer reproduction.
+
 ## User, problem and workflow
 
 A presenter must keep a talk and its visual material aligned while speaking, navigating

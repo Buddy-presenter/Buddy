@@ -282,7 +282,7 @@ The stack address is `https://buddypresenter.grafana.net`.
 
 **Team viewer account:** `buddygrafana@gmail.com` (Viewer role).
 
-**Password:** `BuddyIsTheBest2026`
+Get the viewer password through the team’s private channel.
 
 1. **Open it:** use the direct dashboard link above and sign in with the team's authorized
    Grafana viewer account (`buddygrafana@gmail.com`) or your own invited account. This is a

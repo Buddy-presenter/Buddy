@@ -3,6 +3,16 @@
 Captured for [#229](README.md) on 28 November 2026. Each row states its scope;
 an implementation, passing mock or Project Done card is not a live measurement.
 
+**5 December supplement:** retain the tables below as the 28 November snapshot.
+The [current rubric map](agent-review.md) links the newer committed provider/native
+records, joined traces and operating-cost sweep. In particular, the newer matched
+provider analysis explains the 220-versus-210 pairing discrepancy, and the historical
+cost runs now provide per-success cost and completion timing under stated substitutions.
+Those runs have their own revisions and do not remeasure current scheduling or human
+speech. The older finalization checklist is historical; use the rubric map's
+[fresh-evidence checklist](agent-review.md#fresh-evidence-needed-for-the-5-point-anchors)
+for outstanding full-credit checks.
+
 ## Results and provenance
 
 | Evidence | Result | What it establishes and does not establish |
