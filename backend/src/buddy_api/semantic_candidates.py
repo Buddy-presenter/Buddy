@@ -28,6 +28,7 @@ from buddy_api.embeddings import (
 )
 from buddy_api.persistence.database import Database
 from buddy_api.persistence.models import CandidateIndex, EmbeddingQuota
+from buddy_api.provider_keys import PersonalKeys, selected_key
 
 
 @dataclass(frozen=True)
@@ -159,15 +160,23 @@ def current_slide_action_documents(
 
 class SemanticCandidates:
     def __init__(
-        self, database: Database, provider: CohereEmbeddings, call_limit: int | None = None
+        self,
+        database: Database,
+        provider: CohereEmbeddings,
+        call_limit: int | None = None,
+        *,
+        credentials: PersonalKeys | None = None,
     ):
         self.database, self.provider, self.call_limit = database, provider, call_limit
+        self.credentials = credentials or PersonalKeys(None, None)
         self._preparing: set[UUID] = set()
         self._queries: set[UUID] = set()
         self._cache: dict[tuple[UUID, UUID, str], tuple[float, tuple[tuple[float, ...], ...]]] = {}
 
     async def _embed(self, texts: list[str], kind: str) -> tuple[tuple[float, ...], ...]:
-        key_hash = hashlib.sha256(self.provider.settings.api_key.encode()).hexdigest()
+        key_hash = hashlib.sha256(
+            (selected_key("cohere", self.provider.settings.api_key) or "").encode()
+        ).hexdigest()
         month = datetime.now(UTC).strftime("%Y-%m")
         async with self.database.sessions() as db, db.begin():
             statement = insert(EmbeddingQuota).values(key_hash=key_hash, month=month, calls=1)
@@ -183,6 +192,12 @@ class SemanticCandidates:
         return await self.provider.embed(texts, "document" if kind == "document" else "query")
 
     async def prepare(
+        self, analysis: AnalysisResult | PowerPointAnalysisResult, owner: UUID
+    ) -> bool:
+        async with self.credentials.scope(owner, "cohere"):
+            return await self._prepare_selected(analysis, owner)
+
+    async def _prepare_selected(
         self, analysis: AnalysisResult | PowerPointAnalysisResult, owner: UUID
     ) -> bool:
         items = documents(analysis)
@@ -225,6 +240,21 @@ class SemanticCandidates:
             self._preparing.discard(owner)
 
     async def retrieve(
+        self,
+        analysis: AnalysisResult | PowerPointAnalysisResult,
+        owner: UUID,
+        current: str,
+        latest: str,
+        recent: str,
+        *,
+        diagnostics: dict[str, object] | None = None,
+    ) -> tuple["Candidate", ...]:
+        async with self.credentials.scope(owner, "cohere"):
+            return await self._retrieve_selected(
+                analysis, owner, current, latest, recent, diagnostics=diagnostics
+            )
+
+    async def _retrieve_selected(
         self,
         analysis: AnalysisResult | PowerPointAnalysisResult,
         owner: UUID,

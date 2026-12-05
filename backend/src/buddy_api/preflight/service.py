@@ -39,6 +39,7 @@ from buddy_api.preflight.config import PreflightSettings
 from buddy_api.preflight.contracts import PreflightReport, PreflightRequest
 from buddy_api.preflight.judge import VERDICT_SCHEMA, VisualJudge
 from buddy_api.preflight.runner import PreflightBundle, run_preflight
+from buddy_api.provider_keys import PersonalKeys
 from buddy_api.uploads.contracts import UploadError
 from buddy_api.uploads.service import UploadService, blocking
 
@@ -93,6 +94,7 @@ class PreflightService:
         visual_qa: Any = None,
         judge_region: str | None = None,
         judge_factory: Any = None,
+        credentials: PersonalKeys | None = None,
     ):
         # The trusted desktop host OS; injectable so Linux CI can model that host.
         self.uploads, self.settings, self.platform = uploads, settings, platform
@@ -101,6 +103,7 @@ class PreflightService:
         self.visual_qa = visual_qa
         self.judge_region = settings.region if settings else judge_region
         self.judge_factory = judge_factory
+        self.credentials = credentials or PersonalKeys(None, None)
 
     def server_capture_available(self) -> bool:
         return self.visual_qa is not None or (
@@ -447,6 +450,18 @@ class PreflightService:
         before: bytes,
         after: bytes,
     ) -> dict[str, Any] | None:
+        async with self.credentials.scope(owner, "claude"):
+            return await self._judge_selected(owner, identifier, sequence, target, before, after)
+
+    async def _judge_selected(
+        self,
+        owner: UUID,
+        identifier: UUID,
+        sequence: int,
+        target: dict[str, Any],
+        before: bytes,
+        after: bytes,
+    ) -> dict[str, Any] | None:
         """The server, never the desktop, decides each captured attempt."""
         for image in (before, after):
             if not image.startswith(b"\x89PNG\r\n\x1a\n") or len(image) > MAX_PNG:
@@ -615,7 +630,9 @@ class PreflightService:
                     row.storage_bytes = RESERVATION
                 identifier, owner, context = row.id, row.owner_id, dict(row.request_data)
             cancelled = Event()
+            credential_token = None
             try:
+                credential_token = await self.credentials.activate(owner, "claude")
                 if quota_exceeded:
                     await self.fail(identifier, "storage_quota_exceeded")
                     return True
@@ -681,6 +698,9 @@ class PreflightService:
                 # the exception type alone helps operators diagnose failures.
                 logger.warning("Preflight check failed: %s", type(exc).__name__)
                 await self.fail(identifier, "preflight_failed")
+            finally:
+                if credential_token is not None:
+                    self.credentials.reset(credential_token)
             return True
 
     async def fail(self, identifier: UUID, reason: str) -> None:

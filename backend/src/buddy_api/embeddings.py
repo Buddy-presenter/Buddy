@@ -9,6 +9,7 @@ from typing import Literal
 import httpx
 
 from buddy_api.observability import emit_usage
+from buddy_api.provider_keys import selected_key
 
 DOCUMENT_MODEL = "embed-v5.0-pro"
 QUERY_MODEL = "embed-v5.0-fast"
@@ -87,7 +88,10 @@ class CohereEmbeddings:
                     "POST",
                     "https://api.cohere.com/v2/embed",
                     json=payload,
-                    headers={"Authorization": "Bearer " + self.settings.api_key},
+                    headers={
+                        "Authorization": "Bearer "
+                        + (selected_key("cohere", self.settings.api_key) or "")
+                    },
                 ) as response:
                     if response.status_code != 200:
                         code = (

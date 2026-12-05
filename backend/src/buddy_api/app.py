@@ -51,6 +51,7 @@ from buddy_api.presentation_sessions import session_router
 from buddy_api.processing.api import processing_router
 from buddy_api.processing.queue import Queue
 from buddy_api.processing.service import Processor
+from buddy_api.provider_keys import PersonalKeys, provider_keys_router
 from buddy_api.readiness import DependencyProbe, check_dependencies, validate_probes
 from buddy_api.semantic_candidates import SemanticCandidates
 from buddy_api.session_events import (
@@ -134,6 +135,7 @@ def create_app(
 ) -> FastAPI:
     config = settings if settings is not None else Settings.from_environment()
     database = Database(config.database) if config.database is not None else None
+    personal_keys = PersonalKeys(database, config.personal_keys)
     storage = upload_storage or (SourceStorage(config.uploads) if config.uploads else None)
     uploads = (
         UploadService(
@@ -155,7 +157,7 @@ def create_app(
         ValidationService(uploads, config.validator) if uploads and config.validator else None
     )
     visual_qa = (
-        VisualQAService(uploads, validator, config.worker.region)
+        VisualQAService(uploads, validator, config.worker.region, credentials=personal_keys)
         if uploads is not None and validator is not None and config.worker is not None
         else None
     )
@@ -167,6 +169,7 @@ def create_app(
             config.preflight,
             visual_qa=visual_qa,
             judge_region=config.worker.region if config.worker else None,
+            credentials=personal_keys,
         )
         if uploads
         else None
@@ -174,7 +177,7 @@ def create_app(
     started = False
     queue = Queue(config.worker) if config.worker and uploads else None
     processor = (
-        Processor(database, storage, config.worker, queue)
+        Processor(database, storage, config.worker, queue, credentials=personal_keys)
         if database and storage and config.worker and queue
         else None
     )
@@ -254,12 +257,13 @@ def create_app(
     app.add_middleware(SessionCommandLimitMiddleware)
     app.add_middleware(HandoffLimitMiddleware)
     app.add_middleware(RequestContextMiddleware, allowed_hosts=config.allowed_hosts)
+    app.state.personal_keys = personal_keys
     app.state.database = database
     app.state.candidate_analyses = CandidateAnalyses()
     app.state.authentication = Authentication(config.identity)
     app.state.speech_provider = DeepgramProvider(config.speech) if config.speech else None
     app.state.semantic_candidates = (
-        SemanticCandidates(database, CohereEmbeddings(config.embeddings))
+        SemanticCandidates(database, CohereEmbeddings(config.embeddings), credentials=personal_keys)
         if database is not None
         and config.embeddings is not None
         and not (config.agent and config.agent.candidate_mode == "direct_current")
@@ -292,6 +296,7 @@ def create_app(
     app.state.preflight = preflight
     app.state.visual_qa = visual_qa
     app.state.worker_settings = config.worker
+    app.include_router(provider_keys_router())
     app.include_router(auth_router(config.identity))
     app.include_router(session_event_router())
     app.include_router(browser_return_router())

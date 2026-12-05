@@ -58,6 +58,7 @@ from buddy_api.presentation_candidates import (
     topic_navigation_intent,
 )
 from buddy_api.presentation_sessions import FocusRegion, current_ready_analysis, owned_session
+from buddy_api.provider_keys import selected_key
 
 
 class SpeechSegment(Model):
@@ -980,7 +981,7 @@ class AgentRuntime:
         credential = (
             self.settings.jev_api_key
             if self.settings.candidate_mode == "direct_current"
-            else self.settings.api_key
+            else selected_key("cohere", self.settings.api_key)
         )
         assert credential
         return hashlib.sha256(credential.encode()).hexdigest()
@@ -1120,6 +1121,21 @@ def agent_router() -> APIRouter:
         },
     )
     async def propose(
+        identifier: UUID,
+        request: Request,
+        response: Response,
+        principal: Annotated[Principal, Depends(authenticated)],
+    ) -> AgentProposal | JSONResponse:
+        runtime = request.app.state.presentation_agent
+        if runtime is not None and (
+            runtime.settings.candidate_mode != "direct_current"
+            or runtime.settings.decision_provider != "jev"
+        ):
+            async with request.app.state.personal_keys.scope(principal.id, "cohere"):
+                return await propose_selected(identifier, request, response, principal)
+        return await propose_selected(identifier, request, response, principal)
+
+    async def propose_selected(
         identifier: UUID,
         request: Request,
         response: Response,

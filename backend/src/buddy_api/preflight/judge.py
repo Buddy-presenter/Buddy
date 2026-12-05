@@ -5,7 +5,9 @@ from typing import Any
 from botocore.config import Config  # type: ignore[import-untyped]
 from botocore.session import get_session  # type: ignore[import-untyped]
 
+from buddy_api.anthropic_transport import AnthropicConverse
 from buddy_api.observability import converse_usage, emit_usage
+from buddy_api.provider_keys import selected_key
 
 VERDICT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -45,10 +47,17 @@ VERDICT_SCHEMA: dict[str, Any] = {
 class VisualJudge:
     def __init__(self, region: str, model: str):
         self.model = model
-        self.client = get_session().create_client(
-            "bedrock-runtime",
-            region_name=region,
-            config=Config(connect_timeout=5, read_timeout=45, retries={"total_max_attempts": 1}),
+        key = selected_key("claude")
+        self.client = (
+            AnthropicConverse(key)
+            if key
+            else get_session().create_client(
+                "bedrock-runtime",
+                region_name=region,
+                config=Config(
+                    connect_timeout=5, read_timeout=45, retries={"total_max_attempts": 1}
+                ),
+            )
         )
 
     def __call__(self, target: dict[str, Any], before: bytes, after: bytes) -> object:

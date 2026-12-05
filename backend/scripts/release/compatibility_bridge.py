@@ -30,6 +30,7 @@ ANALYSIS_CORRECTIONS_HEAD = "0023_analysis_corrections"
 PREFLIGHT_PUBLICATION_HEAD = "0024_preflight_publication"
 MANUAL_ACTION_APPROVAL_HEAD = "0025_manual_action_approvals"
 ACTION_NAME_OVERRIDE_HEAD = "0026_action_name_overrides"
+PERSONAL_PROVIDER_KEYS_HEAD = "0027_personal_provider_keys"
 
 
 async def check_ready(self):
@@ -63,6 +64,7 @@ async def check_ready(self):
                 {PREFLIGHT_PUBLICATION_HEAD},
                 {MANUAL_ACTION_APPROVAL_HEAD},
                 {ACTION_NAME_OVERRIDE_HEAD},
+                {PERSONAL_PROVIDER_KEYS_HEAD},
             ):
                 raise PersistenceUnavailable("Database is outside the tested compatibility window.")
             for table in Base.metadata.sorted_tables:

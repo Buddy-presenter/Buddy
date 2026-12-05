@@ -25,6 +25,7 @@ from buddy_api.analysis.store import Analyses
 from buddy_api.observability import converse_usage, emit_usage, visual_qa_metric
 from buddy_api.persistence.errors import PersistenceConflict, RecordNotFound
 from buddy_api.persistence.models import ActionValidation
+from buddy_api.provider_keys import PersonalKeys, selected_key
 from buddy_api.uploads.service import UploadService
 from buddy_api.validation.contracts import ValidationRequest
 from buddy_api.validation.powerpoint import (
@@ -103,13 +104,20 @@ class VisualQAService:
         region: str,
         *,
         client_factory: Any = None,
+        credentials: PersonalKeys | None = None,
     ) -> None:
         self.uploads, self.executor, self.region = uploads, executor, region
         self.client_factory = client_factory
+        self.credentials = credentials or PersonalKeys(None, None)
 
     def _client(self) -> Any:
         if self.client_factory is not None:
             return self.client_factory()
+        key = selected_key("claude")
+        if key:
+            from buddy_api.anthropic_transport import AnthropicConverse
+
+            return AnthropicConverse(key)
         return Session().create_client(
             "bedrock-runtime",
             region_name=self.region,
@@ -208,6 +216,12 @@ class VisualQAService:
         return state, state == "validated", [] if state == "validated" else [verdict["issue"]]
 
     async def verify(
+        self, owner_id: UUID, analysis_id: UUID, instance_id: str, request_id: UUID
+    ) -> AnalysisResult | PowerPointAnalysisResult | LegacyPowerPointResult:
+        async with self.credentials.scope(owner_id, "claude"):
+            return await self._verify_selected(owner_id, analysis_id, instance_id, request_id)
+
+    async def _verify_selected(
         self, owner_id: UUID, analysis_id: UUID, instance_id: str, request_id: UUID
     ) -> AnalysisResult | PowerPointAnalysisResult | LegacyPowerPointResult:
         visual_id = uuid5(request_id, "buddy.visual-qa.v1")

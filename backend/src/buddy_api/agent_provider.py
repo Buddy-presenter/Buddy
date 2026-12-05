@@ -14,6 +14,7 @@ from pydantic import Field
 
 from buddy_api.analysis.contracts import Model
 from buddy_api.observability import emit_usage
+from buddy_api.provider_keys import selected_key
 from buddy_decisions.provider import (
     JEV_INSTRUCTIONS as JEV_INSTRUCTIONS,
 )
@@ -290,7 +291,10 @@ class CohereDecisionProvider:
                 async with self.client.stream(
                     "POST",
                     "https://api.cohere.com/v2/chat",
-                    headers={"Authorization": "Bearer " + self.settings.api_key},
+                    headers={
+                        "Authorization": "Bearer "
+                        + (selected_key("cohere", self.settings.api_key) or "")
+                    },
                     json=provider_payload,
                 ) as reply:
                     if reply.status_code != 200:

@@ -199,6 +199,9 @@ class MainWindow(QMainWindow):
         self.preferences.mini_auto_start.toggled.connect(
             lambda enabled: settings.setValue("presentation/mini_auto_start", enabled)
         )
+        self.preferences.provider_keys.runner.idle.connect(
+            lambda: self.close() if self._closing else None
+        )
         self.account.activity_changed.connect(self._account_activity)
         page_widgets = [
             self.home,
@@ -529,6 +532,12 @@ class MainWindow(QMainWindow):
         return access
 
     def _account_identity(self) -> None:
+        session = self.account.session
+        self.preferences.provider_keys.configure(
+            self.config.api_url,
+            self.account.account_id,
+            self._access_provider(session) if session and self.account.account_id else None,
+        )
         signed_in = bool(self.account.account_id)
         session = self.account.session
         tokens = session.tokens if session is not None else None
@@ -767,6 +776,7 @@ class MainWindow(QMainWindow):
     def save_settings(self, value: str) -> None:
         if (
             self.runner.busy
+            or self.preferences.provider_keys.runner.busy
             or self.account.runner.busy
             or self.library.runner.busy
             or self.review.runner.busy
@@ -1240,6 +1250,7 @@ class MainWindow(QMainWindow):
         self._leave_mini(stop=True, restore=False)
         self.account_popover.hide()
         self.profile.activate(False)
+        self.preferences.provider_keys.shutdown()
         self.account.shutdown()
         self.library.shutdown()
         self.review.shutdown()

@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    LargeBinary,
     MetaData,
     String,
     UniqueConstraint,
@@ -44,6 +45,19 @@ class OwnedRecord(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ProviderCredential(OwnedRecord):
+    """Only KMS ciphertext enters SQL; keys are never returned by resource APIs."""
+
+    __tablename__ = "provider_credentials"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "provider"),
+        CheckConstraint("provider IN ('deepgram','cohere','claude')", name="provider"),
+        CheckConstraint("octet_length(ciphertext) BETWEEN 1 AND 8192", name="ciphertext_size"),
+    )
+    provider: Mapped[str] = mapped_column(String(16))
+    ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class Deck(OwnedRecord):

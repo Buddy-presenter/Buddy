@@ -26,6 +26,7 @@ from websockets.exceptions import ConnectionClosed, InvalidStatus
 from buddy_api.auth import Principal, authenticated
 from buddy_api.observability import emit_live_metric, emit_usage
 from buddy_api.presentation_sessions import owned_session
+from buddy_api.provider_keys import PersonalKeys, selected_key
 from buddy_api.session_events import SpeechEvent, publish_live_speech_event
 
 LANGUAGES = {"en-US", "en-GB", "ar", "fr", "de", "es"}
@@ -127,7 +128,10 @@ class DeepgramProvider:
         try:
             return await connect(
                 "wss://api.eu.deepgram.com/v1/listen?" + query,
-                additional_headers={"Authorization": "Token " + self.settings.api_key},
+                additional_headers={
+                    "Authorization": "Token "
+                    + (selected_key("deepgram", self.settings.api_key) or "")
+                },
                 open_timeout=8,
                 close_timeout=2,
                 max_size=65536,
@@ -455,6 +459,7 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
         scope = dict(socket.scope, type="http", method="GET")
         request = Request(scope)
         owner: UUID | None = None
+        credential_token = None
         provider: ProviderStream | None = None
         started = time.monotonic()
         provider_opened: float | None = None
@@ -490,6 +495,8 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
             if start.language not in LANGUAGES:
                 raise SpeechFailure("unsupported_language")
             stage = "provider_connection"
+            credentials = getattr(socket.app.state, "personal_keys", PersonalKeys(None, None))
+            credential_token = await credentials.activate(principal.id, "deepgram")
             provider = await asyncio.wait_for(adapter.open(start), 10)
             provider_opened = time.monotonic()
             stream_id = uuid4()
@@ -562,5 +569,7 @@ def speech_router(allowed_hosts: tuple[str, ...]) -> APIRouter:
             )
             with suppress(RuntimeError, WebSocketDisconnect):
                 await socket.close(code=1000)
+            if credential_token is not None:
+                PersonalKeys.reset(credential_token)
 
     return router

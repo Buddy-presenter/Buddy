@@ -69,6 +69,7 @@ from buddy_api.processing.stage import (
     execute_manifest,
     execute_text_candidates,
 )
+from buddy_api.provider_keys import PersonalKeys
 from buddy_api.uploads.contracts import UploadError
 from buddy_api.uploads.service import UploadService, blocking
 from buddy_api.uploads.storage import SourceStorage
@@ -94,6 +95,7 @@ class Processor:
         validation: ValidationService | None = None,
         validator_settings: ValidatorSettings | None = None,
         uploads: UploadService | None = None,
+        credentials: PersonalKeys | None = None,
     ):
         self.database, self.storage, self.settings, self.queue = database, storage, settings, queue
         self.inspector = inspector or (
@@ -101,6 +103,7 @@ class Processor:
                 source, storage.settings, min(120, settings.runtime_seconds - 15)
             )
         )
+        self.credentials = credentials or PersonalKeys(database, settings.personal_keys)
         self.provider = provider or BedrockProvider(settings.region)
         self.powerpoint_provider = powerpoint_provider or PowerPointProvider(settings.region)
         self.uploads = uploads or UploadService(
@@ -109,6 +112,17 @@ class Processor:
         self.validation = validation or (
             ValidationService(self.uploads, validator_settings) if validator_settings else None
         )
+
+    async def _generate_owned_analysis(
+        self,
+        owner: UUID,
+        content: bytes,
+        extraction: Extraction,
+        deck_id: str,
+        manifest: Manifest | PowerPointManifest,
+    ) -> ModelOutput | PowerPointOutput:
+        async with self.credentials.scope(owner, "claude"):
+            return await self._generate_analysis(content, extraction, deck_id, manifest)
 
     async def _generate_analysis(
         self,
@@ -513,7 +527,9 @@ class Processor:
                     if not await persist_stage("provider", 60):
                         return
                     alive, generated = await fenced(
-                        self._generate_analysis(content, extraction, str(deck_id), manifest)
+                        self._generate_owned_analysis(
+                            owner_id, content, extraction, str(deck_id), manifest
+                        )
                     )
                     if not alive:
                         return
