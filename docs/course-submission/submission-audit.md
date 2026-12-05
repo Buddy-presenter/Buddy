@@ -95,14 +95,18 @@ observed failure mode and a successful command with a measured timing
 breakdown. They do not establish which logged attempts made up the reported
 retry pair or verify a 1.2-second capture-to-draw time.
 
-The team reported that its comparison baseline tried **32 requests**.
-**25/32 succeeded on the first attempt (78.1%)**, rising to **27/32 after
-retries (84.4%)**. Two additional requests succeeded on retry. The number of
-retries and the baseline configuration were not reported. The baseline and
-Buddy totals cover different numbers of requests, and no case-level mapping
-was provided. The percentages describe each run separately. A matched record
-with expected and observed outcomes would let a reviewer measure the difference
-on the same cases. The split by format and the tested revision remain unrecorded.
+The [team-reported case record](results/team-matched-cases.csv) identifies
+**32 requests tried by both systems**, with 15 PDF, 16 PowerPoint and one
+unrecorded format. Buddy succeeded on **28/32 (87.5%)** on the first attempt
+and **31/32 (96.9%)** after retries. The baseline succeeded on **25/32
+(78.1%)** on the first attempt and **27/32 (84.4%)** after retries. On the
+first attempt, both succeeded on 21 cases, Buddy alone on seven, and the
+baseline alone on four. After retries, both succeeded on 26, Buddy alone on
+five, and the baseline alone on one. The 32 matched cases are a subset of
+the 41 Buddy requests above. The team did not supply the baseline
+configuration, exact runtime revision, or full timing data. The recorded
+outcomes have not been independently reproduced.
+
 Two archived comparisons are reproducible on common inputs. The
 [paired provider study](../../evaluation/jev-only-at-scale/README.md#paired-sample-220-vs-210)
 compares Jev-only and Cohere-plus-Jev on 210 matched case IDs (178/210 and

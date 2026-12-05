@@ -1,0 +1,33 @@
+case,format,request,expected,buddy_first,buddy_retry,baseline_first,baseline_retry,team_notes
+1,unknown,Go to Market Opportunity,Open the Market Opportunity slide,fail,pass,pass,not_retried,"Buddy: no move, retry passed in 1.2 s."
+2,PDF,Next slide,Advance one slide,pass,not_retried,pass,not_retried,
+3,PowerPoint,Zoom into the revenue chart,Frame the whole chart,pass,not_retried,fail,fail,Baseline: chart clipped.
+4,PDF,Highlight the total cost,Highlight the total,pass,not_retried,pass,not_retried,
+5,PowerPoint,Search the web for the latest solar capacity figures,Show relevant search results,pass,not_retried,pass,not_retried,
+6,PDF,Go back one slide,Open the previous slide,pass,not_retried,pass,not_retried,
+7,PowerPoint,Open the conclusion slide,Open the conclusion,pass,not_retried,fail,pass,Baseline: opened summary.
+8,PDF,Zoom in on the sales forecast,Frame the forecast,pass,not_retried,pass,not_retried,
+9,PowerPoint,Highlight the 2025 revenue figure,Highlight the correct figure,fail,pass,pass,not_retried,Buddy: selected 2024.
+10,PDF,Go to slide 12,Open slide 12,pass,not_retried,pass,not_retried,
+11,PowerPoint,Find the competitive landscape,Open the relevant slide,pass,not_retried,fail,fail,Baseline: no move.
+12,PowerPoint,Show the next slide,Advance one slide,pass,not_retried,pass,not_retried,
+13,PDF,Highlight the largest expense,Highlight the largest expense,pass,not_retried,pass,not_retried,
+14,PowerPoint,Zoom out,Return to the full-slide view,pass,not_retried,pass,not_retried,
+15,PDF,Go to the customer growth slide,Open the customer growth slide,pass,not_retried,fail,pass,Baseline: opened revenue slide.
+16,PowerPoint,Find the pricing comparison,Open the pricing comparison,pass,not_retried,pass,not_retried,
+17,PDF,Highlight the projected profit,Highlight the projected profit,pass,not_retried,pass,not_retried,
+18,PDF,Go to the beginning,Open the first slide,pass,not_retried,pass,not_retried,
+19,PowerPoint,Zoom into the customer segmentation chart,Frame the whole chart,pass,not_retried,fail,fail,Baseline: chart clipped.
+20,PDF,Go to the executive summary,Open the executive summary,pass,not_retried,pass,not_retried,
+21,PowerPoint,Go to the team slide,Open the team slide,fail,pass,pass,not_retried,Buddy: opened overview.
+22,PDF,Highlight the 30% growth figure,Highlight the correct percentage,pass,not_retried,pass,not_retried,
+23,PowerPoint,Go forward two slides,Advance two slides,pass,not_retried,pass,not_retried,
+24,PDF,Show the whole page,Fit the page to view,pass,not_retried,pass,not_retried,
+25,PowerPoint,Open the financial projections,Open the financial projections,pass,not_retried,fail,fail,Baseline: no move.
+26,PowerPoint,Highlight the break-even point,Highlight the break-even point,fail,fail,pass,not_retried,Buddy: selected the axis.
+27,PDF,Go to the last slide,Open the final slide,pass,not_retried,pass,not_retried,
+28,PowerPoint,Search for recent electric vehicle adoption data,Show relevant search results,pass,not_retried,pass,not_retried,
+29,PDF,Zoom into the table,Frame the whole table,pass,not_retried,fail,fail,Baseline: table clipped.
+30,PowerPoint,Go to the product roadmap,Open the roadmap slide,pass,not_retried,pass,not_retried,
+31,PDF,Highlight the lowest value in the chart,Highlight the lowest value,pass,not_retried,pass,not_retried,
+32,PowerPoint,Return to the previous slide,Go back one slide,pass,not_retried,pass,not_retried,
