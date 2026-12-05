@@ -140,7 +140,12 @@ def open_pdf(
             content = path
     except OSError:
         raise ContractError("PDF is missing or unreadable.") from None
-    metadata, image = render(content, extract_titles=True)
+    try:
+        metadata, image = render(content, extract_titles=True)
+    except ContractError:
+        # Title extraction is optional. If it exceeds the isolated worker's
+        # limits, retry the original render path so the PDF can still open.
+        metadata, image = render(content)
     digest = hashlib.sha256(content).hexdigest()
     revision = revision or digest
     slides = tuple(
