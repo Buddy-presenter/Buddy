@@ -1,6 +1,6 @@
-# Buddy
+# <img src="docs/assets/buddy-readme-mascot.png" width="48" height="48" align="absmiddle" alt=""> Buddy
 
-<p align="center"><img src="docs/assets/buddy-demo.gif" width="594" alt="Buddy on the left, with an animation of voice-controlled zoom, highlight, and slide navigation on the right"></p>
+<p align="center"><img src="docs/assets/buddy-demo.gif" width="422" alt="Animation of voice-controlled zoom, highlight, and slide navigation"></p>
 
 **Just talk. Buddy helps run your slides.** Buddy is a desktop presentation companion that listens while you present, navigates slides, and focuses attention with actions such as zoom and highlight. You remain in control of the presentation.
 
