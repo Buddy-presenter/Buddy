@@ -20,10 +20,11 @@ class UploadMetadataLimitMiddleware:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if (
             scope["type"] != "http"
-            or scope["method"] != "POST"
+            or scope["method"] not in {"POST", "PUT"}
             or (
                 scope["path"].rstrip("/") != "/api/v1/uploads"
                 and not scope["path"].rstrip("/").endswith("/action-validations")
+                and not scope["path"].startswith("/api/v1/account/provider-keys/")
             )
         ):
             await self.app(scope, receive, send)
@@ -36,7 +37,10 @@ class UploadMetadataLimitMiddleware:
             if message["type"] == "http.request":
                 size += len(message.get("body", b""))
                 if size > (
-                    16384 if scope["path"].rstrip("/").endswith("/action-validations") else 8192
+                    16384
+                    if scope["path"].rstrip("/").endswith("/action-validations")
+                    or scope["path"].startswith("/api/v1/account/provider-keys/")
+                    else 8192
                 ):
                     raise HTTPException(413)
             return message

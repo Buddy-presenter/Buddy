@@ -33,8 +33,10 @@ from buddy_api.analysis.provider import (
     ProviderFailure,
     _unique_object,
 )
+from buddy_api.anthropic_transport import anthropic_request
 from buddy_api.extraction.contracts import Extraction
 from buddy_api.observability import emit_usage
+from buddy_api.provider_keys import selected_key
 
 CATALOG_VERSION = "powerpoint-2"
 GEOMETRIC_TYPES = {"draw_diamond", "draw_triangle", "draw_hexagon", "draw_star"}
@@ -338,24 +340,29 @@ class PowerPointProvider:
         self, content: bytes, extraction: Extraction, deck_id: str, manifest: PowerPointManifest
     ) -> PowerPointOutput:
         body = self.request_body(content, extraction, manifest)
-        credentials = Session().get_credentials()
-        if credentials is None:
-            raise ProviderFailure("provider_credentials_unavailable")
-        endpoint = (
-            f"https://bedrock-runtime.{self.region}.amazonaws.com/model/"
-            f"{quote(MODEL_ID, safe='')}/invoke"
-        )
-        request = AWSRequest(
-            method="POST", url=endpoint, data=body, headers={"Content-Type": "application/json"}
-        )
-        SigV4Auth(credentials.get_frozen_credentials(), "bedrock", self.region).add_auth(request)
+        key = selected_key("claude")
+        if key:
+            endpoint, body, headers = anthropic_request(body, MODEL_ID, key)
+        else:
+            credentials = Session().get_credentials()
+            if credentials is None:
+                raise ProviderFailure("provider_credentials_unavailable")
+            endpoint = (
+                f"https://bedrock-runtime.{self.region}.amazonaws.com/model/"
+                f"{quote(MODEL_ID, safe='')}/invoke"
+            )
+            request = AWSRequest(
+                method="POST", url=endpoint, data=body, headers={"Content-Type": "application/json"}
+            )
+            SigV4Auth(credentials.get_frozen_credentials(), "bedrock", self.region).add_auth(
+                request
+            )
+            headers = dict(request.headers)
         try:
             async with (
                 asyncio.timeout(180),
                 httpx.AsyncClient(transport=self.transport, timeout=None) as client,
-                client.stream(
-                    "POST", endpoint, content=body, headers=dict(request.headers)
-                ) as response,
+                client.stream("POST", endpoint, content=body, headers=headers) as response,
             ):
                 if response.status_code >= 400:
                     raise BedrockProvider._http_failure(response.status_code)

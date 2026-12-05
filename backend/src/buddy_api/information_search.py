@@ -18,6 +18,7 @@ from buddy_api.agent_provider import MODEL, AgentFailure, AgentSettings, cohere_
 from buddy_api.auth import Principal, authenticated
 from buddy_api.contracts import ErrorResponse
 from buddy_api.observability import emit_live_metric
+from buddy_api.provider_keys import selected_key
 
 MAX_SOURCES = 4
 # Small, bounded image sets: an image search fills a grid; a web answer adds a few.
@@ -237,7 +238,10 @@ class InformationSearchService:
             async with asyncio.timeout(4):
                 response = await self.client.post(
                     "https://api.cohere.com/v2/chat",
-                    headers={"Authorization": "Bearer " + self.settings.api_key},
+                    headers={
+                        "Authorization": "Bearer "
+                        + (selected_key("cohere", self.settings.api_key) or "")
+                    },
                     json={
                         "model": MODEL,
                         "temperature": 0,
@@ -312,7 +316,10 @@ class InformationSearchService:
             async with asyncio.timeout(6):
                 response = await self.client.post(
                     "https://api.cohere.com/v2/chat",
-                    headers={"Authorization": "Bearer " + self.settings.api_key},
+                    headers={
+                        "Authorization": "Bearer "
+                        + (selected_key("cohere", self.settings.api_key) or "")
+                    },
                     json={
                         "model": MODEL,
                         "temperature": 0,
@@ -385,6 +392,7 @@ def information_search_router() -> APIRouter:
         service: InformationSearchService | None = request.app.state.information_search
         if service is None:
             raise HTTPException(503)
+        token = await request.app.state.personal_keys.activate(_principal.id, "cohere")
         started = time.monotonic()
         try:
             query = values.query
@@ -421,5 +429,7 @@ def information_search_router() -> APIRouter:
                 429 if code in {"web_search_rate_limited", "web_search_budget_exhausted"} else 503
             )
             raise HTTPException(status_code=status, detail=code) from None
+        finally:
+            request.app.state.personal_keys.reset(token)
 
     return router

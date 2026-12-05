@@ -18,8 +18,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from buddy_api.analysis.contracts import MAX_GENERATED_ACTIONS_PER_DECK, GroundingTrace, Manifest
 from buddy_api.analysis.text_candidates import TextCandidates
+from buddy_api.anthropic_transport import anthropic_request
 from buddy_api.extraction.contracts import Extraction
 from buddy_api.observability import emit_metric, emit_usage
+from buddy_api.provider_keys import selected_key
 
 MODEL_ID = "eu.anthropic.claude-sonnet-4-6"
 # InvokeModel JSON-encodes the PDF as base64. Keep its complete body below Bedrock's
@@ -498,6 +500,10 @@ class BedrockProvider:
         ).encode()
         if len(body) > MAX_REQUEST_BYTES:
             raise ProviderFailure("provider_request_limit", permanent=True)
+        key = selected_key("claude")
+        if key:
+            endpoint, body, headers = anthropic_request(body, MODEL_ID, key)
+            return endpoint, body, dims, headers
         credentials = Session().get_credentials()
         if credentials is None:
             raise ProviderFailure("provider_credentials_unavailable")

@@ -143,6 +143,7 @@ def run_application(
     try:
         return app.exec()
     finally:
+        window.preferences.provider_keys.runner.wait_for_shutdown()
         window.runner.wait_for_shutdown()
         window.account.runner.wait_for_shutdown()
         window.library.runner.wait_for_shutdown()

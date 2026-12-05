@@ -28,6 +28,7 @@ from buddy_api.persistence.models import (
     PDFProcessingCheckpoint,
     PresentationSession,
     ProcessingJob,
+    ProviderCredential,
     RenderedAsset,
     SessionEvent,
     SlideAction,
@@ -92,6 +93,7 @@ class Database:
                     AgentQuota.request_times,
                     AgentQuota.blocked_until,
                     PDFProcessingCheckpoint.job_id,
+                    ProviderCredential.id,
                 ):
                     await connection.execute(select(identifier).limit(0))
         except (SQLAlchemyError, OSError, TimeoutError):

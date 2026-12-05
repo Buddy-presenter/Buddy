@@ -310,6 +310,9 @@ def emit_usage(
         and audio_seconds >= 0
         else 0.0
     )
+    from buddy_api.provider_keys import personal_billing
+
+    personal = personal_billing(provider)
     cost = estimated_cost_usd(
         provider, input_tokens=tokens_in, output_tokens=tokens_out, audio_seconds=seconds
     )
@@ -321,7 +324,7 @@ def emit_usage(
         "OutputTokens": tokens_out,
         "AudioSeconds": round(seconds, 2),
         # Micro-dollars keep small per-call costs exact in CloudWatch sums.
-        "CostMicroUsd": round(cost * 1_000_000, 3),
+        "CostMicroUsd": 0 if personal else round(cost * 1_000_000, 3),
         "_aws": {
             "Timestamp": time.time_ns() // 1_000_000,
             "CloudWatchMetrics": [
@@ -339,6 +342,8 @@ def emit_usage(
             ],
         },
     }
+    if personal:
+        document["CredentialMode"] = "personal"
     try:
         sys.stdout.write(json.dumps(document, separators=(",", ":"), allow_nan=False) + "\n")
         sys.stdout.flush()

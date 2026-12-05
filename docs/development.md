@@ -151,3 +151,6 @@ To see one live decision end to end (desktop, API, Langfuse and the final player
 
 Presenter-owned opt-in execution, measured calibration, undo and the remaining PowerPoint
 dependency are documented in [transition policy](transition-policy.md).
+
+See [Personal provider keys](personal-provider-keys.md) for optional account credentials
+for Deepgram, Cohere and Anthropic Claude, including PDF/PowerPoint test steps.

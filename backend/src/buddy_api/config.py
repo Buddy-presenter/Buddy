@@ -14,6 +14,7 @@ from buddy_api.embeddings import EmbeddingSettings
 from buddy_api.persistence.settings import DatabaseConfigurationError, DatabaseSettings
 from buddy_api.preflight.config import PreflightSettings
 from buddy_api.processing.config import WorkerSettings
+from buddy_api.provider_keys import KeySettings
 from buddy_api.speech import SpeechSettings
 from buddy_api.uploads.config import UploadSettings
 from buddy_api.validation.config import ValidatorSettings
@@ -62,6 +63,7 @@ class Settings:
     embeddings: EmbeddingSettings | None = field(default=None, repr=False)
     agent: AgentSettings | None = field(default=None, repr=False)
     preflight: PreflightSettings | None = None
+    personal_keys: KeySettings | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.environment, Environment):
@@ -217,4 +219,5 @@ class Settings:
             else None,
             agent,
             preflight,
+            KeySettings.from_environment(values),
         )

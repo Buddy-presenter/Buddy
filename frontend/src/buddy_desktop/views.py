@@ -945,6 +945,11 @@ class SettingsPage(Page):
         decisions = group("Presentation decisions", self.body)
         self.jev_access = JevAccessWidget(api_url)
         decisions.addWidget(self.jev_access)
+        from buddy_desktop.provider_keys import ProviderKeysWidget
+
+        providers = group("Personal provider keys", self.body)
+        self.provider_keys = ProviderKeysWidget(api_url)
+        providers.addWidget(self.provider_keys)
         self.body.addSpacing(14)
         connection = group("Connection", self.body)
         label = QLabel("&Backend URL")
