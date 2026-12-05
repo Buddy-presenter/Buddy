@@ -1,0 +1,67 @@
+{
+  "deck10": {
+    "archived_jev": {
+      "correct": 157,
+      "missed_action": 22,
+      "wrong_action": 1
+    },
+    "paired": {
+      "rules_False_archive_False": 23,
+      "rules_False_archive_True": 112,
+      "rules_True_archive_True": 45
+    },
+    "rules": {
+      "correct": 45,
+      "missed_action": 135
+    }
+  },
+  "deck120": {
+    "archived_jev": {
+      "correct": 253,
+      "missed_action": 39,
+      "wrong_action": 8
+    },
+    "paired": {
+      "rules_False_archive_False": 47,
+      "rules_False_archive_True": 178,
+      "rules_True_archive_True": 75
+    },
+    "rules": {
+      "correct": 75,
+      "missed_action": 225
+    }
+  },
+  "deck40": {
+    "archived_jev": {
+      "correct": 201,
+      "missed_action": 35,
+      "wrong_action": 4
+    },
+    "paired": {
+      "rules_False_archive_False": 39,
+      "rules_False_archive_True": 141,
+      "rules_True_archive_True": 60
+    },
+    "rules": {
+      "correct": 60,
+      "missed_action": 180
+    }
+  },
+  "northwind": {
+    "archived_jev": {
+      "correct": 281,
+      "false_action": 7,
+      "missed_action": 12
+    },
+    "paired": {
+      "rules_False_archive_False": 8,
+      "rules_False_archive_True": 184,
+      "rules_True_archive_False": 11,
+      "rules_True_archive_True": 97
+    },
+    "rules": {
+      "correct": 108,
+      "missed_action": 192
+    }
+  }
+}

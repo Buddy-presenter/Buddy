@@ -1,5 +1,10 @@
 # Reproduce the evaluation and demo
 
+For the 5 December review, begin with the [current evidence guide](agent-review.md#first-ten-minutes)
+and [fresh verification record](review-verification.md). Its offline commands regenerate
+newer study summaries and joined traces. The baseline and counts below belong to the
+original 28 November package; do not assume old test counts describe the current suite.
+
 Start from the repository root. Baseline:
 `61a326e839fdfe701ad265b3f5a95c23e8aac550`; the package branch adds documentation and
 aggregate results. Use the final PR commit to obtain the package itself; the baseline

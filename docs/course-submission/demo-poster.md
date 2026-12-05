@@ -1,5 +1,9 @@
 # Demo and poster plan
 
+For the current reviewer walkthrough and individual defense, use the
+[5 December submission audit](submission-audit.md#team-review-and-individual-defense).
+The November material below records the original demo plan.
+
 Use the [report](report.md) and [evidence ledger](evidence.md) as the claim source.
 Label the presentation **Provisional, baseline 61a326e, 28 November 2026** until its
 finalization checklist is resolved. This is a content/run plan, not a claim that a

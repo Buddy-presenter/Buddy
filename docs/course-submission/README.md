@@ -1,5 +1,11 @@
 # Buddy course submission package (#229)
 
+**5 December review entry point:** [55-point application rubric and evidence map](agent-review.md).
+Start there for all 13 criteria, the first-ten-minute commands, newer provider/native/cost
+records and explicit outstanding full-credit checks. [Review verification](review-verification.md)
+records what was freshly checked. The 28 November package below is a historical snapshot;
+its pending-evidence statements and Project statuses are not current status claims.
+
 **Provisional evidence package, 28 November 2026.** Runtime baseline:
 `61a326e839fdfe701ad265b3f5a95c23e8aac550`. This package collects existing work;
 it does not implement security, monitoring, latency optimization or an evaluation harness.
