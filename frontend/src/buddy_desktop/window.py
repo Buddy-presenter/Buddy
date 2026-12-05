@@ -1257,6 +1257,7 @@ class MainWindow(QMainWindow):
         self.present.shutdown()
         if (
             self.runner.busy
+            or self.preferences.provider_keys.runner.busy
             or self.account.runner.busy
             or self.library.runner.busy
             or self.review.runner.busy

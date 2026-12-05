@@ -84,3 +84,28 @@ def test_key_transport_is_fixed_authenticated_and_status_only(monkeypatch):
         service.request("arbitrary", "key")
     with pytest.raises(ServiceError):
         service.request("claude", "bad key")
+
+
+def test_window_waits_for_pending_key_request_before_closing(desktop_window, qtbot, monkeypatch):
+    from threading import Event
+
+    started, release = Event(), Event()
+
+    def request(self, *args, **kwargs):
+        started.set()
+        assert release.wait(5)
+        return {"available": True, "providers": dict.fromkeys(PROVIDERS, "managed")}
+
+    monkeypatch.setattr(ProviderKeyService, "request", request)
+    window = desktop_window()
+    widget = window.preferences.provider_keys
+    widget.configure("https://buddy.example", "owner", lambda: "synthetic-access")
+    widget.load()
+    try:
+        qtbot.waitUntil(started.is_set)
+        window.close()
+        assert window._closing and window.isVisible()
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not window.isVisible())
+    assert not widget.runner.busy
