@@ -33,12 +33,18 @@ def test_pdf_worker_extracts_top_slide_titles_without_changing_render_metadata(
     from buddy_desktop.pdf_worker import main
 
     (tmp_path / "source.pdf").write_bytes(FIXTURE.read_bytes())
-    (tmp_path / "request.json").write_text(json.dumps({"index": 0}))
+    (tmp_path / "request.json").write_text(json.dumps({"index": 0, "extract_titles": True}))
     monkeypatch.setattr(sys, "argv", ["pdf_worker", str(tmp_path)])
     assert main() == 0
     metadata = json.loads((tmp_path / "result.json").read_text())
     assert metadata["titles"] == ["Buddy PDF presentation", "Rotated and cropped page", None]
     assert metadata["sizes"] == [[1440, 810], [1000, 600], [1441, 811]]
+
+    (tmp_path / "request.json").write_text(json.dumps({"index": 0}))
+    assert main() == 0
+    normal_render = json.loads((tmp_path / "result.json").read_text())
+    assert "titles" not in normal_render
+    assert normal_render["sizes"] == metadata["sizes"]
 
 
 def test_pdf_navigation_zoom_highlight_reset_and_private_clear(desktop_window, qtbot):

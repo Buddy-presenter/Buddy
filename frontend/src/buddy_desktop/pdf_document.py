@@ -17,14 +17,17 @@ from PySide6.QtGui import QImage
 from buddy_desktop.slide_contract import ContractError, Manifest, Slide
 
 
-def render(content: bytes, index: int = 0) -> tuple[dict[str, Any], QImage]:
+def render(
+    content: bytes, index: int = 0, *, extract_titles: bool = False
+) -> tuple[dict[str, Any], QImage]:
     if not content.startswith(b"%PDF-") or not 1 <= len(content) <= 64 * 1024 * 1024:
         raise ContractError("Choose a PDF presentation up to 64 MiB.")
     try:
         with tempfile.TemporaryDirectory(prefix="buddy-pdf-") as directory:
             folder = Path(directory)
             (folder / "source.pdf").write_bytes(content)
-            (folder / "request.json").write_text(json.dumps({"index": index}))
+            request = {"index": index, "extract_titles": extract_titles}
+            (folder / "request.json").write_text(json.dumps(request))
             command = (
                 [sys.executable, "--pdf-worker"]
                 if getattr(sys, "frozen", False)
@@ -80,9 +83,10 @@ def render(content: bytes, index: int = 0) -> tuple[dict[str, Any], QImage]:
                 if process.poll() is None:
                     process.kill()
                 process.wait()
+            metadata_limit = 262144 if extract_titles else 32768
             with (folder / "result.json").open("rb") as output:
-                raw_metadata = output.read(262145)
-            if len(raw_metadata) > 262144:
+                raw_metadata = output.read(metadata_limit + 1)
+            if len(raw_metadata) > metadata_limit:
                 raise ContractError("PDF renderer returned oversized metadata.")
             metadata = json.loads(raw_metadata)
             width, height, stride = (metadata[key] for key in ("width", "height", "stride"))
@@ -136,7 +140,7 @@ def open_pdf(
             content = path
     except OSError:
         raise ContractError("PDF is missing or unreadable.") from None
-    metadata, image = render(content)
+    metadata, image = render(content, extract_titles=True)
     digest = hashlib.sha256(content).hexdigest()
     revision = revision or digest
     slides = tuple(
